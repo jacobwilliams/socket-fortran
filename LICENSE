@@ -1,6 +1,3 @@
-ftask: asynchronous task execution on a directed acyclic graph with Modern Fortran
-https://github.com/jacobwilliams/ftask
-
 Copyright (c) 2026, Jacob Williams
 All rights reserved.
 

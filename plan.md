@@ -1,0 +1,700 @@
+# socket-fortran: implementation plan
+
+A modern Fortran (F2018) library for BSD sockets and Winsock2. It runs on Linux, macOS, Windows and FreeBSD and builds with gfortran, ifx and LLVM flang. The API is modeled on Python's [`socket`](https://docs.python.org/3/library/socket.html) and [`selectors`](https://docs.python.org/3/library/selectors.html) modules, adapted to Fortran conventions.
+
+---
+
+## 1. Goals and non-goals
+
+### Goals
+
+1. **Useful.** A Fortran programmer can write a TCP client, a TCP server or a UDP exchange in about 10 lines, with no C knowledge and no platform `#ifdef`s in their own code.
+2. **Comprehensive.** Covers the parts of Python's `socket` module that matter in practice:
+   - IPv4, IPv6 and Unix-domain sockets
+   - TCP and UDP
+   - name resolution
+   - blocking, non-blocking and timeout modes
+   - socket options
+   - multicast and broadcast
+   - `socketpair`
+   - readiness multiplexing (`selectors`)
+   - buffered line and record I/O
+3. **Cross-platform.** One public API with the same behavior on every supported OS: Linux, macOS, FreeBSD and Windows 10 1803 or later. Platform differences (constants, struct layouts, handle types, error codes) are handled inside the library and never reach the user.
+4. **Standard Fortran.** Fortran 2018 plus `ISO_C_BINDING`. It builds clean with `-std=f2018` (gfortran) and `-stand f18` (ifx). The library ships no compiler-specific extensions.
+5. **Minimal C** (see §3). C is used only for things standard Fortran cannot do at all.
+6. **Good tooling.** pixi provides every dev tool. fpm is the build system. CI covers the full OS × compiler matrix. Tests run over loopback and need no network.
+7. **Fully documented.** Every procedure has a docstring, and every argument has an inline `!!` docstring. This is enforced in CI (§5.3).
+
+### Non-goals (for 1.0)
+
+- TLS/SSL. It cannot be done in pure Fortran; a separate `socket-fortran-tls` package could bind OpenSSL later.
+- HTTP, WebSocket or other protocol libraries. Small examples only.
+- Async runtime or coroutines. `selector_type` is the supported concurrency primitive.
+- `epoll`, `kqueue` and IOCP backends. `poll`/`WSAPoll` is enough at the scale Fortran codes need. These backends may come after 1.0 (§11).
+- `sendmsg`/`recvmsg` with ancillary data, fd passing, raw sockets and packet capture.
+- 32-bit targets. Win32 uses `stdcall` for Winsock, and the struct layouts differ.
+- Windows versions older than 10 1803.
+- Build systems other than fpm. There is no CMake build and no C-free build mode.
+
+---
+
+## 2. Findings from prototypes (2026-12-16, osx-arm64, gfortran 16.2, fpm 0.14)
+
+These came from short experiments run before writing this plan. They drive several of the decisions below.
+
+| # | Finding | Consequence |
+|---|---------|-------------|
+| F1 | Calling the variadic `fcntl(fd, F_SETFL, flags)` through a normal `bind(c)` interface **silently sets the wrong flags** on Apple arm64. The flags became `0xC2` where `0x6` was expected, because variadic arguments go on the stack in that ABI. | Variadic C functions cannot be called reliably from standard Fortran (F2018 §18.3.7 excludes them). This is the main reason for the C shim (§3). |
+| F2 | A "dual-placement" call works on Apple arm64: the value is passed as the 3rd argument and again as the 9th argument, which is the first stack slot. In theory it also works on SysV x86-64, AAPCS64 and Win64. | **Not used.** It relies on ABI behavior, not on the standard, and the C shim (§3) is simpler and safer. |
+| F3 | `gfortran -cpp` on this toolchain predefines **no** OS or CPU macros (`__APPLE__`, `__linux__`, `_WIN32`, `__aarch64__` are all absent). | The Fortran source cannot rely on compiler-predefined macros. Platform macros come from fpm instead (F4). |
+| F4 | fpm ≥ 0.13 lets features be keyed by OS, e.g. `platform.macos.preprocess.cpp.macros = ["SF_MACOS"]`. A feature listed in the `default` profile is applied automatically to both debug and release builds. | The `SF_LINUX`, `SF_MACOS`, `SF_WINDOWS` and `SF_FREEBSD` macros and the Windows `ws2_32` link come from fpm with no user action. Caveat: passing `--features X` explicitly replaces the default profile, so this must be documented. |
+| F5 | conda-forge (via pixi) provides gfortran 16.2 on linux-64, osx-arm64 and win-64; `ifx_linux-64` and `ifx_win-64` 2026.2; `flang` 23.1 on linux-64 and win-64 (not osx-arm64); `lfortran` 0.71 everywhere; plus `test-drive`, `ford`, `fprettify` and `c-compiler`. | The whole compiler matrix can come from pixi, and so can CI. |
+| F6 | The pixi env's `gfortran` needs the env's `bin/` on `PATH` to find `clang`/`ld` on macOS. | Always invoke tools through `pixi run`. |
+
+---
+
+## 3. "Pure Fortran" and the C budget
+
+### 3.1 The rule
+
+All library logic is written in Fortran:
+- constants
+- struct encoding and decoding
+- address parsing and formatting
+- error mapping
+- timeout loops
+- buffering
+- the selector
+
+Fortran calls the OS socket API (libc on POSIX, `ws2_32.dll` on Windows) directly through `bind(c)` interfaces.
+
+C is allowed **only** where standard Fortran has no means at all. Two such places exist:
+
+| Need | Why Fortran cannot do it | C shim function |
+|------|--------------------------|-----------------|
+| `fcntl(fd, cmd, int)`: set or clear `O_NONBLOCK` and `FD_CLOEXEC` | `fcntl` is variadic (F1) | `int sf_fcntl_int(int fd, int cmd, int arg)` |
+| Reading and writing `errno` | `errno` is a macro that expands to thread-local storage. The real symbol differs by libc (`__errno_location`, `__error`, `__errno`) and is not a public API. | `int sf_errno(void)`, `void sf_set_errno(int)` |
+
+That is all: one file, `src/sf_shim.c`, about 25 lines. It is wrapped in `#ifndef _WIN32`, which C compilers do define reliably, so it compiles to nothing on Windows. On Windows every needed function is non-variadic and exported (`ioctlsocket`, `WSAGetLastError`), so no C is needed there. fpm compiles `.c` files in `src/` automatically.
+
+Things that are **deliberately not** done in C, even though C would be easier:
+- constants
+- `sizeof`/`offsetof`
+- `getaddrinfo` struct walking
+- `gai_strerror`
+- `inet_pton`
+
+All of these can be done in Fortran with per-platform tables (§4). A dev-only C tool checks the tables against the real headers (§8.3).
+
+A C compiler is therefore a build requirement on POSIX. pixi provides it, and every system with gfortran, ifx or flang already has one. There is no C-free build mode.
+
+---
+
+## 4. Cross-platform problems and how each is solved
+
+Every item here lives in `sf_platform` or the `platform/*.inc` tables. Nothing above that layer sees platform differences.
+
+| Problem | Linux | macOS / FreeBSD | Windows | Solution |
+|---|---|---|---|---|
+| Constant values | `AF_INET6=10`, `SOL_SOCKET=1`, `SO_REUSEADDR=2`, `EWOULDBLOCK=11` | `AF_INET6=30`/`28`, `SOL_SOCKET=0xffff`, `SO_REUSEADDR=4`, `EWOULDBLOCK=35` | `AF_INET6=23`, `SOL_SOCKET=0xffff`, `WSAEWOULDBLOCK=10035` | Per-OS include file of `integer(c_int), parameter`s, checked by the ABI tool |
+| `sockaddr_in` / `in6` / `un` header | `uint16 family` | `uint8 len; uint8 family` | `uint16 family` | **Addresses are byte arrays** (`int8(128)`, sized like `sockaddr_storage`) encoded and decoded field by field in Fortran. Ports and IPv4 addresses are written byte by byte in network order, so no `htons` or endianness check is needed. |
+| `sockaddr_un` path size | 108 | 104 | 108 | Table constant; long paths are rejected with a clear error |
+| `addrinfo` field order | `addrlen, addr, canonname` | `addrlen, canonname, addr` | `size_t addrlen, canonname, addr` | Three `bind(c)` type definitions, one chosen by preprocessor |
+| Socket handle | `int` | `int` | `SOCKET` = `uintptr_t` | `integer(sock_handle_kind)` (`c_int` or `c_intptr_t`). `fileno()` returns `int64` publicly. |
+| Error source | `errno` | `errno` | `WSAGetLastError()` | `sf_last_error()` maps it to a **portable error enum** (§6.3) and keeps the raw code |
+| Error text | `strerror` | `strerror` | `FormatMessageA` | Same wrapper on every OS. `gai_strerror` is an inline header function on Windows, so the library carries its own EAI message table. |
+| Non-blocking toggle | `fcntl` (shim) | `fcntl` (shim) | `ioctlsocket(FIONBIO)` | `set_os_blocking(handle, flag)` |
+| Close-on-exec / inheritance | `SOCK_CLOEXEC` | `SOCK_CLOEXEC` (FreeBSD); `fcntl FD_CLOEXEC` (macOS) | `SetHandleInformation(…INHERIT, 0)` | Sockets are non-inheritable by default, matching Python (PEP 446) |
+| `SIGPIPE` on writes to a closed peer | `MSG_NOSIGNAL` on every send | `SO_NOSIGPIPE` at creation (macOS); `MSG_NOSIGNAL` (FreeBSD) | n/a | Applied internally; a closed peer is reported as `SF_EPIPE`, never kills the process |
+| `poll` | `pollfd{int,short,short}`, `nfds_t=ulong`, `POLLIN=1` | `nfds_t=uint`, `POLLIN=1` | `WSAPoll`, `fd` is 64-bit, `POLLIN=0x300`, rejects `POLLPRI` | Per-OS `pollfd` type and constants. The selector maps portable `EVENT_READ`/`EVENT_WRITE` to them. |
+| `struct linger` | `int, int` | `int, int` | `u_short, u_short` | Per-OS type |
+| Receive/send timeouts | `timeval` (`long`, `long`) | `timeval` (`long`, `int`+pad) | `DWORD` ms | **Not used.** Timeouts are done with `poll`, like CPython. |
+| Pending connect | `EINPROGRESS` | `EINPROGRESS` | `WSAEWOULDBLOCK` | Both map to an internal "in progress" state; `SO_ERROR` is checked after `poll` |
+| `EINTR` | yes | yes | n/a | Retried automatically, recomputing the time left on the timeout (PEP 475 semantics) |
+| Library init | none | none | `WSAStartup` required | Lazy one-time init on first use, plus explicit `socket_init()`/`socket_cleanup()` |
+| Close | `close` | `close` | `closesocket` | `sf_close_handle` |
+| I/O length types | `size_t`/`ssize_t` | same | `int` | Interface kinds per OS; large buffers are chunked on Windows |
+| `socketpair` | native | native | none | Emulated with a loopback listener, as Python does on Windows |
+| `AF_UNIX` | yes | yes | stream only, Windows 10 1803+ | Supported; Unix datagram sockets are reported unavailable on Windows |
+| Fortran has no unsigned integers | — | — | — | Ports and lengths are held in default `integer`, range-checked, and encoded by hand. The non-standard `-funsigned` is not used. |
+| Linking | libc | libc | `ws2_32` (`iphlpapi` for `if_nametoindex`) | fpm `platform.windows.build.link` (F4) |
+
+The preprocessor is used in exactly **two** Fortran files, `sf_platform.F90` and `sf_c_api.F90`. Both key only on `SF_LINUX`, `SF_MACOS`, `SF_FREEBSD` and `SF_WINDOWS`. Every other source file is plain `.f90`. fpm is the only supported build system. If none of the macros is defined (for example, a hand-written makefile that forgot one), the build fails with `#error`.
+
+---
+
+## 5. Architecture
+
+### 5.1 Source layout
+
+```
+src/
+  socket_fortran.f90       umbrella module: `use socket_fortran` re-exports the public API
+  sf_kinds.f90             dp, int8/16/32/64, sock_handle_kind (re-exported from platform)
+  sf_platform.F90          [cpp] picks one platform/*.inc: constants, kinds, bind(c) struct types
+  platform/
+    linux.inc
+    macos.inc
+    freebsd.inc
+    windows.inc
+  sf_c_api.F90             [cpp] raw bind(c) interfaces: socket, bind, … (POSIX vs Winsock)
+  sf_shim.c                the C budget (§3); empty on Windows
+  sf_cstrings.f90          Fortran <-> NUL-terminated C string helpers
+  sf_errors.f90            socket_error_type, portable error codes, errno/WSA mapping, messages
+  sf_sockaddr.f90          sockaddr_type: IPv4/IPv6/Unix encode/decode, parse, format, compare
+  sf_resolver.f90          getaddrinfo/getnameinfo/gethostname/getfqdn, addrinfo_type
+  sf_socket.f90            socket_type and its type-bound procedures (core)
+  sf_options.f90           typed get/set helpers for common socket options
+  sf_selector.f90          selector_type (poll / WSAPoll)
+  sf_stream.f90            socket_stream_type: buffered readline / read_exact / write
+  sf_bytes.f90             network byte-order pack/unpack for int16/32/64, real32/64
+  sf_helpers.f90           create_connection, create_server, socketpair, has_ipv6, ...
+test/                      test-drive suites (§8)
+example/                   runnable examples (§9)
+tools/abi_check/           dev-only C dumper + compare script (§8.3); not part of the library
+docs/                      FORD project file and pages
+.github/workflows/ci.yml
+```
+
+Dependencies only point downward: `kinds → platform → c_api → errors/cstrings → sockaddr → resolver/socket → options/selector/stream/helpers → umbrella`.
+
+### 5.2 Main public types
+
+All public types use the `_type` suffix. Components are documented with `!!` like arguments (§5.3).
+
+```fortran
+type, public :: sockaddr_type
+  !! A socket address (IPv4, IPv6 or Unix), stored as the encoded OS
+  !! `sockaddr` bytes. A plain value type: safe to copy.
+  integer(int8) :: raw(128) = 0_int8   !! encoded OS sockaddr (sized like `sockaddr_storage`)
+  integer(c_int) :: len = 0            !! number of meaningful bytes in `raw`
+contains
+  procedure :: family, host, port, flowinfo, scope_id, path, to_string, is_loopback  ! ...
+end type sockaddr_type
+
+type, public :: socket_type
+  !! An OS socket handle. Copying a `socket_type` aliases the same OS socket;
+  !! call `close` exactly once (it is idempotent).
+  integer(sock_handle_kind) :: fd = INVALID_HANDLE   !! OS handle (`int` on POSIX, `SOCKET` on Windows)
+  integer :: family = 0                              !! address family, e.g. `AF_INET6`
+  integer :: type = 0                                !! socket type, e.g. `SOCK_STREAM`
+  integer :: proto = 0                               !! protocol number, usually 0
+  real(dp) :: timeout = -1.0_dp                      !! <0 blocking (Python `None`), 0 non-blocking, >0 seconds
+contains
+  procedure :: bind, listen, accept, connect, connect_ex
+  procedure :: send, sendall, sendto, recv, recv_into, recvfrom, recvfrom_into
+  procedure :: shutdown, close, detach, fileno, is_open
+  procedure :: getsockname, getpeername
+  procedure :: settimeout, gettimeout, setblocking, getblocking
+  generic   :: setsockopt => ..., getsockopt => ...  ! logical / integer / linger_type / raw bytes
+end type socket_type
+
+type, public :: addrinfo_type
+  !! One `getaddrinfo` result. A Fortran-owned copy; the C list is freed immediately.
+  integer :: family = 0                      !! address family
+  integer :: type = 0                        !! socket type
+  integer :: proto = 0                       !! protocol number
+  character(:), allocatable :: canonname     !! canonical name (only with `AI_CANONNAME`)
+  type(sockaddr_type) :: addr                !! the resolved address
+end type addrinfo_type
+
+type, public :: socket_error_type
+  !! Status of a socket-fortran call (see §6.3).
+  integer :: code = SF_OK                    !! portable error code, e.g. `SF_ECONNREFUSED`
+  integer :: sys_code = 0                    !! raw errno / WSA / EAI value from the OS
+  integer :: kind = SF_KIND_NONE             !! category: os, gai, timeout, closed or invalid_arg
+  character(:), allocatable :: message       !! e.g. "connect to 127.0.0.1:9: Connection refused"
+contains
+  procedure :: ok, is_timeout, is_would_block, is_closed
+end type socket_error_type
+
+type, public :: selector_type
+  !! Readiness multiplexer over `poll`/`WSAPoll` (Python `selectors.DefaultSelector`).
+contains
+  procedure :: register, unregister, modify, select, clear, count
+end type selector_type
+
+type, public :: socket_stream_type
+  !! Buffered I/O over a `socket_type` (Python `socket.makefile`).
+contains
+  procedure :: read_line, read_exact, read_until, read_available, write, flush
+end type socket_stream_type
+```
+
+**Resource management.** `socket_type` has **no finalizer**. A Fortran intrinsic assignment copies the handle, and a final procedure would close the socket under the other copy's feet. Finalization behavior also still differs between compilers. Users call `close()`. `close()` is idempotent and resets `fd` to invalid, so a double close is harmless. This choice is documented prominently, and could be revisited after 1.0 with a move-only wrapper.
+
+**Data arguments.** Every I/O procedure has generic specifics for `character(len=*)` and `integer(int8), dimension(:)`. `sf_bytes` turns numeric data into network-order bytes, which covers binary protocols portably. A low-level `send_ptr(c_ptr, nbytes)` exists for zero-copy use of arbitrary contiguous arrays.
+
+### 5.3 Coding and documentation standards
+
+These are requirements, not guidelines. CI enforces them where it can.
+
+**Documentation (FORD style)**
+
+1. **Every procedure has a docstring.** This covers subroutines, functions, module procedures, type-bound implementations, internal procedures, `bind(c)` interface bodies, and test and example procedures. The docstring is one or more `!!` lines directly after the `subroutine`/`function` statement. It says what the procedure does and, where relevant, the Python equivalent, platform notes and error behavior.
+2. **Every dummy argument has an inline `!!` docstring** on its declaration line. Function results do too. To make this possible, each dummy argument is declared on **its own line**; `integer, intent(in) :: a, b` is not allowed for dummy arguments.
+3. Every module, derived type, type component, public constant group and program also has a `!!` docstring.
+4. The two C shim functions in `sf_shim.c` get Doxygen-style `/** ... */` comments.
+
+Example of the required style:
+
+```fortran
+subroutine connect_host(me, host, port, err)
+    !! Connect to `host`:`port` (Python `socket.connect((host, port))`).
+    !! The host is resolved with `getaddrinfo` and each returned address is
+    !! tried in order until one succeeds. Honors the socket's timeout.
+    class(socket_type), intent(inout) :: me                  !! the socket to connect
+    character(len=*), intent(in) :: host                     !! host name or numeric IPv4/IPv6 address
+    integer, intent(in) :: port                              !! port number, 0-65535
+    type(socket_error_type), intent(out), optional :: err    !! error status; if absent, an error calls `error stop`
+    ...
+end subroutine connect_host
+```
+
+Enforcement:
+- `tools/doc_lint.py`, run as `pixi run doc-lint` in CI, fails the build when:
+  - a procedure statement is not followed by a `!!` line
+  - a dummy argument or function result declaration has no trailing `!!`
+  - a dummy argument declaration lists more than one entity
+- FORD is run with warnings for undocumented entities as a second check.
+
+**No reliance on short-circuit evaluation**
+
+Fortran does **not** guarantee short-circuit evaluation of `.and.`/`.or.`. A compiler may evaluate both operands, in either order. Code must never depend on the left operand to guard the right one. This applies to `if`, `do while`, `merge` and any logical expression. Forbidden patterns include:
+
+```fortran
+if (present(err) .and. err%code /= SF_OK) ...    ! err may be referenced while absent
+if (allocated(buf) .and. len(buf) > 0) ...       ! may reference unallocated buf
+if (i <= n .and. a(i) == x) ...                  ! may index out of bounds
+if (c_associated(p) .and. ...) ...               ! may dereference a null pointer
+```
+
+Use nested `if` blocks or an intermediate logical instead:
+
+```fortran
+if (present(err)) then
+    if (err%code /= SF_OK) return
+end if
+```
+
+The `present(err)` checks are centralized in a few helpers in `sf_errors`, such as `raise(err, code, msg)`, which fills `err` or calls `error stop`. That keeps this pattern out of most library code. `doc_lint.py` also flags any line that combines `.and.`/`.or.` with `present(`, `allocated(`, `associated(` or `c_associated(`.
+
+**Other rules**
+- `implicit none` everywhere (also forced by fpm), and an explicit `intent` on every dummy argument.
+- Modules are `private` by default; public entities are listed explicitly.
+- Fortran 2018 only; no compiler extensions (no `-funsigned`, no `!DEC$`/`!GCC$` attributes).
+- Every `c_f_pointer` and every C buffer length is checked or bounded where it is used.
+
+---
+
+## 6. Public API: mapping from Python
+
+The names match Python where possible, so Python's documentation and the large body of socket tutorials carry over. Fortran differences:
+- Results come back through `intent(out)` arguments.
+- Errors come back through an optional `err` (§6.3).
+- Python's `(host, port)` tuples become `host, port` argument pairs or a `sockaddr_type`.
+
+### 6.1 Socket object
+
+| Python | socket-fortran | Notes |
+|---|---|---|
+| `socket.socket(family, type, proto)` | `call socket(s, AF_INET, SOCK_STREAM [, proto, err])` | |
+| `s.bind(addr)` | `call s%bind(host, port)` / `call s%bind(addr)` | `host=""` means any address |
+| `s.listen(backlog)` | `call s%listen([backlog])` | default `SOMAXCONN` |
+| `s.accept()` | `call s%accept(conn [, peer, err])` | the new socket inherits the timeout, as in Python |
+| `s.connect(addr)` | `call s%connect(host, port)` / `call s%connect(addr)` | host is resolved; every address is tried in turn |
+| `s.connect_ex(addr)` | `rc = s%connect_ex(addr)` | returns the portable code instead of raising an error |
+| `s.send(data)` | `call s%send(data, nsent)` | |
+| `s.sendall(data)` | `call s%sendall(data)` | loops; the timeout covers the whole call |
+| `s.sendto(data, addr)` | `call s%sendto(data, addr)` / `(data, host, port)` | |
+| `s.recv(bufsize)` | `call s%recv(data, bufsize)` | `data` is `character(:), allocatable` or `int8(:)`; length 0 means EOF |
+| `s.recv_into(buf)` | `call s%recv_into(buf, nbytes)` | no allocation |
+| `s.recvfrom(bufsize)` | `call s%recvfrom(data, bufsize, addr)` | |
+| `s.recvfrom_into(buf)` | `call s%recvfrom_into(buf, nbytes, addr)` | |
+| `s.shutdown(how)` | `call s%shutdown(SHUT_RD/SHUT_WR/SHUT_RDWR)` | |
+| `s.close()` / `s.detach()` / `s.fileno()` | `call s%close()` / `fd = s%detach()` / `fd = s%fileno()` | |
+| `s.getsockname()` / `getpeername()` | `addr = s%getsockname()` / `s%getpeername()` | |
+| `s.settimeout(t)` / `gettimeout()` | `call s%settimeout(5.0_dp)` / `t = s%gettimeout()` | `SF_BLOCKING` (−1) means None |
+| `s.setblocking(flag)` / `getblocking()` | same names | |
+| `s.setsockopt(level, opt, value)` | `call s%setsockopt(SOL_SOCKET, SO_REUSEADDR, .true.)` | generic over logical, integer, `linger_type` and bytes |
+| `s.getsockopt(level, opt)` | `call s%getsockopt(level, opt, value)` | |
+| `s.family/type/proto` | components | |
+| `s.makefile()` | `call socket_stream(stream, s [, bufsize])` | §6.4 |
+
+### 6.2 Module-level procedures
+
+| Python | socket-fortran |
+|---|---|
+| `create_connection((host, port), timeout, source_address)` | `call create_connection(s, host, port [, timeout, source_addr, err])` |
+| `create_server(addr, family, backlog, reuse_port, dualstack_ipv6)` | `call create_server(s, host, port [, family, backlog, reuse_port, dualstack_ipv6, err])` |
+| `socketpair()` | `call socketpair(a, b [, family, type])` (emulated on Windows) |
+| `getaddrinfo(host, port, family, type, proto, flags)` | `call getaddrinfo(results, host, service [, family, type, proto, flags, err])` returning `addrinfo_type(:)` |
+| `getnameinfo(sockaddr, flags)` | `call getnameinfo(addr, host, service [, flags])` |
+| `gethostname()` / `getfqdn()` / `gethostbyname()` | `gethostname()` / `getfqdn([name])` / `gethostbyname(name)` (IPv4 convenience) |
+| `inet_pton` / `inet_ntop` / `inet_aton` / `inet_ntoa` | same names; byte arrays ⇄ strings |
+| `htons/ntohs/htonl/ntohl` | same names (pure Fortran, for users building their own protocols) |
+| `has_ipv6` / `has_dualstack_ipv6()` | same names |
+| `getdefaulttimeout()` / `setdefaulttimeout()` | same names |
+| `if_nametoindex` / `if_indextoname` | same names (later phase) |
+| `getservbyname` / `getservbyport` | same names (later phase; documented as not thread-safe) |
+| `selectors.DefaultSelector` | `selector_type` |
+| exceptions `OSError`/`timeout`/`gaierror` | `socket_error_type%kind`: `SF_KIND_OS`, `SF_KIND_TIMEOUT`, `SF_KIND_GAI` |
+
+Constants keep their familiar names (`AF_INET`, `AF_INET6`, `AF_UNIX`, `SOCK_STREAM`, `SOCK_DGRAM`, `IPPROTO_TCP`, `SOL_SOCKET`, `SO_REUSEADDR`, `SO_REUSEPORT`, `SO_KEEPALIVE`, `SO_BROADCAST`, `SO_RCVBUF`, `SO_SNDBUF`, `SO_LINGER`, `TCP_NODELAY`, `IP_TTL`, `IP_MULTICAST_*`, `IPV6_V6ONLY`, `AI_*`, `NI_*`, `MSG_PEEK`, `MSG_WAITALL`, …). Each is a `parameter` with the value for the current platform. A constant the platform lacks (e.g. `SO_REUSEPORT` on Windows) is set to `SF_UNSUPPORTED` (−1), and passing it returns `SF_ENOTSUP` rather than undefined behavior.
+
+### 6.3 Error handling
+
+Every procedure that can fail takes `type(socket_error_type), intent(out), optional :: err`:
+
+- **`err` present:** the call never stops the program. The caller checks `err%ok()`, `err%is_timeout()` and so on.
+- **`err` absent:** an error calls `error stop` with a full message such as `"socket-fortran: connect to [::1]:8080: Connection refused (ECONNREFUSED)"`. The Python-style "raises unless handled" default fits scripts and examples.
+
+`err%code` is a **portable** enum, so the same check works on every OS (`err%code == SF_ECONNREFUSED`). The `errno`/`WSA*`/`EAI_*` → enum tables live in `sf_errors`. `err%sys_code` keeps the raw value.
+
+### 6.4 Timeouts and blocking (Python semantics)
+
+- `timeout < 0` (default; `SF_BLOCKING`): blocking OS calls.
+- `timeout == 0`: the OS socket is non-blocking, and operations that would block return `SF_EWOULDBLOCK`.
+- `timeout > 0`: the OS socket is non-blocking internally. Each operation tries, and on would-block waits with `poll` for the time left, then retries. Expiry gives `SF_KIND_TIMEOUT`. `connect` checks `SO_ERROR` after the wait.
+- `setdefaulttimeout` applies to sockets created afterwards.
+
+### 6.5 Buffered stream (`socket_stream_type`)
+
+It wraps a `socket_type` with read and write buffers:
+- `read_line([sep])` returns an allocatable string without the separator and handles `CRLF`/`LF`
+- `read_exact(n)`
+- `read_until(delim)`
+- `write(...)` plus `flush()`
+
+This makes text protocols (SMTP-, Redis- or HTTP-style) and length-prefixed binary framing easy to write.
+
+### 6.6 Example of the target API
+
+```fortran
+program echo_client
+  use socket_fortran
+  implicit none
+  type(socket_type) :: s
+  type(socket_error_type) :: err
+  character(:), allocatable :: reply
+
+  call create_connection(s, "localhost", 7000, timeout=5.0_dp, err=err)
+  if (.not. err%ok()) error stop err%message
+  call s%sendall("hello"//char(10))
+  call s%recv(reply, 1024)
+  print '(a)', reply
+  call s%close()
+end program
+```
+
+```fortran
+program echo_server
+  use socket_fortran
+  implicit none
+  type(socket_type) :: srv, conn
+  type(sockaddr_type) :: peer
+  character(4096) :: buf
+  integer :: n
+
+  call create_server(srv, "", 7000, dualstack_ipv6=has_dualstack_ipv6())
+  do
+    call srv%accept(conn, peer)
+    print '(a)', "connection from "//peer%to_string()
+    do
+      call conn%recv_into(buf, n)
+      if (n == 0) exit
+      call conn%sendall(buf(1:n))
+    end do
+    call conn%close()
+  end do
+end program
+```
+
+---
+
+## 7. Tooling
+
+### 7.1 `pixi.toml` (target shape)
+
+```toml
+[workspace]
+name = "socket-fortran"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64", "win-64"]   # osx-64 best-effort
+
+[dependencies]
+fpm = ">=0.14,<0.15"
+
+[feature.gfortran.dependencies]
+gfortran = ">=16.2"
+c-compiler = "*"                     # for sf_shim.c and tools/abi_check
+[feature.gfortran.activation.env]
+FPM_FC = "gfortran"
+FPM_CC = "gcc"                       # clang on macOS; settled in Phase 0
+
+[feature.ifx]
+platforms = ["linux-64", "win-64"]
+[feature.ifx.target.linux-64.dependencies]
+ifx_linux-64 = "*"
+[feature.ifx.target.win-64.dependencies]
+ifx_win-64 = "*"
+[feature.ifx.activation.env]
+FPM_FC = "ifx"
+
+[feature.flang]
+platforms = ["linux-64", "win-64"]
+dependencies = { flang = "*" }
+activation.env = { FPM_FC = "flang" }
+
+[feature.lfortran]                    # experimental; CI allowed to fail
+dependencies = { lfortran = "*" }
+activation.env = { FPM_FC = "lfortran" }
+
+[feature.dev.dependencies]
+fprettify = "*"
+ford = "*"
+python = ">=3.12"                    # interop tests and ABI compare script
+
+[environments]
+default  = ["gfortran", "dev"]
+ifx      = ["ifx"]
+flang    = ["flang"]
+lfortran = ["lfortran"]
+
+[tasks]
+build         = "fpm build"
+test          = "fpm test"
+examples      = "fpm build --example"
+doc-lint      = "python tools/doc_lint.py src test example"
+interop       = "python test/interop/run_interop.py"
+abi-check     = "python tools/abi_check/compare.py"
+fmt           = "fprettify -r src test example --indent 4"
+fmt-check     = "fprettify -r src test example --indent 4 --diff"
+docs          = "ford docs/ford.md"
+ci            = { depends-on = ["fmt-check", "doc-lint", "build", "test", "examples", "abi-check", "interop"] }
+```
+
+Usage: `pixi run test` (gfortran), `pixi run -e ifx test`, `pixi run -e flang test`.
+
+### 7.2 `fpm.toml` (target shape)
+
+```toml
+name = "socket-fortran"
+license = "BSD-3-Clause"
+
+[build]
+auto-tests = true
+auto-examples = true
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[library]
+include-dir = ["src/platform"]
+
+[features]
+platform.linux.preprocess.cpp.macros   = ["SF_LINUX"]
+platform.macos.preprocess.cpp.macros   = ["SF_MACOS"]
+platform.freebsd.preprocess.cpp.macros = ["SF_FREEBSD"]
+platform.windows.preprocess.cpp.macros = ["SF_WINDOWS"]
+platform.windows.build.link            = ["ws2_32", "iphlpapi"]
+strict.gfortran.flags = "-std=f2018 -Wall -Wextra -Wimplicit-interface -fcheck=all -g"
+strict.ifx.flags      = "-stand f18 -warn all -check all -g"
+
+[profiles]
+default = ["platform"]
+dev     = ["platform", "strict"]
+
+[dev-dependencies]
+test-drive = { git = "https://github.com/fortran-lang/test-drive", tag = "v0.6.1" }
+```
+
+Users who depend on socket-fortran as an fpm dependency get the right macros and Windows link libraries from the default profile. Phase 0 must confirm that a dependency's `default` profile is applied when the package is consumed, not only when it is the root package.
+
+### 7.3 CI (GitHub Actions, `prefix-dev/setup-pixi`)
+
+| Runner | gfortran | ifx | flang | lfortran |
+|---|---|---|---|---|
+| ubuntu-latest (x86-64) | ✅ | ✅ | ✅ | ⚠️ allowed to fail |
+| ubuntu-24.04-arm (aarch64) | ✅ | — | — | — |
+| macos-latest (arm64) | ✅ | — | — | ⚠️ |
+| windows-latest (x64) | ✅ | ✅ | ✅ | — |
+| FreeBSD 14 (`vmactions/freebsd-vm`, `pkg install gcc fpm`; no pixi) | ✅ tier 2 | — | — | — |
+
+Every cell runs build, test and examples. The gfortran cells also run `abi-check` and `interop`. `fmt-check`, `doc-lint` and `docs` run once on Linux.
+
+---
+
+## 8. Testing strategy
+
+Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in a **single process over loopback** on ephemeral ports (bind to port 0, then `getsockname`). They are deterministic and need no network, threads or child processes. Client and server ends are driven from one thread using non-blocking sockets, `socketpair` or the selector.
+
+### 8.1 Unit and integration suites
+
+| Suite | Covers |
+|---|---|
+| `test_sockaddr` | IPv4/IPv6/Unix encode→decode round trips; `to_string` (`1.2.3.4:80`, `[::1]:80`, `[fe80::1%3]:80`); invalid input; equality; port range checks |
+| `test_inet` | `inet_pton`/`ntop` round trips against RFC 5952 vectors; `htons` and the other byte-order helpers; `sf_bytes` pack/unpack |
+| `test_resolver` | `localhost`, numeric hosts, `AI_PASSIVE`, `NI_NUMERICHOST`, an unknown host gives `SF_KIND_GAI`. External names run only if `SF_NETWORK_TESTS=1`. |
+| `test_tcp` | listen/connect/accept; echo; `sendall` of a payload larger than the socket buffer (8 MiB, interleaved through the selector); EOF; `shutdown(SHUT_WR)` half-close; `getpeername` |
+| `test_udp` | `sendto`/`recvfrom` on IPv4 and IPv6; `recv` with a buffer smaller than the datagram; connected UDP; `SO_BROADCAST` |
+| `test_ipv6` | IPv6 loopback; `IPV6_V6ONLY` on and off; dual-stack server reached by an IPv4 client. Skipped if `.not. has_ipv6`. |
+| `test_unix` | Unix stream and datagram sockets; socket file cleanup; path too long gives an error. Windows: stream only. |
+| `test_timeouts` | `recv` on an idle socket times out within the tolerance (±250 ms); `accept` timeout; `settimeout(0)` gives would-block; `connect_ex` to a refused port |
+| `test_options` | set/get round trips for `SO_REUSEADDR`, `SO_RCVBUF`, `SO_KEEPALIVE`, `TCP_NODELAY`, `SO_LINGER`, `IP_TTL`; an unsupported option returns `SF_ENOTSUP` |
+| `test_selector` | register/modify/unregister; read and write readiness; timeout; 200 concurrent loopback connections |
+| `test_stream` | `read_line` across packet boundaries; `CRLF` handling; `read_exact` with short reads; EOF mid-line |
+| `test_errors` | each portable code maps from the platform code; messages are non-empty; the `error stop` path (run in a separate test executable that expects a non-zero exit) |
+| `test_socketpair` | native and emulated paths |
+
+### 8.2 Python interop (`pixi run interop`)
+
+`test/interop/run_interop.py` uses Python's own `socket` module as the reference implementation. It runs:
+- a Python echo server against the Fortran example client, and the reverse
+- a UDP round trip
+- an IPv6 round trip
+- a Unix socket round trip
+- a framed binary message, to check byte order
+
+This checks real wire compatibility with an independent implementation.
+
+### 8.3 ABI verification (`pixi run abi-check`)
+
+This is the safety net for the "Fortran tables" approach.
+
+1. `tools/abi_check/abi_dump.c` is compiled with the pixi C compiler. It prints `NAME=value` for every constant the library defines, plus `sizeof` and `offsetof` for `sockaddr_in`, `sockaddr_in6`, `sockaddr_un`, `addrinfo`, `pollfd`, `linger`, `ip_mreq` and `ipv6_mreq`.
+2. `example/abi_dump.f90` prints the same names from `sf_platform`. It uses `c_sizeof` and `c_loc` differences for offsets.
+3. `compare.py` diffs the two outputs, and CI fails on any mismatch.
+
+This catches a wrong constant on any OS the moment that OS's CI runs. The tool can also generate the first draft of a new `platform/*.inc` when porting to another OS.
+
+### 8.4 Additional quality checks
+
+- gfortran `-fsanitize=address,undefined` job on Linux.
+- `valgrind` run of the test suite on Linux, weekly.
+- Compiler warnings treated as errors in the `dev` profile.
+
+---
+
+## 9. Examples (`example/`)
+
+All examples are built in CI.
+
+1. `tcp_echo_server` and `tcp_echo_client`
+2. `udp_echo` and `udp_broadcast_discovery`
+3. `multicast_sender` and `multicast_receiver`
+4. `selector_chat_server`: many clients on one thread
+5. `http_get`: plain HTTP/1.1 over `socket_stream_type`; shows `read_line` and `create_connection`
+6. `unix_socket_ipc`
+7. `timeout_demo`: blocking, non-blocking and timeout modes side by side
+8. `resolve`: a `getaddrinfo` CLI, similar to `getent ahosts`
+9. `binary_protocol`: length-prefixed records of `real64` arrays (scientific-data use case)
+10. `port_check`: `connect_ex` over a port range with short timeouts
+
+---
+
+## 10. Phased roadmap
+
+Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-release. Code is documented as it is written, not afterwards.
+
+### Phase 0: foundations and prototypes
+
+- Repo housekeeping:
+  - `LICENSE` heading currently says *ftask*; fix it.
+  - `fpm.toml` has `license = "license"`; change it to `BSD-3-Clause`.
+  - Write a real `README`.
+  - Add `.editorconfig` and `CONTRIBUTING.md`.
+- pixi: add all platforms and environments (§7.1). fpm: features and profiles (§7.2).
+- Skeletons of `sf_platform.F90` with an `#error` fallback, all four `platform/*.inc` stubs, and `sf_shim.c`.
+- **Prototypes to run, each deciding something:**
+  1. fpm `include-dir` works with `.inc` files under ifx, flang and gfortran on Windows.
+  2. A dependency's `default` profile is applied for downstream consumers (F4).
+  3. The `FPM_CC` choice for each compiler, and C/Fortran linking of `sf_shim.c` with ifx and flang on Linux.
+  4. `ws2_32` linking with gfortran (MinGW-ucrt) and ifx (MSVC).
+- `tools/doc_lint.py` (§5.3), the ABI-check tool, and the CI workflow running on every cell.
+- **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket.
+
+### Phase 1: core sockets, addresses and errors
+
+- `sf_errors` (portable codes and tables for all four OSes), `sf_cstrings`.
+- `sf_sockaddr` (IPv4/IPv6 encode, decode and format; `inet_pton`/`ntop`).
+- `sf_socket` in blocking mode: `socket`, `bind`, `listen`, `accept`, `connect`, `connect_ex`, `send`, `sendall`, `recv`, `recv_into`, `sendto`, `recvfrom`, `shutdown`, `close`, `getsockname`, `getpeername`. Also SIGPIPE suppression, EINTR retry, close-on-exec, and lazy `WSAStartup`.
+- Tests: `sockaddr`, `inet`, `tcp` (blocking subset), `udp`, `errors`. ABI check covers all constants used.
+- **Done when:** the TCP and UDP echo examples run on all platforms, and Python interop passes for TCP and UDP.
+
+### Phase 2: name resolution and convenience functions
+
+- `getaddrinfo` (three `addrinfo` layouts), `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`, the EAI error table (with its own message table on Windows).
+- `connect(host, port)`, which tries every resolved address. `create_connection`, `create_server` (with dual-stack), `has_ipv6`, `has_dualstack_ipv6`.
+- **Done when:** `test_resolver` and `test_ipv6` pass, and `http_get` works against a local Python `http.server`.
+
+### Phase 3: timeouts, non-blocking mode and the selector
+
+- `settimeout`/`setblocking`/default timeout, the poll-based retry loop, non-blocking `connect`.
+- `selector_type` on `poll`/`WSAPoll`, including the WSAPoll quirks (no `POLLPRI`; connect-failure reporting on old Windows).
+- `socketpair` (native, and emulated on Windows).
+- **Done when:** `test_timeouts`, `test_selector` and `test_socketpair` pass, and the chat server example handles 200 clients.
+
+### Phase 4: options, multicast and Unix sockets
+
+- Typed `setsockopt`/`getsockopt` generics; `linger_type`; documented support status for every exported option on each OS.
+- Broadcast; IPv4 and IPv6 multicast (`ip_mreq`, `ipv6_mreq`, `IP_MULTICAST_TTL/LOOP/IF`); `if_nametoindex`/`if_indextoname`.
+- `AF_UNIX` stream and datagram sockets (POSIX); stream only on Windows 10 1803+; abstract namespace on Linux.
+- **Done when:** `test_options` and `test_unix` pass, and the multicast examples work on Linux and macOS CI (where runner networking allows; otherwise loopback multicast only).
+
+### Phase 5: higher-level I/O and examples
+
+- `socket_stream_type`, `sf_bytes`, and the rest of the examples.
+- Full Python interop suite.
+- **Done when:** all of §8 and §9 pass.
+
+### Phase 6: documentation and 1.0
+
+- FORD API docs published to GitHub Pages. Guides:
+  - getting started
+  - Python-to-Fortran cheat sheet (from §6)
+  - error handling
+  - timeouts
+  - porting to a new OS (ABI tool workflow)
+- Hardening: the sanitizer job, fuzz-style tests of the address parsers, and a review of every `c_f_pointer` and buffer length.
+- A documentation pass: read the generated FORD output end to end and fix unclear docstrings. Completeness is already enforced by `doc-lint`.
+- Submit to the fpm registry; tag 1.0.0 with a CHANGELOG.
+
+### After 1.0 (candidates)
+
+- `epoll` (Linux; note that `epoll_event` is *packed* on x86-64, so it is handled as bytes) and `kqueue` selector backends.
+- `sendmsg`/`recvmsg`, fd passing, `SO_TIMESTAMP`.
+- `getservbyname`/`getservbyport`.
+- Linux musl and NetBSD/OpenBSD tables.
+- A companion TLS package.
+- `SOCK_RAW`/ICMP ping (needs privileges).
+
+---
+
+## 11. Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Wrong constant or struct offset on some OS | Silent misbehavior | ABI check in CI on every OS (§8.3). Addresses are byte arrays, so most structs never cross the boundary as Fortran types. |
+| Variadic-call ABI (F1) | Wrong flags; hard-to-diagnose bugs | All variadic calls go through the C shim; no ABI tricks |
+| Code that relies on short-circuit evaluation | Crashes or wrong results that depend on the compiler and optimization level | Coding rule plus `doc-lint` heuristic (§5.3); `-fcheck=all` / `-check all` in the `dev` profile catch most violations at runtime |
+| fpm feature/profile behavior changes or has bugs (feature support is new in 0.13) | Missing macros or link libraries | The `#error` fallback makes a missing macro a loud compile failure. Pin fpm in pixi. Phase 0 prototypes 1–2. |
+| Compiler gaps (LFortran, older flang) for allocatable characters, generics or optional derived-type arguments | Build failures | Stay within features gfortran 11+ and ifx support; LFortran is allowed to fail; record a minimum version per compiler after Phase 0 |
+| Windows differences: WSAPoll quirks, `SO_REUSEADDR` semantics (Windows lets other processes steal the port; follow Python and use `SO_EXCLUSIVEADDRUSE` in `create_server`), AF_UNIX gaps | Behavior differs from POSIX | Documented per procedure; tests assert the documented behavior on Windows |
+| CI runner networking (multicast, IPv6 off on some runners) | Flaky tests | Feature-detect and skip with a message; loopback only; no external network unless `SF_NETWORK_TESTS=1` |
+| No finalizer, so users leak sockets | Resource leaks in long-running codes | Docs; `close` is idempotent; examples always close; revisit after 1.0 |
+| Thread safety (e.g. OpenMP codes) | Races | Each `socket_type` belongs to one thread. The only globals are the Winsock init flag and the default timeout, which are documented and set early. errno is read right after each call through the shim, so it is thread-local. |
+
+---
+
+## 12. Decisions (settled 2026-12-16)
+
+1. **Error style:** an optional `err` argument of `type(socket_error_type)`; when it is absent, an error calls `error stop` (§6.3). No `stat=`/`errmsg=` variants.
+2. **Type naming:** `_type` suffix for all public types: `socket_type`, `sockaddr_type`, `addrinfo_type`, `socket_error_type`, `selector_type`, `socket_stream_type`, `linger_type`.
+3. **Minimum Windows version:** Windows 10 1803. This gives AF_UNIX stream sockets and a reliable `WSAPoll`.
+4. **CMake:** none. fpm is the only build system.
+5. **C-free build mode:** none. The two-function C shim (§3) is always compiled on POSIX.
+6. **Documentation:** every procedure has a `!!` docstring and every argument has an inline `!!` docstring, enforced by `doc-lint` (§5.3).
+7. **Short-circuit evaluation:** never relied on (§5.3).
