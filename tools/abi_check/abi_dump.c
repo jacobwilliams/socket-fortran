@@ -22,6 +22,7 @@
 #include <fcntl.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <poll.h>
 #include <sys/socket.h>
 #endif
 
@@ -144,6 +145,24 @@ int main(void)
 #endif
     DUMP("OS_EAI_SYSTEM", EAI_SYSTEM);
     DUMP("OS_EAI_OVERFLOW", EAI_OVERFLOW);
+#endif
+
+    /* readiness: poll on POSIX; select on Windows (whose WSAPoll constants
+       are deliberately not dumped: socket-fortran does not use them) */
+#ifdef _WIN32
+    DUMP("FD_SET_HEADER_BYTES", offsetof(fd_set, fd_array));
+    DUMP("SIZEOF_TIMEVAL", sizeof(struct timeval));
+#else
+    DUMP("POLLIN", POLLIN);
+    DUMP("POLLPRI", POLLPRI);
+    DUMP("POLLOUT", POLLOUT);
+    DUMP("POLLERR", POLLERR);
+    DUMP("POLLHUP", POLLHUP);
+    DUMP("POLLNVAL", POLLNVAL);
+    DUMP("SIZEOF_NFDS_T", sizeof(nfds_t));
+    DUMP("SIZEOF_POLLFD", sizeof(struct pollfd));
+    DUMP("OFFSET_POLLFD_EVENTS", offsetof(struct pollfd, events));
+    DUMP("OFFSET_POLLFD_REVENTS", offsetof(struct pollfd, revents));
 #endif
 
 #ifdef _WIN32

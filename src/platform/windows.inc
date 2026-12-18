@@ -78,6 +78,24 @@
         type(c_ptr) :: ai_next = c_null_ptr !! next result (`struct addrinfo *`), or null
     end type c_addrinfo_type
 
+    ! readiness: Windows waits with select (WSAPoll misses failed connects before Windows 10 2004)
+    integer(c_int), parameter, public :: POLLIN = SF_UNSUPPORTED !! `poll`: readable (POSIX only)
+    integer(c_int), parameter, public :: POLLPRI = SF_UNSUPPORTED !! `poll`: urgent data (POSIX only)
+    integer(c_int), parameter, public :: POLLOUT = SF_UNSUPPORTED !! `poll`: writable (POSIX only)
+    integer(c_int), parameter, public :: POLLERR = SF_UNSUPPORTED !! `poll`: error (POSIX only)
+    integer(c_int), parameter, public :: POLLHUP = SF_UNSUPPORTED !! `poll`: hang-up (POSIX only)
+    integer(c_int), parameter, public :: POLLNVAL = SF_UNSUPPORTED !! `poll`: invalid handle (POSIX only)
+    integer, parameter, public :: nfds_kind = c_long !! kind of `nfds_t` (unused on Windows)
+    integer(c_int), parameter, public :: FD_SET_HEADER_BYTES = 8 !! `offsetof(fd_set, fd_array)`: `u_int` count and padding
+    integer(c_int), parameter, public :: SIZEOF_TIMEVAL = 8 !! `sizeof(struct timeval)`: two 32-bit `long`s
+
+    type, bind(c), public :: c_pollfd_type
+        !! `WSAPOLLFD` (internal; unused, since Windows waits with `select`).
+        integer(sock_handle_kind) :: fd = INVALID_HANDLE !! the socket
+        integer(c_short) :: events = 0 !! requested events
+        integer(c_short) :: revents = 0 !! returned events
+    end type c_pollfd_type
+
     ! POSIX file control (not available on Windows)
     integer(c_int), parameter, public :: F_GETFD = SF_UNSUPPORTED !! `fcntl` command (POSIX only)
     integer(c_int), parameter, public :: F_SETFD = SF_UNSUPPORTED !! `fcntl` command (POSIX only)

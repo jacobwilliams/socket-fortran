@@ -1,23 +1,30 @@
 module sf_socket
     !! The `socket_type` derived type and its operations (Python's `socket`
-    !! object), in blocking mode.
+    !! object), with Python's blocking, non-blocking and timeout modes.
     !!
     !! Data arguments are either `character(len=*)` or `integer(int8)` arrays;
     !! each operation is a generic with one specific per type. Addresses are
     !! given either as a `sockaddr_type` or as a `host` and `port`; a host
     !! name is resolved with `getaddrinfo` and its first address is used, as
     !! in Python.
-    !! Timeouts and non-blocking mode follow in Phase 3 (see plan.md).
+    !!
+    !! Timeouts work as in CPython: a socket with a timeout is non-blocking
+    !! at the OS level. Each operation is tried; if it would block, the
+    !! socket is waited on (`poll`, or `select` on Windows) for the time left
+    !! and the operation is tried again. Expiry is reported with
+    !! `SF_KIND_TIMEOUT` (`err%is_timeout()`).
 
     use iso_c_binding, only: c_int, c_int64_t, c_ptr, c_loc, c_null_ptr
     use sf_kinds, only: dp, int8, int64
-    use sf_platform, only: sock_handle_kind, INVALID_HANDLE, AF_INET, AF_INET6, SHUT_RD, SHUT_WR, SHUT_RDWR
+    use sf_platform, only: sock_handle_kind, INVALID_HANDLE, AF_INET, AF_INET6, SHUT_RD, SHUT_WR, SHUT_RDWR, &
+                           SOL_SOCKET, SO_ERROR, SF_IS_WINDOWS, OS_EINTR, OS_EWOULDBLOCK, OS_EINPROGRESS
     use sf_c_api, only: sf_os_init, sf_os_cleanup, sf_os_socket, sf_os_close, sf_os_bind, sf_os_listen, &
                         sf_os_accept, sf_os_connect, sf_os_shutdown, sf_os_getsockname, sf_os_getpeername, &
                         sf_os_send, sf_os_recv, sf_os_sendto, sf_os_recvfrom, sf_os_getsockopt_int, &
-                        sf_os_setsockopt_int, sf_os_set_inheritable, sf_os_get_inheritable
+                        sf_os_setsockopt_int, sf_os_set_inheritable, sf_os_get_inheritable, &
+                        sf_os_set_nonblocking, sf_os_wait, sf_os_monotonic, SF_EVENT_READ, SF_EVENT_WRITE
     use sf_errors, only: socket_error_type, sf_raise, sf_raise_os, sf_forward, SF_EINVAL, &
-                         SF_ECLOSED, SF_KIND_INVALID_ARG, SF_KIND_CLOSED
+                         SF_ECLOSED, SF_ETIMEDOUT, SF_KIND_INVALID_ARG, SF_KIND_CLOSED, SF_KIND_TIMEOUT
     use sf_sockaddr, only: sockaddr_type, SOCKADDR_STORAGE_SIZE
     use sf_resolver, only: sf_resolve_address
 
@@ -27,6 +34,12 @@ module sf_socket
 
     real(dp), parameter, public :: SF_BLOCKING = -1.0_dp !! timeout value meaning "block forever" (Python `None`)
     integer, parameter :: DEFAULT_BACKLOG = 128 !! `listen` backlog when none is given (as in Python)
+    real(dp), parameter :: NO_DEADLINE = -1.0_dp !! deadline meaning "wait forever"
+    real(dp), parameter :: MAX_WAIT = 1.0e6_dp !! longest single wait in seconds (longer waits loop)
+
+    !> Timeout given to new sockets (`setdefaulttimeout`). A process-wide
+    !> setting: set it before starting threads.
+    real(dp), save :: default_timeout = SF_BLOCKING
 
     type, public :: socket_type
         !! An OS socket. Copying a `socket_type` copies the handle, so both
@@ -50,6 +63,10 @@ module sf_socket
         procedure :: getpeername => socket_getpeername !! the address of the connected peer
         procedure :: get_inheritable => socket_get_inheritable !! true if child processes inherit the socket
         procedure :: set_inheritable => socket_set_inheritable !! let child processes inherit the socket or not
+        procedure :: settimeout => socket_settimeout !! set the timeout: blocking, non-blocking or seconds
+        procedure :: gettimeout => socket_gettimeout !! the timeout (`SF_BLOCKING`, 0 or seconds)
+        procedure :: setblocking => socket_setblocking !! blocking (no timeout) or non-blocking mode
+        procedure :: getblocking => socket_getblocking !! false only in non-blocking mode (timeout 0)
         procedure, private :: bind_addr => socket_bind_addr !! `bind` to a `sockaddr_type`
         procedure, private :: bind_host => socket_bind_host !! `bind` to a host and a port
         generic :: bind => bind_addr, bind_host !! bind the socket to a local address
@@ -91,6 +108,8 @@ module sf_socket
     public :: socket
     public :: socket_init
     public :: socket_cleanup
+    public :: getdefaulttimeout
+    public :: setdefaulttimeout
 
 contains
 
@@ -100,7 +119,8 @@ contains
 
     subroutine socket(sock, family, socktype, proto, err)
         !! Create a new socket (Python `socket.socket(family, type, proto)`).
-        !! The socket is blocking and not inherited by child processes.
+        !! It gets the default timeout (`setdefaulttimeout`; blocking unless
+        !! changed) and is not inherited by child processes.
         !!
         !! `sock` is reset first: if it held an open socket, that socket is
         !! not closed, so close it before reusing the variable.
@@ -129,8 +149,51 @@ contains
         sock%family = family
         sock%socktype = socktype
         sock%proto = protocol
-        sock%timeout = SF_BLOCKING
+        call apply_default_timeout(sock, "socket", err)
     end subroutine socket
+
+    subroutine apply_default_timeout(sock, context, err)
+        !! Give a new socket the default timeout and set its OS blocking mode
+        !! to match. Always set explicitly: macOS, FreeBSD and Windows copy
+        !! the listening socket's mode to accepted sockets. On failure the
+        !! socket is closed.
+        type(socket_type), intent(inout) :: sock !! the new socket
+        character(len=*), intent(in) :: context !! the operation, for the error message
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        integer(c_int) :: ignored
+
+        sock%timeout = default_timeout
+        call sf_os_set_nonblocking(sock%fd, default_timeout >= 0.0_dp, rc)
+        if (rc /= 0) then
+            call sf_os_close(sock%fd, ignored)
+            sock%fd = INVALID_HANDLE
+            call sf_raise_os(err, rc, context)
+        end if
+    end subroutine apply_default_timeout
+
+    function getdefaulttimeout() result(timeout)
+        !! The timeout given to new sockets (Python `socket.getdefaulttimeout()`):
+        !! `SF_BLOCKING` (the initial value), 0, or seconds.
+        real(dp) :: timeout !! the default timeout
+
+        timeout = default_timeout
+    end function getdefaulttimeout
+
+    subroutine setdefaulttimeout(timeout)
+        !! Set the timeout given to sockets created from now on, by `socket`,
+        !! `accept`, `create_connection` and the others (Python
+        !! `socket.setdefaulttimeout()`). A process-wide setting: set it
+        !! before starting threads.
+        real(dp), intent(in) :: timeout !! `SF_BLOCKING` (any negative value), 0 for non-blocking, or seconds
+
+        if (timeout < 0.0_dp) then
+            default_timeout = SF_BLOCKING
+        else
+            default_timeout = timeout
+        end if
+    end subroutine setdefaulttimeout
 
     subroutine socket_init(err)
         !! Initialize the OS socket layer (`WSAStartup` on Windows; nothing on
@@ -297,48 +360,93 @@ contains
     end subroutine socket_listen
 
     subroutine socket_accept(me, conn, peer, err)
-        !! Accept a connection (Python `socket.accept()`). Blocks until a
-        !! client connects. The new socket is blocking and not inherited by
-        !! child processes.
+        !! Accept a connection (Python `socket.accept()`). Waits for a client
+        !! according to the listening socket's timeout. As in Python, the new
+        !! socket gets the default timeout (`setdefaulttimeout`), not the
+        !! listening socket's, and is not inherited by child processes.
         class(socket_type), intent(inout) :: me !! the listening socket
         type(socket_type), intent(out) :: conn !! the new connected socket
         type(sockaddr_type), intent(out), optional :: peer !! the client's address
         type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
 
         type(sockaddr_type) :: addr
+        type(socket_error_type) :: local
         integer(c_int) :: rc
+        real(dp) :: deadline
         logical :: ok
 
         call require_open(me, "accept", ok, err)
         if (.not. ok) return
-        addr%len = SOCKADDR_STORAGE_SIZE
-        call sf_os_accept(me%fd, addr%raw, addr%len, conn%fd, rc)
-        if (rc /= 0) then
+        deadline = start_deadline(me)
+        do
+            addr%len = SOCKADDR_STORAGE_SIZE
+            call sf_os_accept(me%fd, addr%raw, addr%len, conn%fd, rc)
+            if (rc == 0) exit
+            if (must_wait(me, rc)) then
+                call wait_ready(me, SF_EVENT_READ, deadline, "accept", ok, err)
+                if (.not. ok) return
+                cycle
+            end if
             call sf_raise_os(err, rc, "accept")
             return
-        end if
+        end do
         addr%len = min(addr%len, int(SOCKADDR_STORAGE_SIZE, c_int))
         conn%family = me%family
         conn%socktype = me%socktype
         conn%proto = me%proto
-        conn%timeout = SF_BLOCKING
+        call apply_default_timeout(conn, "accept", local)
+        if (.not. local%ok()) then
+            call sf_forward(err, local)
+            return
+        end if
         if (present(peer)) peer = addr
     end subroutine socket_accept
 
     subroutine socket_connect_addr(me, addr, err)
         !! Connect to a remote address (Python `socket.connect(address)`).
-        !! Blocks until the connection is established or fails.
+        !! Waits for the result according to the socket's timeout. A
+        !! non-blocking socket (timeout 0) reports `SF_EINPROGRESS` on every
+        !! OS: wait for `EVENT_WRITE` with a selector, then read `SO_ERROR`.
         class(socket_type), intent(inout) :: me !! the socket
         type(sockaddr_type), intent(in) :: addr !! the remote address
         type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
 
         integer(c_int) :: rc
+        integer(c_int) :: pending_error
         logical :: ok
+        logical :: pending
 
         call require_open(me, "connect", ok, err)
         if (.not. ok) return
         call sf_os_connect(me%fd, addr%raw, addr%len, rc)
-        if (rc /= 0) call sf_raise_os(err, rc, "connect to "//addr%to_string())
+        if (rc == 0) return
+
+        ! the connection is still being made: after a signal, or (non-blocking
+        ! socket) EINPROGRESS on POSIX, WSAEWOULDBLOCK on Windows
+        pending = rc == OS_EINTR
+        if (SF_IS_WINDOWS) then
+            if (rc == OS_EWOULDBLOCK) pending = .true.
+        else
+            if (rc == OS_EINPROGRESS) pending = .true.
+        end if
+        if (.not. pending) then
+            call sf_raise_os(err, rc, "connect to "//addr%to_string())
+            return
+        end if
+        if (me%timeout == 0.0_dp) then
+            if (rc /= OS_EINTR) rc = OS_EINPROGRESS ! one portable code for "in progress"
+            call sf_raise_os(err, rc, "connect to "//addr%to_string())
+            return
+        end if
+
+        call wait_ready(me, SF_EVENT_WRITE, start_deadline(me), "connect to "//addr%to_string(), ok, err)
+        if (.not. ok) return
+        call sf_os_getsockopt_int(me%fd, SOL_SOCKET, SO_ERROR, pending_error, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "connect to "//addr%to_string())
+        else if (pending_error /= 0) then
+            call sf_raise_os(err, pending_error, "connect to "//addr%to_string())
+        end if
     end subroutine socket_connect_addr
 
     subroutine socket_connect_host(me, host, port, err)
@@ -532,21 +640,163 @@ contains
     end subroutine socket_setsockopt_int
 
     ! ------------------------------------------------------------------
+    ! timeouts
+    ! ------------------------------------------------------------------
+
+    subroutine socket_settimeout(me, timeout, err)
+        !! Set the socket's timeout (Python `socket.settimeout(value)`):
+        !! `SF_BLOCKING` (any negative value; Python `None`) blocks forever, 0
+        !! makes the socket non-blocking (operations that cannot complete at
+        !! once fail with `SF_EWOULDBLOCK`), and a positive number of seconds
+        !! makes each operation fail with a timeout error after that long.
+        class(socket_type), intent(inout) :: me !! the socket
+        real(dp), intent(in) :: timeout !! `SF_BLOCKING`, 0, or seconds
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "settimeout", ok, err)
+        if (.not. ok) return
+        call sf_os_set_nonblocking(me%fd, timeout >= 0.0_dp, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "settimeout")
+            return
+        end if
+        if (timeout < 0.0_dp) then
+            me%timeout = SF_BLOCKING
+        else
+            me%timeout = timeout
+        end if
+    end subroutine socket_settimeout
+
+    pure function socket_gettimeout(me) result(timeout)
+        !! The socket's timeout (Python `socket.gettimeout()`): `SF_BLOCKING`,
+        !! 0 (non-blocking), or seconds.
+        class(socket_type), intent(in) :: me !! the socket
+        real(dp) :: timeout !! the timeout
+
+        timeout = me%timeout
+    end function socket_gettimeout
+
+    subroutine socket_setblocking(me, flag, err)
+        !! Blocking or non-blocking mode (Python `socket.setblocking(flag)`):
+        !! the same as `settimeout(SF_BLOCKING)` or `settimeout(0)`.
+        class(socket_type), intent(inout) :: me !! the socket
+        logical, intent(in) :: flag !! true for blocking, false for non-blocking
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        if (flag) then
+            call socket_settimeout(me, SF_BLOCKING, err)
+        else
+            call socket_settimeout(me, 0.0_dp, err)
+        end if
+    end subroutine socket_setblocking
+
+    pure function socket_getblocking(me) result(blocking)
+        !! False if the socket is non-blocking (timeout 0), true otherwise,
+        !! including with a positive timeout (Python `socket.getblocking()`).
+        class(socket_type), intent(in) :: me !! the socket
+        logical :: blocking !! true unless the timeout is 0
+
+        blocking = me%timeout /= 0.0_dp
+    end function socket_getblocking
+
+    function start_deadline(me) result(deadline)
+        !! The deadline of an operation starting now: the monotonic time when
+        !! the socket's timeout expires, or `NO_DEADLINE` if it has none.
+        class(socket_type), intent(in) :: me !! the socket
+        real(dp) :: deadline !! deadline in `sf_os_monotonic` seconds, or `NO_DEADLINE`
+
+        deadline = NO_DEADLINE
+        if (me%timeout > 0.0_dp) deadline = sf_os_monotonic() + me%timeout
+    end function start_deadline
+
+    pure function wait_milliseconds(seconds) result(ms)
+        !! Seconds left, as whole milliseconds for `sf_os_wait`, rounded up
+        !! (so a wait never ends just before the deadline) and capped.
+        real(dp), intent(in) :: seconds !! time left; may be negative
+        integer :: ms !! milliseconds, at least 0
+
+        if (seconds <= 0.0_dp) then
+            ms = 0
+        else
+            ms = int(ceiling(min(seconds, MAX_WAIT) * 1000.0_dp, int64))
+        end if
+    end function wait_milliseconds
+
+    subroutine wait_ready(me, event, deadline, context, ok, err)
+        !! Wait until the socket is ready for `event`, retrying after a
+        !! signal with the time that is left. Reaching the deadline is a
+        !! timeout error (`SF_KIND_TIMEOUT`).
+        class(socket_type), intent(in) :: me !! the socket
+        integer, intent(in) :: event !! `SF_EVENT_READ` or `SF_EVENT_WRITE`
+        real(dp), intent(in) :: deadline !! deadline from `start_deadline`, or `NO_DEADLINE`
+        character(len=*), intent(in) :: context !! the operation, for the error message
+        logical, intent(out) :: ok !! true if the socket is ready
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer :: revents(1)
+        integer :: nready
+        integer :: ms
+        integer(c_int) :: rc
+
+        ok = .false.
+        do
+            if (deadline < 0.0_dp) then
+                ms = -1
+            else
+                ms = wait_milliseconds(deadline - sf_os_monotonic())
+            end if
+            call sf_os_wait([me%fd], [event], revents, ms, nready, rc)
+            if (rc == OS_EINTR) cycle
+            if (rc /= 0) then
+                call sf_raise_os(err, rc, context)
+                return
+            end if
+            if (nready > 0) then
+                ok = .true.
+                return
+            end if
+            if (deadline >= 0.0_dp) then
+                if (sf_os_monotonic() >= deadline) then
+                    call sf_raise(err, SF_ETIMEDOUT, SF_KIND_TIMEOUT, context//": timed out")
+                    return
+                end if
+            end if
+        end do
+    end subroutine wait_ready
+
+    function must_wait(me, rc) result(wait)
+        !! True if a failed operation should wait and be tried again: the
+        !! socket has a timeout and the OS said the operation would block.
+        class(socket_type), intent(in) :: me !! the socket
+        integer(c_int), intent(in) :: rc !! the OS error code of the failed operation
+        logical :: wait !! true to wait for readiness and retry
+
+        wait = me%timeout > 0.0_dp
+        if (wait) wait = rc == OS_EWOULDBLOCK
+    end function must_wait
+
+    ! ------------------------------------------------------------------
     ! data transfer: common pointer-based helpers
     ! ------------------------------------------------------------------
 
-    subroutine send_ptr(me, buf, nbytes, flags, nsent, err)
+    subroutine send_ptr(me, buf, nbytes, flags, nsent, err, deadline)
         !! Send once from a C pointer: the shared body of every `send`.
+        !! With a timeout, waits until the socket is writable.
         class(socket_type), intent(inout) :: me !! the socket
         type(c_ptr), intent(in) :: buf !! the data
         integer(int64), intent(in) :: nbytes !! number of bytes to send
         integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
         integer(int64), intent(out) :: nsent !! bytes sent (0 on error)
         type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+        real(dp), intent(in), optional :: deadline !! deadline (`sendall` passes one for the whole call)
 
         integer(c_int) :: rc
         integer(c_int) :: msg_flags
         integer(c_int64_t) :: count
+        real(dp) :: until
         logical :: ok
 
         nsent = 0
@@ -554,16 +804,28 @@ contains
         if (.not. ok) return
         msg_flags = 0
         if (present(flags)) msg_flags = int(flags, c_int)
-        call sf_os_send(me%fd, buf, int(nbytes, c_int64_t), msg_flags, count, rc)
-        if (rc /= 0) then
+        if (present(deadline)) then
+            until = deadline
+        else
+            until = start_deadline(me)
+        end if
+        do
+            call sf_os_send(me%fd, buf, int(nbytes, c_int64_t), msg_flags, count, rc)
+            if (rc == 0) exit
+            if (must_wait(me, rc)) then
+                call wait_ready(me, SF_EVENT_WRITE, until, "send", ok, err)
+                if (.not. ok) return
+                cycle
+            end if
             call sf_raise_os(err, rc, "send")
             return
-        end if
+        end do
         nsent = int(count, int64)
     end subroutine send_ptr
 
     subroutine recv_ptr(me, buf, nbytes, flags, nread, err)
         !! Receive once into a C pointer: the shared body of every `recv`.
+        !! With a timeout, waits until the socket is readable.
         class(socket_type), intent(inout) :: me !! the socket
         type(c_ptr), intent(in) :: buf !! buffer that receives the data
         integer(int64), intent(in) :: nbytes !! size of the buffer in bytes
@@ -574,6 +836,7 @@ contains
         integer(c_int) :: rc
         integer(c_int) :: msg_flags
         integer(c_int64_t) :: count
+        real(dp) :: until
         logical :: ok
 
         nread = 0
@@ -581,16 +844,24 @@ contains
         if (.not. ok) return
         msg_flags = 0
         if (present(flags)) msg_flags = int(flags, c_int)
-        call sf_os_recv(me%fd, buf, int(nbytes, c_int64_t), msg_flags, count, rc)
-        if (rc /= 0) then
+        until = start_deadline(me)
+        do
+            call sf_os_recv(me%fd, buf, int(nbytes, c_int64_t), msg_flags, count, rc)
+            if (rc == 0) exit
+            if (must_wait(me, rc)) then
+                call wait_ready(me, SF_EVENT_READ, until, "recv", ok, err)
+                if (.not. ok) return
+                cycle
+            end if
             call sf_raise_os(err, rc, "recv")
             return
-        end if
+        end do
         nread = int(count, int64)
     end subroutine recv_ptr
 
     subroutine sendto_ptr(me, buf, nbytes, addr, flags, nsent, err)
         !! Send a datagram from a C pointer: the shared body of every `sendto`.
+        !! With a timeout, waits until the socket is writable.
         class(socket_type), intent(inout) :: me !! the socket
         type(c_ptr), intent(in) :: buf !! the data
         integer(int64), intent(in) :: nbytes !! number of bytes to send
@@ -602,6 +873,7 @@ contains
         integer(c_int) :: rc
         integer(c_int) :: msg_flags
         integer(c_int64_t) :: count
+        real(dp) :: until
         logical :: ok
 
         nsent = 0
@@ -609,17 +881,24 @@ contains
         if (.not. ok) return
         msg_flags = 0
         if (present(flags)) msg_flags = int(flags, c_int)
-        call sf_os_sendto(me%fd, buf, int(nbytes, c_int64_t), msg_flags, addr%raw, addr%len, count, rc)
-        if (rc /= 0) then
+        until = start_deadline(me)
+        do
+            call sf_os_sendto(me%fd, buf, int(nbytes, c_int64_t), msg_flags, addr%raw, addr%len, count, rc)
+            if (rc == 0) exit
+            if (must_wait(me, rc)) then
+                call wait_ready(me, SF_EVENT_WRITE, until, "sendto "//addr%to_string(), ok, err)
+                if (.not. ok) return
+                cycle
+            end if
             call sf_raise_os(err, rc, "sendto "//addr%to_string())
             return
-        end if
+        end do
         nsent = int(count, int64)
     end subroutine sendto_ptr
 
     subroutine recvfrom_ptr(me, buf, nbytes, flags, nread, addr, err)
         !! Receive a datagram into a C pointer: the shared body of every
-        !! `recvfrom`.
+        !! `recvfrom`. With a timeout, waits until the socket is readable.
         class(socket_type), intent(inout) :: me !! the socket
         type(c_ptr), intent(in) :: buf !! buffer that receives the data
         integer(int64), intent(in) :: nbytes !! size of the buffer in bytes
@@ -631,6 +910,7 @@ contains
         integer(c_int) :: rc
         integer(c_int) :: msg_flags
         integer(c_int64_t) :: count
+        real(dp) :: until
         logical :: ok
 
         nread = 0
@@ -638,13 +918,20 @@ contains
         if (.not. ok) return
         msg_flags = 0
         if (present(flags)) msg_flags = int(flags, c_int)
-        addr%len = SOCKADDR_STORAGE_SIZE
-        call sf_os_recvfrom(me%fd, buf, int(nbytes, c_int64_t), msg_flags, addr%raw, addr%len, count, rc)
-        if (rc /= 0) then
+        until = start_deadline(me)
+        do
+            addr%len = SOCKADDR_STORAGE_SIZE
+            call sf_os_recvfrom(me%fd, buf, int(nbytes, c_int64_t), msg_flags, addr%raw, addr%len, count, rc)
+            if (rc == 0) exit
             addr%len = 0
+            if (must_wait(me, rc)) then
+                call wait_ready(me, SF_EVENT_READ, until, "recvfrom", ok, err)
+                if (.not. ok) return
+                cycle
+            end if
             call sf_raise_os(err, rc, "recvfrom")
             return
-        end if
+        end do
         addr%len = min(addr%len, int(SOCKADDR_STORAGE_SIZE, c_int))
         nread = int(count, int64)
     end subroutine recvfrom_ptr
@@ -695,7 +982,8 @@ contains
 
     subroutine socket_sendall_char(me, data, flags, err)
         !! Send all of a string, calling `send` as often as needed (Python
-        !! `socket.sendall(data)`). On error, an unknown amount was sent.
+        !! `socket.sendall(data)`). The socket's timeout limits the whole
+        !! call, not each `send`. On error, an unknown amount was sent.
         class(socket_type), intent(inout) :: me !! the socket
         character(len=*), intent(in), target :: data !! the data
         integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
@@ -704,10 +992,12 @@ contains
         type(socket_error_type) :: local
         integer(int64) :: total
         integer(int64) :: count
+        real(dp) :: deadline
 
         total = 0
+        deadline = start_deadline(me)
         do while (total < len(data))
-            call send_ptr(me, c_loc(data(total + 1:)), len(data) - total, flags, count, local)
+            call send_ptr(me, c_loc(data(total + 1:)), len(data) - total, flags, count, local, deadline)
             if (.not. local%ok()) then
                 call sf_forward(err, local)
                 return
@@ -719,7 +1009,8 @@ contains
 
     subroutine socket_sendall_bytes(me, data, flags, err)
         !! Send all of a byte array, calling `send` as often as needed (Python
-        !! `socket.sendall(data)`). On error, an unknown amount was sent.
+        !! `socket.sendall(data)`). The socket's timeout limits the whole
+        !! call, not each `send`. On error, an unknown amount was sent.
         class(socket_type), intent(inout) :: me !! the socket
         integer(int8), intent(in), target, contiguous :: data(:) !! the data
         integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
@@ -728,10 +1019,12 @@ contains
         type(socket_error_type) :: local
         integer(int64) :: total
         integer(int64) :: count
+        real(dp) :: deadline
 
         total = 0
+        deadline = start_deadline(me)
         do while (total < size(data, kind=int64))
-            call send_ptr(me, c_loc(data(total + 1)), size(data, kind=int64) - total, flags, count, local)
+            call send_ptr(me, c_loc(data(total + 1)), size(data, kind=int64) - total, flags, count, local, deadline)
             if (.not. local%ok()) then
                 call sf_forward(err, local)
                 return

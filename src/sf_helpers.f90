@@ -1,14 +1,19 @@
 module sf_helpers
     !! Convenience functions built on `socket_type` and the resolver
     !! (Python's `socket.create_connection`, `socket.create_server`,
-    !! `socket.has_ipv6` and `socket.has_dualstack_ipv6`).
+    !! `socket.socketpair`, `socket.has_ipv6` and `socket.has_dualstack_ipv6`).
 
-    use sf_platform, only: SF_IS_WINDOWS, SF_UNSUPPORTED, AF_INET, AF_INET6, SOCK_STREAM, SOL_SOCKET, &
+    use iso_c_binding, only: c_int
+    use sf_kinds, only: dp
+    use sf_platform, only: SF_IS_WINDOWS, SF_UNSUPPORTED, AF_UNIX, AF_INET, AF_INET6, SOCK_STREAM, SOL_SOCKET, &
                            SO_REUSEADDR, SO_REUSEPORT, IPPROTO_IPV6, IPV6_V6ONLY
-    use sf_errors, only: socket_error_type, sf_raise, sf_forward, SF_EINVAL, SF_ENOTSUP, SF_EAI_NONAME, &
-                         SF_KIND_INVALID_ARG, SF_KIND_GAI
+    use sf_c_api, only: sf_os_socketpair
+    use sf_errors, only: socket_error_type, sf_raise, sf_raise_os, sf_forward, SF_EINVAL, SF_ENOTSUP, &
+                         SF_EAI_NONAME, SF_EAFNOSUPPORT, SF_EINPROGRESS, SF_ECONNABORTED, SF_KIND_INVALID_ARG, &
+                         SF_KIND_GAI, SF_KIND_OS
     use sf_resolver, only: addrinfo_type, getaddrinfo
-    use sf_socket, only: socket_type, socket
+    use sf_sockaddr, only: sockaddr_type
+    use sf_socket, only: socket_type, socket, getdefaulttimeout
 
     implicit none
 
@@ -16,23 +21,27 @@ module sf_helpers
 
     public :: create_connection
     public :: create_server
+    public :: socketpair
     public :: has_ipv6
     public :: has_dualstack_ipv6
 
 contains
 
-    subroutine create_connection(sock, host, port, source_host, source_port, err)
+    subroutine create_connection(sock, host, port, timeout, source_host, source_port, err)
         !! Connect a TCP socket to `host`:`port` (Python
-        !! `socket.create_connection((host, port), source_address=...)`).
+        !! `socket.create_connection((host, port), timeout, source_address)`).
         !!
         !! The host is resolved with `getaddrinfo` (IPv4 and IPv6), and each
         !! address is tried in the order returned, each with a new socket,
         !! until one connects. If none does, the error of the last attempt is
-        !! reported. With `source_host` or `source_port`, each socket is bound
+        !! reported. `timeout` is set on each socket before it connects (each
+        !! attempt gets the full time); without it the sockets have the default
+        !! timeout. With `source_host` or `source_port`, each socket is bound
         !! to that local address first.
         type(socket_type), intent(out) :: sock !! the connected socket (closed on error)
         character(len=*), intent(in) :: host !! host name or numeric address
         integer, intent(in) :: port !! port number, 1-65535
+        real(dp), intent(in), optional :: timeout !! `SF_BLOCKING`, 0 or seconds (default: `getdefaulttimeout()`)
         character(len=*), intent(in), optional :: source_host !! local address to bind first (default: any)
         integer, intent(in), optional :: source_port !! local port to bind first (default 0: any)
         type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
@@ -62,6 +71,14 @@ contains
             if (.not. local%ok()) then
                 last = local
                 cycle
+            end if
+            if (present(timeout)) then
+                call candidate%settimeout(timeout, local)
+                if (.not. local%ok()) then
+                    last = local
+                    call candidate%close(ignored)
+                    cycle
+                end if
             end if
             if (bind_first) then
                 call bind_source(candidate, source_host, source_port, local)
@@ -186,6 +203,157 @@ contains
         end if
         sock = server
     end subroutine create_server
+
+    subroutine socketpair(first, second, family, socktype, proto, err)
+        !! A pair of connected sockets (Python `socket.socketpair()`), e.g. to
+        !! wake up a selector from elsewhere or to test protocol code.
+        !!
+        !! `AF_UNIX` (the default on POSIX) uses the OS `socketpair`. `AF_INET`
+        !! (the default on Windows, which has no native `socketpair`) and
+        !! `AF_INET6` are emulated as in Python: a listener on the loopback
+        !! address accepts one connection and is closed, and the two ends are
+        !! checked to be connected to each other. Both sockets get the default
+        !! timeout.
+        type(socket_type), intent(out) :: first !! one end (Python's first socket; the accepted one when emulated)
+        type(socket_type), intent(out) :: second !! the other end
+        integer, intent(in), optional :: family !! `AF_UNIX`, `AF_INET` or `AF_INET6` (default: see above)
+        integer, intent(in), optional :: socktype !! socket type (default `SOCK_STREAM`; emulation: stream only)
+        integer, intent(in), optional :: proto !! protocol number (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(socket_error_type) :: local
+        integer :: fam
+        integer :: kind
+        integer :: protocol
+        integer(c_int) :: rc
+
+        if (present(family)) then
+            fam = family
+        else if (SF_IS_WINDOWS) then
+            fam = AF_INET
+        else
+            fam = AF_UNIX
+        end if
+        kind = SOCK_STREAM
+        if (present(socktype)) kind = socktype
+        protocol = 0
+        if (present(proto)) protocol = proto
+
+        if (fam == AF_UNIX) then
+            if (SF_IS_WINDOWS) then
+                call sf_raise(err, SF_EAFNOSUPPORT, SF_KIND_INVALID_ARG, &
+                              "socketpair: AF_UNIX pairs are not supported on Windows; use AF_INET")
+                return
+            end if
+            call sf_os_socketpair(int(fam, c_int), int(kind, c_int), int(protocol, c_int), first%fd, second%fd, rc)
+            if (rc /= 0) then
+                call sf_raise_os(err, rc, "socketpair")
+                return
+            end if
+            first%family = fam
+            first%socktype = kind
+            first%proto = protocol
+            second%family = fam
+            second%socktype = kind
+            second%proto = protocol
+            ! socketpair sockets start blocking; apply the default timeout
+            call first%settimeout(getdefaulttimeout(), local)
+            if (local%ok()) call second%settimeout(getdefaulttimeout(), local)
+            if (.not. local%ok()) then
+                call close_pair(first, second)
+                call sf_forward(err, local)
+            end if
+            return
+        end if
+
+        if (fam /= AF_INET) then
+            if (fam /= AF_INET6) then
+                call sf_raise(err, SF_EAFNOSUPPORT, SF_KIND_INVALID_ARG, &
+                              "socketpair: family must be AF_UNIX, AF_INET or AF_INET6")
+                return
+            end if
+        end if
+        if (kind /= SOCK_STREAM) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "socketpair: only SOCK_STREAM can be emulated")
+            return
+        end if
+        call emulated_socketpair(first, second, fam, protocol, local)
+        if (.not. local%ok()) call sf_forward(err, local)
+    end subroutine socketpair
+
+    subroutine emulated_socketpair(first, second, family, protocol, err)
+        !! Python's `_fallback_socketpair`: connect two sockets through a
+        !! temporary loopback listener, then check they are each other's peers
+        !! (so no other process slipped in a connection).
+        type(socket_type), intent(out) :: first !! the accepted end
+        type(socket_type), intent(out) :: second !! the connecting end
+        integer, intent(in) :: family !! `AF_INET` or `AF_INET6`
+        integer, intent(in) :: protocol !! protocol number
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(socket_type) :: listener
+        type(sockaddr_type) :: listen_addr
+        type(sockaddr_type) :: first_local
+        type(sockaddr_type) :: first_peer
+        type(sockaddr_type) :: second_local
+        type(sockaddr_type) :: second_peer
+        type(socket_error_type) :: local
+        type(socket_error_type) :: ignored
+        real(dp) :: timeout
+
+        call socket(listener, family, SOCK_STREAM, protocol, local)
+        if (.not. local%ok()) then
+            call sf_forward(err, local)
+            return
+        end if
+        if (family == AF_INET6) then
+            call listener%bind("::1", 0, local)
+        else
+            call listener%bind("127.0.0.1", 0, local)
+        end if
+        if (local%ok()) call listener%listen(1, local)
+        if (local%ok()) call listener%getsockname(listen_addr, local)
+        if (local%ok()) call socket(second, family, SOCK_STREAM, protocol, local)
+        if (local%ok()) then
+            ! connect without blocking, accept, then restore the default timeout
+            timeout = second%gettimeout()
+            call second%settimeout(0.0_dp, local)
+            if (local%ok()) call second%connect(listen_addr, local)
+            if (local%code == SF_EINPROGRESS) local = socket_error_type()
+            if (local%ok()) call second%settimeout(timeout, local)
+        end if
+        if (local%ok()) call listener%accept(first, err=local)
+        call listener%close(ignored)
+        if (local%ok()) call first%getsockname(first_local, local)
+        if (local%ok()) call first%getpeername(first_peer, local)
+        if (local%ok()) call second%getsockname(second_local, local)
+        if (local%ok()) call second%getpeername(second_peer, local)
+        if (.not. local%ok()) then
+            call close_pair(first, second)
+            call sf_forward(err, local)
+            return
+        end if
+        if (.not. (first_local == second_peer)) then
+            call close_pair(first, second)
+            call sf_raise(err, SF_ECONNABORTED, SF_KIND_OS, "socketpair: unexpected peer connection")
+            return
+        end if
+        if (.not. (second_local == first_peer)) then
+            call close_pair(first, second)
+            call sf_raise(err, SF_ECONNABORTED, SF_KIND_OS, "socketpair: unexpected peer connection")
+        end if
+    end subroutine emulated_socketpair
+
+    subroutine close_pair(first, second)
+        !! Close both sockets of a failed `socketpair`, ignoring errors.
+        type(socket_type), intent(inout) :: first !! one end
+        type(socket_type), intent(inout) :: second !! the other end
+
+        type(socket_error_type) :: ignored
+
+        call first%close(ignored)
+        call second%close(ignored)
+    end subroutine close_pair
 
     function has_ipv6() result(available)
         !! True if this machine can create IPv6 sockets (Python

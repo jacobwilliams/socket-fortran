@@ -78,6 +78,24 @@
         type(c_ptr) :: ai_next = c_null_ptr !! next result (`struct addrinfo *`), or null
     end type c_addrinfo_type
 
+    ! readiness: poll
+    integer(c_int), parameter, public :: POLLIN = 1 !! `poll`: readable
+    integer(c_int), parameter, public :: POLLPRI = 2 !! `poll`: urgent data
+    integer(c_int), parameter, public :: POLLOUT = 4 !! `poll`: writable
+    integer(c_int), parameter, public :: POLLERR = 8 !! `poll`: error
+    integer(c_int), parameter, public :: POLLHUP = 16 !! `poll`: hang-up
+    integer(c_int), parameter, public :: POLLNVAL = 32 !! `poll`: invalid descriptor
+    integer, parameter, public :: nfds_kind = c_int !! kind of `nfds_t` (`unsigned int`)
+    integer(c_int), parameter, public :: FD_SET_HEADER_BYTES = SF_UNSUPPORTED !! Windows `fd_set` header (Windows only)
+    integer(c_int), parameter, public :: SIZEOF_TIMEVAL = SF_UNSUPPORTED !! Windows `struct timeval` size (Windows only)
+
+    type, bind(c), public :: c_pollfd_type
+        !! C `struct pollfd` (internal).
+        integer(c_int) :: fd = -1 !! the descriptor
+        integer(c_short) :: events = 0 !! requested events (`POLL*`)
+        integer(c_short) :: revents = 0 !! returned events (`POLL*`)
+    end type c_pollfd_type
+
     ! POSIX file control (internal)
     integer(c_int), parameter, public :: F_GETFD = 1 !! `fcntl` command: get descriptor flags
     integer(c_int), parameter, public :: F_SETFD = 2 !! `fcntl` command: set descriptor flags

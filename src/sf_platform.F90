@@ -11,7 +11,7 @@ module sf_platform
     !! has the value `SF_UNSUPPORTED`. `pixi run abi-check` compares the values
     !! with the system C headers.
 
-    use iso_c_binding, only: c_int, c_long, c_intptr_t, c_size_t, c_ptr, c_null_ptr
+    use iso_c_binding, only: c_int, c_short, c_long, c_intptr_t, c_size_t, c_ptr, c_null_ptr
 
     implicit none
 

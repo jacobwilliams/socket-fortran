@@ -4,10 +4,11 @@ A modern Fortran (F2018) library for network sockets on Linux, macOS, FreeBSD
 and Windows. The API is modeled on Python's
 [`socket`](https://docs.python.org/3/library/socket.html) module.
 
-> **Status: pre-alpha (Phase 2 of [the plan](plan.md)).** Blocking TCP and UDP
-> sockets work over IPv4 and IPv6, with host names resolved through
-> `getaddrinfo`. Timeouts, non-blocking mode and the selector arrive in later
-> phases. The API will change.
+> **Status: pre-alpha (Phase 3 of [the plan](plan.md)).** TCP and UDP sockets
+> work over IPv4 and IPv6, with host names resolved through `getaddrinfo`,
+> in blocking, non-blocking and timeout modes, and many sockets can be served
+> from one thread with `selector_type`. Socket options, multicast and Unix
+> sockets arrive in later phases. The API will change.
 
 ## Example
 
@@ -32,20 +33,29 @@ The names follow Python's `socket` module: `bind`, `listen`, `accept`,
 `connect`, `connect_ex`, `send`, `sendall`, `sendto`, `recv`, `recv_into`,
 `recvfrom`, `recvfrom_into`, `shutdown`, `getsockname`, `getpeername`,
 `getaddrinfo`, `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`,
-`create_connection`, `create_server`, `has_ipv6`, `inet_pton`, `inet_ntop`,
-`htons` and so on. Data can be a character string or an `integer(int8)` array.
+`create_connection`, `create_server`, `socketpair`, `has_ipv6`, `settimeout`,
+`setblocking`, `setdefaulttimeout`, `inet_pton`, `inet_ntop`, `htons` and so
+on, and `selector_type` follows Python's `selectors` module. Data can be a character string or an `integer(int8)` array.
 Addresses are a `sockaddr_type`, or a host (name or numeric address) and a
 port.
 
 See [example/](example/) for TCP and UDP echo servers and clients, an HTTP
-client and a `getaddrinfo` tool:
+client, a `getaddrinfo` tool, a single-threaded chat server built on the
+selector, a tour of the timeout modes and a port checker:
 
 ```sh
 fpm run --example tcp_echo_server -- 127.0.0.1 7000
 fpm run --example tcp_echo_client -- localhost 7000 "hello"
 fpm run --example http_get -- example.com
 fpm run --example resolve -- localhost http
+fpm run --example selector_chat_server -- 127.0.0.1 7001
+fpm run --example timeout_demo
+fpm run --example port_check -- localhost 22 80 443 -t 1
 ```
+
+A socket can block (the default), be non-blocking (`call s%setblocking(.false.)`)
+or have a timeout (`call s%settimeout(2.5_dp)`); a timed-out call reports
+`err%is_timeout()`.
 
 Every procedure that can fail takes an optional `err` argument. If you leave it
 out, an error stops the program with a message.

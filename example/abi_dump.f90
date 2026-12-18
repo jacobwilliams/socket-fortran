@@ -16,6 +16,8 @@ program abi_dump
     implicit none
 
     type(c_addrinfo_type), target :: ai
+    type(c_pollfd_type), target :: pfd
+    integer(nfds_kind) :: nfds
 
     call dump("sizeof_handle", int(storage_size(INVALID_HANDLE) / 8, int64))
 
@@ -88,6 +90,28 @@ program abi_dump
     call dump("OFFSET_AI_ADDR", offset(c_loc(ai%ai_addr)))
     call dump("OFFSET_AI_NEXT", offset(c_loc(ai%ai_next)))
 
+    call dump("FD_SET_HEADER_BYTES", int(FD_SET_HEADER_BYTES, int64))
+    call dump("SIZEOF_TIMEVAL", int(SIZEOF_TIMEVAL, int64))
+    call dump("POLLIN", int(POLLIN, int64))
+    call dump("POLLPRI", int(POLLPRI, int64))
+    call dump("POLLOUT", int(POLLOUT, int64))
+    call dump("POLLERR", int(POLLERR, int64))
+    call dump("POLLHUP", int(POLLHUP, int64))
+    call dump("POLLNVAL", int(POLLNVAL, int64))
+    if (SF_IS_WINDOWS) then
+        ! Windows waits with select: poll's types are not used there
+        call dump("SIZEOF_NFDS_T", -1_int64)
+        call dump("SIZEOF_POLLFD", -1_int64)
+        call dump("OFFSET_POLLFD_EVENTS", -1_int64)
+        call dump("OFFSET_POLLFD_REVENTS", -1_int64)
+    else
+        nfds = 0
+        call dump("SIZEOF_NFDS_T", int(c_sizeof(nfds), int64))
+        call dump("SIZEOF_POLLFD", int(c_sizeof(pfd), int64))
+        call dump("OFFSET_POLLFD_EVENTS", pfd_offset(c_loc(pfd%events)))
+        call dump("OFFSET_POLLFD_REVENTS", pfd_offset(c_loc(pfd%revents)))
+    end if
+
     call dump("F_GETFD", int(F_GETFD, int64))
     call dump("F_SETFD", int(F_SETFD, int64))
     call dump("F_GETFL", int(F_GETFL, int64))
@@ -154,6 +178,14 @@ contains
 
         bytes = int(transfer(field, 0_c_intptr_t) - transfer(c_loc(ai), 0_c_intptr_t), int64)
     end function offset
+
+    function pfd_offset(field) result(bytes)
+        !! Byte offset of a field of `pfd` from the start of `pfd` (C `offsetof`).
+        type(c_ptr), intent(in) :: field !! address of the field
+        integer(int64) :: bytes !! the offset in bytes
+
+        bytes = int(transfer(field, 0_c_intptr_t) - transfer(c_loc(pfd), 0_c_intptr_t), int64)
+    end function pfd_offset
 
     subroutine dump(name, value)
         !! Print one constant as `NAME=value`.

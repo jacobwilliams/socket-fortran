@@ -16,8 +16,8 @@ module sf_c_api
     !!   every send (Linux, FreeBSD) or `SO_NOSIGPIPE` on every socket (macOS);
     !! * Winsock is initialized on first use (also before name resolution).
 
-    use iso_c_binding, only: c_int, c_long, c_int16_t, c_int8_t, c_int64_t, c_intptr_t, c_size_t, &
-                             c_ptr, c_loc, c_char, c_null_ptr, c_associated
+    use iso_c_binding, only: c_int, c_long, c_short, c_double, c_int16_t, c_int8_t, c_int64_t, c_intptr_t, &
+                             c_size_t, c_ptr, c_loc, c_char, c_null_ptr, c_associated
     use sf_platform
 
     implicit none
@@ -50,6 +50,12 @@ module sf_c_api
     public :: sf_os_freeaddrinfo
     public :: sf_os_getnameinfo
     public :: sf_os_gethostname
+    public :: sf_os_wait
+    public :: sf_os_monotonic
+    public :: sf_os_socketpair
+
+    integer, parameter, public :: SF_EVENT_READ = 1 !! `sf_os_wait` event: readable (or a connection to accept)
+    integer, parameter, public :: SF_EVENT_WRITE = 2 !! `sf_os_wait` event: writable (or a connect has finished)
 
 #if defined(SF_WINDOWS)
     logical, save :: winsock_started = .false. !! true once `WSAStartup` has succeeded
@@ -295,6 +301,26 @@ module sf_c_api
             integer(c_int) :: code !! the Win32 error code
         end function c_getlasterror
 
+        function c_select(nfds, readfds, writefds, exceptfds, timeout) result(n) bind(c, name="select")
+            !! Winsock `select()`: wait until sockets are ready. Each set is an
+            !! `fd_set` (a `u_int` count, padding, then the `SOCKET`s), or null.
+            import :: c_int, c_ptr
+            implicit none
+            integer(c_int), value :: nfds !! ignored by Winsock
+            type(c_ptr), value :: readfds !! sockets to check for reading; on return the ready ones
+            type(c_ptr), value :: writefds !! sockets to check for writing; on return the ready ones
+            type(c_ptr), value :: exceptfds !! sockets to check for errors (failed connects); on return those
+            type(c_ptr), value :: timeout !! `struct timeval` (two `long`s), or null to wait forever
+            integer(c_int) :: n !! number of ready sockets, 0 on timeout, -1 on error
+        end function c_select
+
+        subroutine c_sleep(milliseconds) bind(c, name="Sleep")
+            !! Win32 `Sleep()`: suspend the thread.
+            import :: c_int
+            implicit none
+            integer(c_int), value :: milliseconds !! time to sleep (`DWORD`)
+        end subroutine c_sleep
+
         function c_closesocket(handle) result(rc) bind(c, name="closesocket")
             !! Winsock `closesocket()`: close a socket.
             import :: c_int, sock_handle_kind
@@ -351,6 +377,27 @@ module sf_c_api
             integer(c_int), value :: arg !! integer argument for the command
             integer(c_int) :: rc !! the `fcntl` result; -1 on error
         end function c_fcntl_int
+
+        function c_poll(fds, nfds, timeout) result(n) bind(c, name="poll")
+            !! POSIX `poll()`: wait until descriptors are ready.
+            import :: c_int, c_pollfd_type, nfds_kind
+            implicit none
+            type(c_pollfd_type), dimension(*), intent(inout) :: fds !! descriptors and events; `revents` is set
+            integer(nfds_kind), value :: nfds !! number of entries in `fds`
+            integer(c_int), value :: timeout !! milliseconds, -1 to wait forever
+            integer(c_int) :: n !! number of ready descriptors, 0 on timeout, -1 on error
+        end function c_poll
+
+        function c_socketpair(domain, socktype, protocol, sv) result(rc) bind(c, name="socketpair")
+            !! POSIX `socketpair()`: a pair of connected sockets.
+            import :: c_int
+            implicit none
+            integer(c_int), value :: domain !! address family, usually `AF_UNIX`
+            integer(c_int), value :: socktype !! socket type, e.g. `SOCK_STREAM`
+            integer(c_int), value :: protocol !! protocol number, usually 0
+            integer(c_int), dimension(2), intent(out) :: sv !! the two new descriptors
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_socketpair
 
         function c_errno() result(code) bind(c, name="sf_errno")
             !! Current thread's `errno`, through the C shim (`errno` is a C macro).
@@ -698,36 +745,20 @@ contains
     end subroutine sf_os_accept
 
     subroutine sf_os_connect(handle, addr, addrlen, rc)
-        !! Connect a socket. If a blocking `connect` is interrupted by a
-        !! signal, the OS keeps connecting in the background; the call is then
-        !! repeated until it reports the outcome (`EISCONN` means success).
+        !! One `connect` attempt. It is not retried here: after `EINTR`, and
+        !! for a non-blocking socket (`EINPROGRESS`, or `WSAEWOULDBLOCK` on
+        !! Windows), the OS goes on connecting in the background, and the
+        !! caller waits for the result with `sf_os_wait` and `SO_ERROR`.
         integer(sock_handle_kind), intent(in) :: handle !! the socket
         integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr` of the peer
         integer(c_int), intent(in) :: addrlen !! size of `addr` in bytes
         integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
 
-        logical :: interrupted
-
-        interrupted = .false.
-        do
-            if (c_connect(handle, addr, addrlen) == 0) then
-                rc = 0
-                return
-            end if
+        if (c_connect(handle, addr, addrlen) == 0) then
+            rc = 0
+        else
             rc = sf_os_last_error()
-            if (rc == OS_EINTR) then
-                interrupted = .true.
-                cycle
-            end if
-            if (.not. interrupted) return
-            ! after an interruption: the connection attempt is still running or done
-            if (rc == OS_EISCONN) then
-                rc = 0
-                return
-            end if
-            ! TODO(phase 3): wait with poll() instead of retrying while EALREADY
-            if (rc /= OS_EALREADY) return
-        end do
+        end if
     end subroutine sf_os_connect
 
     subroutine sf_os_shutdown(handle, how, rc)
@@ -938,5 +969,196 @@ contains
         if (rc /= 0) return
         if (c_gethostname(name, int(len(name), hostname_len_kind)) /= 0) rc = sf_os_last_error()
     end subroutine sf_os_gethostname
+
+    function sf_os_monotonic() result(seconds)
+        !! A monotonic clock, in seconds from an arbitrary start, for timeouts.
+        real(c_double) :: seconds !! the current time
+
+        integer(c_int64_t) :: count
+        integer(c_int64_t) :: rate
+
+        call system_clock(count, rate)
+        seconds = real(count, c_double) / real(max(rate, 1_c_int64_t), c_double)
+    end function sf_os_monotonic
+
+    subroutine sf_os_wait(handles, events, revents, timeout_ms, nready, rc)
+        !! Wait until at least one socket is ready, or the timeout expires:
+        !! `poll` on POSIX, `select` on Windows (where `WSAPoll` does not
+        !! report failed connects before Windows 10 2004). As in Python's
+        !! `selectors`, an error or hang-up counts as both readable and
+        !! writable, so the next operation reports it. With no events at all
+        !! this just sleeps for `timeout_ms`. `EINTR` is returned, so the
+        !! caller can recompute the time left.
+        integer(sock_handle_kind), intent(in) :: handles(:) !! the sockets
+        integer, intent(in) :: events(:) !! wanted events of each: `SF_EVENT_READ`, `SF_EVENT_WRITE` or both
+        integer, intent(out) :: revents(:) !! ready events of each (a subset of `events`)
+        integer, intent(in) :: timeout_ms !! milliseconds; negative waits forever (never with no events)
+        integer, intent(out) :: nready !! number of ready sockets (0 on timeout)
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code (e.g. `EINTR`)
+
+#if defined(SF_WINDOWS)
+        integer(c_intptr_t), allocatable, target :: read_set(:)
+        integer(c_intptr_t), allocatable, target :: write_set(:)
+        integer(c_intptr_t), allocatable, target :: except_set(:)
+        integer(c_long), target :: tv(2)
+        type(c_ptr) :: read_ptr
+        type(c_ptr) :: write_ptr
+        type(c_ptr) :: except_ptr
+        type(c_ptr) :: tv_ptr
+        integer :: nread
+        integer :: nwrite
+        integer :: i
+        integer :: ready
+
+        revents = 0
+        nready = 0
+        rc = 0
+        ! an fd_set is a u_int count and padding (FD_SET_HEADER_BYTES = 8, one
+        ! 64-bit element), then the SOCKETs: sized here to fit every socket
+        allocate (read_set(size(handles) + 1))
+        allocate (write_set(size(handles) + 1))
+        read_set = 0
+        write_set = 0
+        nread = 0
+        nwrite = 0
+        do i = 1, size(handles)
+            if (iand(events(i), SF_EVENT_READ) /= 0) then
+                nread = nread + 1
+                read_set(nread + 1) = handles(i)
+            end if
+            if (iand(events(i), SF_EVENT_WRITE) /= 0) then
+                nwrite = nwrite + 1
+                write_set(nwrite + 1) = handles(i)
+            end if
+        end do
+        if (nread + nwrite == 0) then
+            ! Winsock rejects select with no sockets
+            if (timeout_ms > 0) call c_sleep(int(timeout_ms, c_int))
+            return
+        end if
+        read_set(1) = nread
+        write_set(1) = nwrite
+        except_set = write_set ! a failed connect is reported here, not as writable
+        read_ptr = c_null_ptr
+        if (nread > 0) read_ptr = c_loc(read_set)
+        write_ptr = c_null_ptr
+        except_ptr = c_null_ptr
+        if (nwrite > 0) then
+            write_ptr = c_loc(write_set)
+            except_ptr = c_loc(except_set)
+        end if
+        tv_ptr = c_null_ptr
+        if (timeout_ms >= 0) then
+            tv(1) = int(timeout_ms / 1000, c_long)
+            tv(2) = int(mod(timeout_ms, 1000) * 1000, c_long)
+            tv_ptr = c_loc(tv)
+        end if
+        if (c_select(0_c_int, read_ptr, write_ptr, except_ptr, tv_ptr) < 0) then
+            rc = sf_os_last_error()
+            return
+        end if
+        do i = 1, size(handles)
+            ready = 0
+            if (iand(events(i), SF_EVENT_READ) /= 0) then
+                if (in_fd_set(read_set, handles(i))) ready = ior(ready, SF_EVENT_READ)
+            end if
+            if (iand(events(i), SF_EVENT_WRITE) /= 0) then
+                if (in_fd_set(write_set, handles(i))) ready = ior(ready, SF_EVENT_WRITE)
+                if (in_fd_set(except_set, handles(i))) ready = ior(ready, SF_EVENT_WRITE)
+            end if
+            revents(i) = ready
+            if (ready /= 0) nready = nready + 1
+        end do
+#else
+        type(c_pollfd_type), allocatable :: fds(:)
+        integer :: i
+        integer :: wanted
+        integer :: got
+        integer :: ready
+
+        revents = 0
+        nready = 0
+        rc = 0
+        allocate (fds(max(size(handles), 1)))
+        do i = 1, size(handles)
+            fds(i)%fd = handles(i)
+            wanted = 0
+            if (iand(events(i), SF_EVENT_READ) /= 0) wanted = ior(wanted, POLLIN)
+            if (iand(events(i), SF_EVENT_WRITE) /= 0) wanted = ior(wanted, POLLOUT)
+            fds(i)%events = int(wanted, c_short)
+        end do
+        if (c_poll(fds, int(size(handles), nfds_kind), int(timeout_ms, c_int)) < 0) then
+            rc = sf_os_last_error()
+            return
+        end if
+        do i = 1, size(handles)
+            got = int(fds(i)%revents)
+            ready = 0
+            if (got /= 0) then
+                ! as Python's selectors: anything but POLLOUT wakes readers,
+                ! anything but POLLIN wakes writers (errors and hang-ups both)
+                if (iand(got, not(POLLOUT)) /= 0) ready = ior(ready, SF_EVENT_READ)
+                if (iand(got, not(POLLIN)) /= 0) ready = ior(ready, SF_EVENT_WRITE)
+            end if
+            revents(i) = iand(ready, events(i))
+            if (revents(i) /= 0) nready = nready + 1
+        end do
+#endif
+    end subroutine sf_os_wait
+
+#if defined(SF_WINDOWS)
+    pure function in_fd_set(set, handle) result(found)
+        !! True if `handle` is in a Winsock `fd_set` returned by `select`.
+        integer(c_intptr_t), intent(in) :: set(:) !! the set: count (low 32 bits of element 1), then sockets
+        integer(sock_handle_kind), intent(in) :: handle !! the socket to look for
+        logical :: found !! true if the socket is in the set
+
+        integer :: nset
+
+        nset = int(iand(set(1), 4294967295_c_intptr_t))
+        nset = min(nset, size(set) - 1)
+        found = any(set(2:nset + 1) == handle)
+    end function in_fd_set
+#endif
+
+    subroutine sf_os_socketpair(family, socktype, protocol, first, second, rc)
+        !! A pair of connected sockets (`socketpair`, POSIX only), both
+        !! non-inheritable and never raising `SIGPIPE`. On Windows this
+        !! reports `EAFNOSUPPORT`; `socketpair` in `sf_helpers` emulates it.
+        integer(c_int), intent(in) :: family !! address family, usually `AF_UNIX`
+        integer(c_int), intent(in) :: socktype !! socket type, e.g. `SOCK_STREAM`
+        integer(c_int), intent(in) :: protocol !! protocol number, usually 0
+        integer(sock_handle_kind), intent(out) :: first !! one end, or `INVALID_HANDLE` on error
+        integer(sock_handle_kind), intent(out) :: second !! the other end, or `INVALID_HANDLE` on error
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+#if defined(SF_WINDOWS)
+        if (family == socktype) continue ! the arguments are not used on Windows
+        if (protocol == 0) continue
+        first = INVALID_HANDLE
+        second = INVALID_HANDLE
+        rc = OS_EAFNOSUPPORT
+#else
+        integer(c_int) :: sv(2)
+        integer(c_int) :: ignored
+
+        first = INVALID_HANDLE
+        second = INVALID_HANDLE
+        if (c_socketpair(family, socktype, protocol, sv) /= 0) then
+            rc = sf_os_last_error()
+            return
+        end if
+        first = sv(1)
+        second = sv(2)
+        call prepare_new_socket(first, rc)
+        if (rc == 0) call prepare_new_socket(second, rc)
+        if (rc /= 0) then
+            if (first /= INVALID_HANDLE) call sf_os_close(first, ignored)
+            if (second /= INVALID_HANDLE) call sf_os_close(second, ignored)
+            first = INVALID_HANDLE
+            second = INVALID_HANDLE
+        end if
+#endif
+    end subroutine sf_os_socketpair
 
 end module sf_c_api

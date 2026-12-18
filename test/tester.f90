@@ -11,6 +11,9 @@ program tester
     use test_udp, only: collect_udp
     use test_resolver, only: collect_resolver
     use test_ipv6, only: collect_ipv6
+    use test_timeouts, only: collect_timeouts
+    use test_selector, only: collect_selector
+    use test_socketpair, only: collect_socketpair
 
     implicit none
 
@@ -29,7 +32,10 @@ program tester
                  new_testsuite("tcp", collect_tcp), &
                  new_testsuite("udp", collect_udp), &
                  new_testsuite("resolver", collect_resolver), &
-                 new_testsuite("ipv6", collect_ipv6) &
+                 new_testsuite("ipv6", collect_ipv6), &
+                 new_testsuite("timeouts", collect_timeouts), &
+                 new_testsuite("selector", collect_selector), &
+                 new_testsuite("socketpair", collect_socketpair) &
                  ]
 
     do is = 1, size(testsuites)

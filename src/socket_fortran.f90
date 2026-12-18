@@ -28,9 +28,11 @@ module socket_fortran
                          SF_EAI_OVERFLOW, SF_LAST_CODE, SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, SF_KIND_TIMEOUT, SF_KIND_CLOSED, &
                          SF_KIND_INVALID_ARG
     use sf_sockaddr, only: sockaddr_type, make_sockaddr, inet_pton, inet_ntop, htons, ntohs, htonl, ntohl
-    use sf_socket, only: socket_type, socket, socket_init, socket_cleanup, SF_BLOCKING
+    use sf_socket, only: socket_type, socket, socket_init, socket_cleanup, SF_BLOCKING, getdefaulttimeout, &
+                         setdefaulttimeout
     use sf_resolver, only: addrinfo_type, getaddrinfo, getnameinfo, gethostname, getfqdn, gethostbyname
-    use sf_helpers, only: create_connection, create_server, has_ipv6, has_dualstack_ipv6
+    use sf_helpers, only: create_connection, create_server, socketpair, has_ipv6, has_dualstack_ipv6
+    use sf_selector, only: selector_type, selector_key_type, EVENT_READ, EVENT_WRITE
 
     implicit none
 
@@ -68,12 +70,15 @@ module socket_fortran
     public :: sockaddr_type, make_sockaddr, inet_pton, inet_ntop, htons, ntohs, htonl, ntohl
 
     ! sockets
-    public :: socket_type, socket, socket_init, socket_cleanup, SF_BLOCKING
+    public :: socket_type, socket, socket_init, socket_cleanup, SF_BLOCKING, getdefaulttimeout, setdefaulttimeout
 
     ! name resolution
     public :: addrinfo_type, getaddrinfo, getnameinfo, gethostname, getfqdn, gethostbyname
 
     ! convenience functions
-    public :: create_connection, create_server, has_ipv6, has_dualstack_ipv6
+    public :: create_connection, create_server, socketpair, has_ipv6, has_dualstack_ipv6
+
+    ! I/O multiplexing
+    public :: selector_type, selector_key_type, EVENT_READ, EVENT_WRITE
 
 end module socket_fortran

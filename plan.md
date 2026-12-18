@@ -30,7 +30,7 @@ A modern Fortran (F2018) library for BSD sockets and Winsock2. It runs on Linux,
 - TLS/SSL. It cannot be done in pure Fortran; a separate `socket-fortran-tls` package could bind OpenSSL later.
 - HTTP, WebSocket or other protocol libraries. Small examples only.
 - Async runtime or coroutines. `selector_type` is the supported concurrency primitive.
-- `epoll`, `kqueue` and IOCP backends. `poll`/`WSAPoll` is enough at the scale Fortran codes need. These backends may come after 1.0 (§11).
+- `epoll`, `kqueue` and IOCP backends. `poll` (`select` on Windows) is enough at the scale Fortran codes need. These backends may come after 1.0 (§11).
 - `sendmsg`/`recvmsg` with ancillary data, fd passing, raw sockets and packet capture.
 - 32-bit targets. Win32 uses `stdcall` for Winsock, and the struct layouts differ.
 - Windows versions older than 10 1803.
@@ -120,6 +120,13 @@ All of these can be done in Fortran with per-platform tables (§4). A dev-only C
 
 A C compiler is therefore a build requirement on POSIX. pixi provides it, and every system with gfortran, ifx or flang already has one. There is no C-free build mode.
 
+### Found during Phase 3 (2026-12-17)
+
+| # | Finding | Consequence |
+|---|---------|-------------|
+| F24 | Before Windows 10 2004, `WSAPoll` does not report a failed non-blocking `connect`: the wait just times out. Windows 10 1803 is the minimum (§12), so `WSAPoll` cannot be used for `connect`. CPython uses `select` on Windows for the same reason. | Windows waits with `select`. Its `fd_set` is a count followed by an array of `SOCKET`s whose size is fixed only by the `FD_SETSIZE` macro, so the library builds a set as large as needed (an `intptr_t` array: the count, then the sockets; `FD_SET_HEADER_BYTES`=8 is checked by the ABI tool), with no 64-socket limit. A failed connect shows up in the *except* set, which counts as writable. `select` with every set empty fails (`WSAEINVAL`), so a wait with no sockets calls `Sleep`. POSIX uses `poll`. |
+| F25 | On macOS and FreeBSD a socket returned by `accept` inherits `O_NONBLOCK` from the listener; on Linux it does not. A listener with a timeout is non-blocking at the OS level, so on BSD the accepted socket would be non-blocking while its `timeout` said blocking. | `accept` always sets the OS mode of the new socket from its timeout (the default timeout, as in Python), on every OS. |
+
 ---
 
 ## 4. Cross-platform problems and how each is solved
@@ -138,10 +145,11 @@ Every item here lives in `sf_platform` or the `platform/*.inc` tables. Nothing a
 | Non-blocking toggle | `fcntl` (shim) | `fcntl` (shim) | `ioctlsocket(FIONBIO)` | `set_os_blocking(handle, flag)` |
 | Close-on-exec / inheritance | `fcntl FD_CLOEXEC` | `fcntl FD_CLOEXEC` | `SetHandleInformation(…INHERIT, 0)` | Set right after `socket` and `accept`, so sockets are non-inheritable by default, matching Python (PEP 446) |
 | `SIGPIPE` on writes to a closed peer | `MSG_NOSIGNAL` on every send | `SO_NOSIGPIPE` at creation (macOS); `MSG_NOSIGNAL` (FreeBSD) | n/a | Applied internally; a closed peer is reported as `SF_EPIPE`, never kills the process |
-| `poll` | `pollfd{int,short,short}`, `nfds_t=ulong`, `POLLIN=1` | `nfds_t=uint`, `POLLIN=1` | `WSAPoll`, `fd` is 64-bit, `POLLIN=0x300`, rejects `POLLPRI` | Per-OS `pollfd` type and constants. The selector maps portable `EVENT_READ`/`EVENT_WRITE` to them. |
+| Waiting for readiness | `poll`: `pollfd{int,short,short}`, `nfds_t=ulong`, `POLLIN=1` | `poll`: `nfds_t=uint`, `POLLIN=1` | `select` (`WSAPoll` misses failed connects before 10 2004, F24); `fd_set` is a count and an array of 64-bit `SOCKET`s | Per-OS `c_pollfd_type`, `nfds_kind` and `POLL*` constants; on Windows a variable-size `fd_set`. One internal wait, `sf_os_wait`, maps portable `EVENT_READ`/`EVENT_WRITE` to them; an error or hang-up counts as both, as in Python's `selectors`. |
 | `struct linger` | `int, int` | `int, int` | `u_short, u_short` | Per-OS type |
 | Receive/send timeouts | `timeval` (`long`, `long`) | `timeval` (`long`, `int`+pad) | `DWORD` ms | **Not used.** Timeouts are done with `poll`, like CPython. |
-| Pending connect | `EINPROGRESS` | `EINPROGRESS` | `WSAEWOULDBLOCK` | Both map to an internal "in progress" state; `SO_ERROR` is checked after `poll` |
+| Pending connect | `EINPROGRESS` | `EINPROGRESS` | `WSAEWOULDBLOCK` | Both are reported as `SF_EINPROGRESS` on a non-blocking socket; with a timeout, `connect` waits for writability, then reads `SO_ERROR` |
+| `accept` and `O_NONBLOCK` | not inherited | inherited from the listener (F25) | not inherited | `accept` always sets the new socket's mode from the default timeout |
 | `EINTR` | yes | yes | n/a | Retried automatically, recomputing the time left on the timeout (PEP 475 semantics) |
 | Library init | none | none | `WSAStartup` required | Lazy one-time init on first use, plus explicit `socket_init()`/`socket_cleanup()` |
 | Close | `close` | `close` | `closesocket` | `sf_close_handle` |
@@ -177,7 +185,7 @@ src/
   sf_resolver.f90          getaddrinfo/getnameinfo/gethostname/getfqdn, addrinfo_type
   sf_socket.f90            socket_type and its type-bound procedures (core)
   sf_options.f90           typed get/set helpers for common socket options
-  sf_selector.f90          selector_type (poll / WSAPoll)
+  sf_selector.f90          selector_type (poll; select on Windows)
   sf_stream.f90            socket_stream_type: buffered readline / read_exact / write
   sf_bytes.f90             network byte-order pack/unpack for int16/32/64, real32/64
   sf_helpers.f90           create_connection, create_server, socketpair, has_ipv6, ...
@@ -241,9 +249,9 @@ contains
 end type socket_error_type
 
 type, public :: selector_type
-  !! Readiness multiplexer over `poll`/`WSAPoll` (Python `selectors.DefaultSelector`).
+  !! Readiness multiplexer over `poll` (`select` on Windows) (Python `selectors.DefaultSelector`).
 contains
-  procedure :: register, unregister, modify, select, clear, count
+  procedure :: register, unregister, modify, select, get_key, get_keys, count, close
 end type selector_type
 
 type, public :: socket_stream_type
@@ -335,7 +343,7 @@ The names match Python where possible, so Python's documentation and the large b
 | `socket.socket(family, type, proto)` | `call socket(s, family, socktype [, proto, err])` | |
 | `s.bind(addr)` | `call s%bind(host, port)` / `call s%bind(addr)` | `host=""` means any address |
 | `s.listen(backlog)` | `call s%listen([backlog])` | default `SOMAXCONN` |
-| `s.accept()` | `call s%accept(conn [, peer, err])` | the new socket inherits the timeout, as in Python |
+| `s.accept()` | `call s%accept(conn [, peer, err])` | the new socket gets the default timeout, not the listener's, as in Python |
 | `s.connect(addr)` | `call s%connect(host, port)` / `call s%connect(addr)` | a host name is resolved in the socket's family and the first address is used, as in Python; `create_connection` tries every address |
 | `s.connect_ex(addr)` | `rc = s%connect_ex(addr)` | returns the portable code instead of raising an error |
 | `s.send(data)` | `call s%send(data, nsent)` | |
@@ -361,7 +369,7 @@ The names match Python where possible, so Python's documentation and the large b
 |---|---|
 | `create_connection((host, port), timeout, source_address)` | `call create_connection(s, host, port [, timeout, source_addr, err])` |
 | `create_server(addr, family, backlog, reuse_port, dualstack_ipv6)` | `call create_server(s, host, port [, family, backlog, reuse_port, dualstack_ipv6, err])` |
-| `socketpair()` | `call socketpair(a, b [, family, type])` (emulated on Windows) |
+| `socketpair()` | `call socketpair(a, b [, family, socktype, proto, err])` (emulated on Windows) |
 | `getaddrinfo(host, port, family, type, proto, flags)` | `call getaddrinfo(results, host, service [, family, type, proto, flags, err])` returning `addrinfo_type(:)` |
 | `getnameinfo(sockaddr, flags)` | `call getnameinfo(addr, host, service [, flags, err])` |
 | `gethostname()` / `getfqdn()` / `gethostbyname()` | `gethostname()` / `getfqdn([name])` / `gethostbyname(name)` (IPv4 convenience) |
@@ -371,7 +379,7 @@ The names match Python where possible, so Python's documentation and the large b
 | `getdefaulttimeout()` / `setdefaulttimeout()` | same names |
 | `if_nametoindex` / `if_indextoname` | same names (later phase) |
 | `getservbyname` / `getservbyport` | same names (later phase; documented as not thread-safe) |
-| `selectors.DefaultSelector` | `selector_type` |
+| `selectors.DefaultSelector` | `selector_type` with `register(sock, events [, data])`, `modify`, `unregister`, `select(ready [, timeout])`, `get_key`, `get_keys`, `count`, `close`; `EVENT_READ`, `EVENT_WRITE`. `data` is an integer (e.g. an index into the caller's table). |
 | exceptions `OSError`/`timeout`/`gaierror` | `socket_error_type%kind`: `SF_KIND_OS`, `SF_KIND_TIMEOUT`, `SF_KIND_GAI` |
 
 Constants keep their familiar names (`AF_INET`, `AF_INET6`, `AF_UNIX`, `SOCK_STREAM`, `SOCK_DGRAM`, `IPPROTO_TCP`, `SOL_SOCKET`, `SO_REUSEADDR`, `SO_REUSEPORT`, `SO_KEEPALIVE`, `SO_BROADCAST`, `SO_RCVBUF`, `SO_SNDBUF`, `SO_LINGER`, `TCP_NODELAY`, `IP_TTL`, `IP_MULTICAST_*`, `IPV6_V6ONLY`, `AI_*`, `NI_*`, `MSG_PEEK`, `MSG_WAITALL`, …). Each is a `parameter` with the value for the current platform. A constant the platform lacks (e.g. `SO_REUSEPORT` on Windows) is set to `SF_UNSUPPORTED` (−1), and passing it returns `SF_ENOTSUP` rather than undefined behavior.
@@ -389,7 +397,7 @@ Every procedure that can fail takes `type(socket_error_type), intent(out), optio
 
 - `timeout < 0` (default; `SF_BLOCKING`): blocking OS calls.
 - `timeout == 0`: the OS socket is non-blocking, and operations that would block return `SF_EWOULDBLOCK`.
-- `timeout > 0`: the OS socket is non-blocking internally. Each operation tries, and on would-block waits with `poll` for the time left, then retries. Expiry gives `SF_KIND_TIMEOUT`. `connect` checks `SO_ERROR` after the wait.
+- `timeout > 0`: the OS socket is non-blocking internally. Each operation tries, and on would-block waits with `poll` (`select` on Windows) for the time left, then retries. Expiry gives `SF_KIND_TIMEOUT`. `connect` checks `SO_ERROR` after the wait.
 - `setdefaulttimeout` applies to sockets created afterwards.
 
 ### 6.5 Buffered stream (`socket_stream_type`)
@@ -520,12 +528,12 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 | `test_udp` | `sendto`/`recvfrom` on IPv4 and IPv6; `recv` with a buffer smaller than the datagram; connected UDP; `SO_BROADCAST` |
 | `test_ipv6` | IPv6 loopback; `IPV6_V6ONLY` on and off; dual-stack server reached by an IPv4 client. Skipped if `.not. has_ipv6`. |
 | `test_unix` | Unix stream and datagram sockets; socket file cleanup; path too long gives an error. Windows: stream only. |
-| `test_timeouts` | `recv` on an idle socket times out within the tolerance (±250 ms); `accept` timeout; `settimeout(0)` gives would-block; `connect_ex` to a refused port |
+| `test_timeouts` | `settimeout`/`setblocking` round trips; `recv` on an idle socket times out within the tolerance; `accept` timeout; `settimeout(0)` gives would-block; non-blocking `connect` finished through the selector; `connect_ex` to a refused port with a timeout; `sendall` timeout over the whole call; default timeout for `socket`, `accept` and `create_connection` |
 | `test_options` | set/get round trips for `SO_REUSEADDR`, `SO_RCVBUF`, `SO_KEEPALIVE`, `TCP_NODELAY`, `SO_LINGER`, `IP_TTL`; an unsupported option returns `SF_ENOTSUP` |
-| `test_selector` | register/modify/unregister; read and write readiness; timeout; 200 concurrent loopback connections |
+| `test_selector` | register/modify/unregister and their errors; read and write readiness; a listener is readable when a client waits; EOF is readable; timeout; empty selector; 100 concurrent loopback connections (the macOS default limit is 256 descriptors; the 200-client case is in the interop suite); an 8 MiB non-blocking transfer |
 | `test_stream` | `read_line` across packet boundaries; `CRLF` handling; `read_exact` with short reads; EOF mid-line |
 | `test_errors` | each portable code maps from the platform code; messages are non-empty; the `error stop` path (run in a separate test executable that expects a non-zero exit) |
-| `test_socketpair` | native and emulated paths |
+| `test_socketpair` | native (`AF_UNIX`, stream and datagram) and emulated (`AF_INET`, `AF_INET6`) pairs; default timeout; invalid arguments |
 
 ### 8.2 Python interop (`pixi run interop`)
 
@@ -535,6 +543,7 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 - an IPv6 round trip
 - `http_get` against Python's `http.server` (Phase 2)
 - `resolve localhost` against `socket.getaddrinfo` (Phase 2)
+- `selector_chat_server` with 200 Python clients connected at once (Phase 3)
 - a Unix socket round trip
 - a framed binary message, to check byte order
 
@@ -544,7 +553,7 @@ This checks real wire compatibility with an independent implementation.
 
 This is the safety net for the "Fortran tables" approach.
 
-1. `tools/abi_check/abi_dump.c` is compiled with the pixi C compiler. It prints `NAME=value` for every constant the library defines, plus `sizeof` and `offsetof` for `sockaddr_in`, `sockaddr_in6`, `sockaddr_un`, `addrinfo`, `pollfd`, `linger`, `ip_mreq` and `ipv6_mreq`.
+1. `tools/abi_check/abi_dump.c` is compiled with the pixi C compiler. It prints `NAME=value` for every constant the library defines, plus `sizeof` and `offsetof` for `sockaddr_in`, `sockaddr_in6`, `sockaddr_un`, `addrinfo`, `pollfd` (and `nfds_t`; on Windows the `fd_set` header and `timeval`), `linger`, `ip_mreq` and `ipv6_mreq`.
 2. `example/abi_dump.f90` prints the same names from `sf_platform`. It uses `c_sizeof` and `c_loc` differences for offsets.
 3. `compare.py` diffs the two outputs, and CI fails on any mismatch.
 
@@ -565,13 +574,13 @@ All examples are built in CI.
 1. `tcp_echo_server` and `tcp_echo_client` (Phase 1)
 2. `udp_echo_server` and `udp_echo_client` (Phase 1), `udp_broadcast_discovery`
 3. `multicast_sender` and `multicast_receiver`
-4. `selector_chat_server`: many clients on one thread
+4. `selector_chat_server` (Phase 3): many clients on one thread
 5. `http_get` (Phase 2): plain HTTP/1.1 with `create_connection`; Phase 4 moves it to `socket_stream_type` and `read_line`
 6. `unix_socket_ipc`
-7. `timeout_demo`: blocking, non-blocking and timeout modes side by side
+7. `timeout_demo` (Phase 3): timeout, non-blocking and selector waits side by side
 8. `resolve` (Phase 2): a `getaddrinfo` CLI, similar to `getent ahosts`
 9. `binary_protocol`: length-prefixed records of `real64` arrays (scientific-data use case)
-10. `port_check`: `connect_ex` over a port range with short timeouts
+10. `port_check` (Phase 3): `create_connection` with a timeout over a list of ports; open, closed or timed out
 
 ---
 
@@ -631,7 +640,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 2: name resolution and convenience functions
 
-**Status (2026-12-17):** done locally on macOS arm64. `pixi run ci` passes: 72 tests with strict and default flags (one more, a real DNS lookup, runs with `SF_NETWORK_TESTS=1`), 115 constants match the headers, and 11 Python interop cases pass. Not yet run in CI on Linux and Windows.
+**Status (2026-12-17): done.** CI passes on Linux and macOS with gfortran and on Windows with gfortran and ifx: 72 tests with strict and default flags (one more, a real DNS lookup, runs with `SF_NETWORK_TESTS=1`), the ABI check (115 constants on macOS, including the `addrinfo` layout), and 11 Python interop cases.
 
 - [x] `sf_cstrings`: Fortran ⇄ NUL-terminated C strings; C strings are read only up to a bound.
 - [x] `sf_resolver`: `getaddrinfo` (service name or integer port; results copied into `addrinfo_type` and the C list freed at once), `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`. `c_addrinfo_type` is defined in each platform table (three layouts).
@@ -651,9 +660,22 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 3: timeouts, non-blocking mode and the selector
 
-- `settimeout`/`setblocking`/default timeout, the poll-based retry loop, non-blocking `connect`.
-- `selector_type` on `poll`/`WSAPoll`, including the WSAPoll quirks (no `POLLPRI`; connect-failure reporting on old Windows).
-- `socketpair` (native, and emulated on Windows).
+**Status (2026-12-17): implemented; waiting for CI.** Locally on macOS: 98 tests with strict and default flags (1 skipped without `SF_NETWORK_TESTS=1`), the ABI check (125 constants, including the `pollfd` layout) and 12 Python interop cases, one of them 200 chat clients.
+
+- [x] `settimeout`, `gettimeout`, `setblocking`, `getblocking`, `getdefaulttimeout`, `setdefaulttimeout`. As in CPython, a socket with a timeout is non-blocking at the OS level: each operation is tried, and on would-block the socket is waited on for the time left (monotonic clock, `EINTR` retried) and the operation tried again. Expiry gives `SF_ETIMEDOUT` with `SF_KIND_TIMEOUT`. `sendall` has one deadline for the whole call.
+- [x] Non-blocking `connect`: `SF_EINPROGRESS` with timeout 0 (on Windows too); with a timeout, wait for writability and read `SO_ERROR`. The Phase 1 retry loop is gone.
+- [x] `sf_os_wait`: `poll` on POSIX, `select` with a variable-size `fd_set` on Windows (F24). `POLL*`, `nfds_kind` and `c_pollfd_type` in each platform table, all in the ABI check.
+- [x] `selector_type` and `selector_key_type` (`sf_selector`): `register`, `modify`, `unregister`, `select`, `get_key`, `get_keys`, `count`, `close`; `EVENT_READ`, `EVENT_WRITE`. No limit on the number of sockets.
+- [x] `socketpair`: native `AF_UNIX` on POSIX (the default there); `AF_INET`/`AF_INET6` emulated with a loopback listener and Python's peer check (the default on Windows).
+- [x] `create_connection` takes `timeout` (4th argument, as in Python).
+- [x] Tests: `timeouts` (11), `selector` (9) and `socketpair` (6) suites.
+- [x] Examples `selector_chat_server`, `timeout_demo` and `port_check`. Interop: the chat server with 200 Python clients.
+- **Changes from the original plan:**
+  - Windows waits with `select`, not `WSAPoll` (F24).
+  - `accept` gives the new socket the default timeout. The plan said it inherits the listener's; Python actually uses the default (F25 makes the OS mode explicit).
+  - The selector's `clear` is called `close`, as in Python; `get_key` and `get_keys` were added. `modify` without `data` keeps the old value. `data` is an integer, not any Python object.
+  - `select` with no sockets registered and no timeout is an error (`SF_EINVAL`) instead of waiting forever.
+  - The in-process selector test uses 100 connections, since macOS allows only 256 open descriptors by default; the 200-client requirement is checked by the interop chat case.
 - **Done when:** `test_timeouts`, `test_selector` and `test_socketpair` pass, and the chat server example handles 200 clients.
 
 ### Phase 4: options, multicast and Unix sockets
@@ -701,7 +723,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 | Code that relies on short-circuit evaluation | Crashes or wrong results that depend on the compiler and optimization level | Coding rule plus `doc-lint` heuristic (§5.3); `-fcheck=all` / `-check all` in the `dev` profile catch most violations at runtime |
 | fpm feature/profile behavior changes or has bugs (feature support is new in 0.13) | Missing macros or link libraries | The `#error` fallback makes a missing macro a loud compile failure. Pin fpm in pixi. Phase 0 prototypes 1–2. |
 | Compiler gaps (LFortran, older flang) for allocatable characters, generics or optional derived-type arguments | Build failures | Stay within features gfortran 11+ and ifx support; LFortran is not in CI; record a minimum version per compiler after Phase 0 |
-| Windows differences: WSAPoll quirks, `SO_REUSEADDR` semantics (Windows lets other processes steal the port; like Python, `create_server` does not set it on Windows), AF_UNIX gaps | Behavior differs from POSIX | Documented per procedure; tests assert the documented behavior on Windows |
+| Windows differences: `select` instead of `poll` (F24), `SO_REUSEADDR` semantics (Windows lets other processes steal the port; like Python, `create_server` does not set it on Windows), AF_UNIX gaps | Behavior differs from POSIX | Documented per procedure; tests assert the documented behavior on Windows |
 | CI runner networking (multicast, IPv6 off on some runners) | Flaky tests | Feature-detect and skip with a message; loopback only; no external network unless `SF_NETWORK_TESTS=1` |
 | No finalizer, so users leak sockets | Resource leaks in long-running codes | Docs; `close` is idempotent; examples always close; revisit after 1.0 |
 | Thread safety (e.g. OpenMP codes) | Races | Each `socket_type` belongs to one thread. The only globals are the Winsock init flag and the default timeout, which are documented and set early. errno is read right after each call through the shim, so it is thread-local. |
@@ -712,7 +734,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 1. **Error style:** an optional `err` argument of `type(socket_error_type)`; when it is absent, an error calls `error stop` (§6.3). No `stat=`/`errmsg=` variants.
 2. **Type naming:** `_type` suffix for all public types: `socket_type`, `sockaddr_type`, `addrinfo_type`, `socket_error_type`, `selector_type`, `socket_stream_type`, `linger_type`.
-3. **Minimum Windows version:** Windows 10 1803. This gives AF_UNIX stream sockets and a reliable `WSAPoll`.
+3. **Minimum Windows version:** Windows 10 1803. This gives AF_UNIX stream sockets. (Its `WSAPoll` still misses failed connects, so Windows waits with `select`: F24.)
 4. **CMake:** none. fpm is the only build system.
 5. **C-free build mode:** none. The two-function C shim (§3) is always compiled on POSIX.
 6. **Documentation:** every procedure has a `!!` docstring and every argument has an inline `!!` docstring, enforced by `doc-lint` (§5.3).

@@ -12,6 +12,7 @@ Fortran example on one end and Python on the other, over loopback:
   * the same over IPv6 (::1), if this machine supports it
   * name resolution: the Fortran `resolve` example against
     `socket.getaddrinfo("localhost", None)`
+  * chat: the Fortran `selector_chat_server` with 200 Python clients at once
 
 Builds the examples with `fpm build` first. Exits with status 1 if any case
 fails.
@@ -37,6 +38,7 @@ MESSAGE = "Hello from the interop test: 0123456789 ~!@#$%^&*()"
 LISTENING_RE = re.compile(r"listening on \[?([^\]]+?)\]?:(\d+)\s*$")
 HTTP_BODY = "Hello from Python's http.server\n"
 RESOLVE_RE = re.compile(r"^(IPv4|IPv6)\s+(\S+)\s+(\S+)$")
+CHAT_CLIENTS = 200
 
 
 def example(name: str) -> pathlib.Path:
@@ -48,9 +50,9 @@ def example(name: str) -> pathlib.Path:
     return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
-def start_server(name: str, host: str) -> tuple[subprocess.Popen[str], int]:
-    """Start a Fortran echo server for one client/datagram; return it and its port."""
-    proc = subprocess.Popen([str(example(name)), host, "0", "1"], stdout=subprocess.PIPE,
+def start_server(name: str, host: str, clients: int = 1) -> tuple[subprocess.Popen[str], int]:
+    """Start a Fortran server that exits after `clients` clients; return it and its port."""
+    proc = subprocess.Popen([str(example(name)), host, "0", str(clients)], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True)
     assert proc.stdout is not None
     line = proc.stdout.readline()
@@ -201,6 +203,51 @@ def resolve_localhost(family: int, host: str) -> None:
         raise AssertionError(f"Fortran resolved {got}, Python resolved {expected}")
 
 
+def chat_clients(family: int, host: str) -> None:
+    """Fortran selector_chat_server, CHAT_CLIENTS Python clients connected at once.
+
+    Every client connects and reads its welcome line; once all have (so the
+    server has registered them all), each sends one line, and each must then
+    receive the lines of all the others.
+    """
+    proc, port = start_server("selector_chat_server", host, CHAT_CLIENTS)
+    welcomed = threading.Barrier(CHAT_CLIENTS, timeout=TIMEOUT)
+    errors: list[str] = []
+
+    def client(index: int) -> None:
+        try:
+            with socket.create_connection((host, port), timeout=TIMEOUT) as s:
+                lines = s.makefile("r", encoding="ascii", newline="\n")
+                welcome = lines.readline()
+                if not welcome.startswith("welcome "):
+                    raise AssertionError(f"bad welcome line {welcome!r}")
+                welcomed.wait()
+                s.sendall(f"message from {index}\n".encode())
+                senders = set()
+                for _ in range(CHAT_CLIENTS - 1):
+                    line = lines.readline()
+                    match = re.fullmatch(r"\d+: message from (\d+)\n", line)
+                    if not match:
+                        raise AssertionError(f"bad chat line {line!r}")
+                    senders.add(int(match.group(1)))
+                expected = set(range(CHAT_CLIENTS)) - {index}
+                if senders != expected:
+                    raise AssertionError(f"client {index} missed lines from {sorted(expected - senders)[:5]}")
+        except Exception as exc:  # noqa: BLE001 (collect every client's failure)
+            errors.append(f"client {index}: {exc!r}")
+            welcomed.abort()
+
+    threads = [threading.Thread(target=client, args=(i,), daemon=True) for i in range(CHAT_CLIENTS)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(TIMEOUT)
+    if errors:
+        proc.kill()
+        raise AssertionError(f"{len(errors)} client(s) failed; first: {errors[0]}")
+    finish(proc, "selector_chat_server")
+
+
 def ipv6_available() -> bool:
     """True if Python can bind a socket to the IPv6 loopback address."""
     if not socket.has_ipv6:
@@ -233,6 +280,8 @@ def main() -> int:
         ]
     cases.append(("Resolve: Fortran resolve vs Python getaddrinfo (localhost)", resolve_localhost,
                   socket.AF_UNSPEC, "localhost"))
+    cases.append((f"Chat IPv4: Fortran selector_chat_server, {CHAT_CLIENTS} Python clients", chat_clients,
+                  socket.AF_INET, "127.0.0.1"))
 
     failures = 0
     for title, case, family, host in cases:
