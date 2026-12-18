@@ -51,6 +51,18 @@ These came from short experiments run before writing this plan. They drive sever
 | F5 | conda-forge (via pixi) provides gfortran 16.2 on linux-64, osx-arm64 and win-64; `ifx_linux-64` and `ifx_win-64` 2026.2; `flang` 23.1 on linux-64 and win-64 (not osx-arm64); `lfortran` 0.71 everywhere; plus `test-drive`, `ford`, `fprettify` and `c-compiler`. | The whole compiler matrix can come from pixi, and so can CI. |
 | F6 | The pixi env's `gfortran` needs the env's `bin/` on `PATH` to find `clang`/`ld` on macOS. | Always invoke tools through `pixi run`. |
 
+### Found during Phase 0 (2026-12-16)
+
+| # | Finding | Consequence |
+|---|---------|-------------|
+| F7 | fpm does **not** track cpp `#include` dependencies. Editing `platform/macos.inc` left a stale build, and `abi-check` passed with a wrong value. fpm does track the Fortran `include` statement. | `sf_platform.F90` selects the table with `#if` but includes it with Fortran `include "<os>.inc"`. Re-tested: an edit now triggers a rebuild, and `abi-check` reports the mismatch. |
+| F8 | fpm exits with status 0 on an unknown option (`fpm build --example` printed usage and "succeeded"). | Review new pixi tasks by hand; a typo in a task does not fail CI. (`fpm build` already builds the examples, so there is no `examples` task.) |
+| F9 | fprettify turns `call f(x, .not. y)` into `call f(x,.not. y)` with every whitespace setting tried. | `.fprettify.rc` disables whitespace formatting; fprettify enforces indentation and line length only. |
+| F10 | FORD's warnings are mostly noise: every re-exported name is "unknown entity", and every local variable is "undocumented". The conda Graphviz also needs `dot -c` before FORD can even start. | `doc-lint` is the documentation gate; FORD warnings are informational. The `docs` task runs `graphviz-setup` (`dot -c`) first. |
+| F11 | gfortran `-Wmaybe-uninitialized` gives a false positive inside test-drive, and the `strict` flags apply to dependencies too. | `-Wno-maybe-uninitialized` in `strict`; everything else stays `-Werror`. |
+| F12 | LFortran 0.71 passes every Phase 0 test on macOS, given `--realloc-lhs-arrays` (standard reallocation on assignment) and `LFORTRAN_LINKER=gcc` (its bundled lld cannot read the macOS SDK). | Both are set (fpm `platform` feature, pixi `lfortran` env). LFortran stays "allowed to fail" in CI until Linux confirms. |
+| F13 | A downstream fpm project that depends on socket-fortran by path gets `SF_<OS>` from socket-fortran's `default` profile. | Phase 0 prototype 2 passes: users need no flags. |
+
 ---
 
 ## 3. "Pure Fortran" and the C budget
@@ -177,7 +189,7 @@ type, public :: socket_type
   !! call `close` exactly once (it is idempotent).
   integer(sock_handle_kind) :: fd = INVALID_HANDLE   !! OS handle (`int` on POSIX, `SOCKET` on Windows)
   integer :: family = 0                              !! address family, e.g. `AF_INET6`
-  integer :: type = 0                                !! socket type, e.g. `SOCK_STREAM`
+  integer :: socktype = 0                            !! socket type, e.g. `SOCK_STREAM`
   integer :: proto = 0                               !! protocol number, usually 0
   real(dp) :: timeout = -1.0_dp                      !! <0 blocking (Python `None`), 0 non-blocking, >0 seconds
 contains
@@ -192,7 +204,7 @@ end type socket_type
 type, public :: addrinfo_type
   !! One `getaddrinfo` result. A Fortran-owned copy; the C list is freed immediately.
   integer :: family = 0                      !! address family
-  integer :: type = 0                        !! socket type
+  integer :: socktype = 0                    !! socket type
   integer :: proto = 0                       !! protocol number
   character(:), allocatable :: canonname     !! canonical name (only with `AI_CANONNAME`)
   type(sockaddr_type) :: addr                !! the resolved address
@@ -233,7 +245,7 @@ These are requirements, not guidelines. CI enforces them where it can.
 
 1. **Every procedure has a docstring.** This covers subroutines, functions, module procedures, type-bound implementations, internal procedures, `bind(c)` interface bodies, and test and example procedures. The docstring is one or more `!!` lines directly after the `subroutine`/`function` statement. It says what the procedure does and, where relevant, the Python equivalent, platform notes and error behavior.
 2. **Every dummy argument has an inline `!!` docstring** on its declaration line. Function results do too. To make this possible, each dummy argument is declared on **its own line**; `integer, intent(in) :: a, b` is not allowed for dummy arguments.
-3. Every module, derived type, type component, public constant group and program also has a `!!` docstring.
+3. Every module, derived type, type component, type-bound procedure binding, public constant and program also has a `!!` docstring.
 4. The two C shim functions in `sf_shim.c` get Doxygen-style `/** ... */` comments.
 
 Example of the required style:
@@ -256,7 +268,9 @@ Enforcement:
   - a procedure statement is not followed by a `!!` line
   - a dummy argument or function result declaration has no trailing `!!`
   - a dummy argument declaration lists more than one entity
-- FORD is run with warnings for undocumented entities as a second check.
+  - a derived-type component or type-bound binding has no inline `!!`
+  - a line is longer than 132 characters
+- FORD is not a gate: its warnings are mostly noise (F10).
 
 **No reliance on short-circuit evaluation**
 
@@ -298,7 +312,7 @@ The names match Python where possible, so Python's documentation and the large b
 
 | Python | socket-fortran | Notes |
 |---|---|---|
-| `socket.socket(family, type, proto)` | `call socket(s, AF_INET, SOCK_STREAM [, proto, err])` | |
+| `socket.socket(family, type, proto)` | `call socket(s, family, socktype [, proto, err])` | |
 | `s.bind(addr)` | `call s%bind(host, port)` / `call s%bind(addr)` | `host=""` means any address |
 | `s.listen(backlog)` | `call s%listen([backlog])` | default `SOMAXCONN` |
 | `s.accept()` | `call s%accept(conn [, peer, err])` | the new socket inherits the timeout, as in Python |
@@ -318,7 +332,7 @@ The names match Python where possible, so Python's documentation and the large b
 | `s.setblocking(flag)` / `getblocking()` | same names | |
 | `s.setsockopt(level, opt, value)` | `call s%setsockopt(SOL_SOCKET, SO_REUSEADDR, .true.)` | generic over logical, integer, `linger_type` and bytes |
 | `s.getsockopt(level, opt)` | `call s%getsockopt(level, opt, value)` | |
-| `s.family/type/proto` | components | |
+| `s.family/type/proto` | components `s%family`, `s%socktype`, `s%proto` | `type` is avoided as a name: it is a Fortran keyword |
 | `s.makefile()` | `call socket_stream(stream, s [, bufsize])` | §6.4 |
 
 ### 6.2 Module-level procedures
@@ -414,116 +428,62 @@ end program
 
 ## 7. Tooling
 
-### 7.1 `pixi.toml` (target shape)
+### 7.1 pixi (`pixi.toml`)
 
-```toml
-[workspace]
-name = "socket-fortran"
-channels = ["conda-forge"]
-platforms = ["osx-arm64", "linux-64", "linux-aarch64", "win-64"]   # osx-64 best-effort
+The file itself is the reference; this is a summary.
 
-[dependencies]
-fpm = ">=0.14,<0.15"
+- **Platforms:** osx-arm64, linux-64, linux-aarch64, win-64. All environments are locked for all of them in `pixi.lock`.
+- **Common dependencies:** fpm 0.14 and Python (for the scripts in `tools/`).
+- **Environments**, one per compiler. Each sets `FPM_FC`, plus `FPM_CC` for the C shim.
 
-[feature.gfortran.dependencies]
-gfortran = ">=16.2"
-c-compiler = "*"                     # for sf_shim.c and tools/abi_check
-[feature.gfortran.activation.env]
-FPM_FC = "gfortran"
-FPM_CC = "gcc"                       # clang on macOS; settled in Phase 0
+  | Environment | Fortran | C | Platforms |
+  |---|---|---|---|
+  | `default` | gfortran 16.2 | gcc | all |
+  | `ifx` | ifx 2026.2 | gcc (Linux), clang (Windows) | linux-64, win-64 |
+  | `flang` | LLVM flang 23 | clang | linux-64, win-64 |
+  | `lfortran` (experimental) | LFortran 0.71 | gcc; `LFORTRAN_LINKER=gcc` | all |
 
-[feature.ifx]
-platforms = ["linux-64", "win-64"]
-[feature.ifx.target.linux-64.dependencies]
-ifx_linux-64 = "*"
-[feature.ifx.target.win-64.dependencies]
-ifx_win-64 = "*"
-[feature.ifx.activation.env]
-FPM_FC = "ifx"
+  `default` also contains the dev tools (fprettify, FORD).
+- **Tasks:**
 
-[feature.flang]
-platforms = ["linux-64", "win-64"]
-dependencies = { flang = "*" }
-activation.env = { FPM_FC = "flang" }
+  | Task | Does |
+  |---|---|
+  | `build` | library and all examples (`fpm build` builds examples too) |
+  | `test` | tests with default flags |
+  | `test-dev` | tests with the strict `dev` profile |
+  | `doc-lint` | §5.3 rules |
+  | `fmt`, `fmt-check` | formatting |
+  | `abi-check` | §8.3 |
+  | `docs` | FORD output into `build/docs` (runs `graphviz-setup` first) |
+  | `ci` | `fmt-check`, `doc-lint`, `build`, `test-dev`, `abi-check` |
 
-[feature.lfortran]                    # experimental; CI allowed to fail
-dependencies = { lfortran = "*" }
-activation.env = { FPM_FC = "lfortran" }
-
-[feature.dev.dependencies]
-fprettify = "*"
-ford = "*"
-python = ">=3.12"                    # interop tests and ABI compare script
-
-[environments]
-default  = ["gfortran", "dev"]
-ifx      = ["ifx"]
-flang    = ["flang"]
-lfortran = ["lfortran"]
-
-[tasks]
-build         = "fpm build"
-test          = "fpm test"
-examples      = "fpm build --example"
-doc-lint      = "python tools/doc_lint.py src test example"
-interop       = "python test/interop/run_interop.py"
-abi-check     = "python tools/abi_check/compare.py"
-fmt           = "fprettify -r src test example --indent 4"
-fmt-check     = "fprettify -r src test example --indent 4 --diff"
-docs          = "ford docs/ford.md"
-ci            = { depends-on = ["fmt-check", "doc-lint", "build", "test", "examples", "abi-check", "interop"] }
-```
+  `interop` is added in Phase 1.
 
 Usage: `pixi run test` (gfortran), `pixi run -e ifx test`, `pixi run -e flang test`.
 
-### 7.2 `fpm.toml` (target shape)
+### 7.2 fpm (`fpm.toml`)
 
-```toml
-name = "socket-fortran"
-license = "BSD-3-Clause"
+- **Implicit typing and implicit externals are off.** The library lives in `src/`, the platform tables in `src/platform/` (an `include-dir`), tests in `test/` and examples in `example/`. There are no app executables.
+- **The `platform` feature** defines `SF_LINUX`, `SF_MACOS`, `SF_FREEBSD` or `SF_WINDOWS`, links `ws2_32` on Windows, and adds `--realloc-lhs-arrays` for LFortran (needed for standard reallocation on assignment). It is in the `default` profile, so it applies with no flags, including when socket-fortran is a **dependency** of another fpm project (verified in Phase 0).
+- **The `strict` feature** holds per-compiler warning and checking flags:
+  - gfortran: `-std=f2018 -Wall -Wextra -Werror -fcheck=all …`, with `-Wno-maybe-uninitialized` (false positives in test-drive)
+  - ifx: `-stand f18 -warn all -check all,nouninit`
+  - flang: `-pedantic`
+- **The `dev` profile** is `platform` + `strict`.
+- **Caveat:** an explicit `--features X` replaces the default profile, so it must include `platform`.
+- **test-drive** `v0.6.1` is a git dev-dependency.
 
-[build]
-auto-tests = true
-auto-examples = true
-
-[fortran]
-implicit-typing = false
-implicit-external = false
-source-form = "free"
-
-[library]
-include-dir = ["src/platform"]
-
-[features]
-platform.linux.preprocess.cpp.macros   = ["SF_LINUX"]
-platform.macos.preprocess.cpp.macros   = ["SF_MACOS"]
-platform.freebsd.preprocess.cpp.macros = ["SF_FREEBSD"]
-platform.windows.preprocess.cpp.macros = ["SF_WINDOWS"]
-platform.windows.build.link            = ["ws2_32", "iphlpapi"]
-strict.gfortran.flags = "-std=f2018 -Wall -Wextra -Wimplicit-interface -fcheck=all -g"
-strict.ifx.flags      = "-stand f18 -warn all -check all -g"
-
-[profiles]
-default = ["platform"]
-dev     = ["platform", "strict"]
-
-[dev-dependencies]
-test-drive = { git = "https://github.com/fortran-lang/test-drive", tag = "v0.6.1" }
-```
-
-Users who depend on socket-fortran as an fpm dependency get the right macros and Windows link libraries from the default profile. Phase 0 must confirm that a dependency's `default` profile is applied when the package is consumed, not only when it is the root package.
-
-### 7.3 CI (GitHub Actions, `prefix-dev/setup-pixi`)
+### 7.3 CI (`.github/workflows/ci.yml`, `prefix-dev/setup-pixi`)
 
 | Runner | gfortran | ifx | flang | lfortran |
 |---|---|---|---|---|
 | ubuntu-latest (x86-64) | ✅ | ✅ | ✅ | ⚠️ allowed to fail |
 | ubuntu-24.04-arm (aarch64) | ✅ | — | — | — |
-| macos-latest (arm64) | ✅ | — | — | ⚠️ |
+| macos-latest (arm64) | ✅ | — | — | ⚠️ allowed to fail |
 | windows-latest (x64) | ✅ | ✅ | ✅ | — |
-| FreeBSD 14 (`vmactions/freebsd-vm`, `pkg install gcc fpm`; no pixi) | ✅ tier 2 | — | — | — |
+| FreeBSD 15.2 (`vmactions/freebsd-vm`; system gfortran 14, fpm built from its single-file source) | ⚠️ tier 2 | — | — | — |
 
-Every cell runs build, test and examples. The gfortran cells also run `abi-check` and `interop`. `fmt-check`, `doc-lint` and `docs` run once on Linux.
+Every cell builds the library and examples and runs the tests twice, with `test-dev` and with `test`. The gfortran cells (and FreeBSD) also run `abi-check`. `fmt-check`, `doc-lint` and `docs` run once, in a separate `lint` job on Linux.
 
 ---
 
@@ -601,20 +561,33 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 0: foundations and prototypes
 
-- Repo housekeeping:
-  - `LICENSE` heading currently says *ftask*; fix it.
-  - `fpm.toml` has `license = "license"`; change it to `BSD-3-Clause`.
-  - Write a real `README`.
-  - Add `.editorconfig` and `CONTRIBUTING.md`.
-- pixi: add all platforms and environments (§7.1). fpm: features and profiles (§7.2).
-- Skeletons of `sf_platform.F90` with an `#error` fallback, all four `platform/*.inc` stubs, and `sf_shim.c`.
-- **Prototypes to run, each deciding something:**
-  1. fpm `include-dir` works with `.inc` files under ifx, flang and gfortran on Windows.
-  2. A dependency's `default` profile is applied for downstream consumers (F4).
-  3. The `FPM_CC` choice for each compiler, and C/Fortran linking of `sf_shim.c` with ifx and flang on Linux.
-  4. `ws2_32` linking with gfortran (MinGW-ucrt) and ifx (MSVC).
-- `tools/doc_lint.py` (§5.3), the ABI-check tool, and the CI workflow running on every cell.
-- **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket.
+**Status (2026-12-16):** done locally on macOS arm64. `pixi run ci` passes with gfortran, and `pixi run -e lfortran test` passes. The Linux, Windows and FreeBSD CI cells have not run yet: they need a push.
+
+- [x] Repo housekeeping:
+  - `LICENSE` heading fixed
+  - `fpm.toml` metadata and license set to BSD-3-Clause
+  - real `README`
+  - `.editorconfig` and `CONTRIBUTING.md` added
+- [x] pixi: all platforms and environments (§7.1). fpm: features and profiles (§7.2).
+- [x] Platform layer:
+  - `sf_platform.F90` with `#error` fallbacks (no macro, or more than one)
+  - all four `platform/*.inc` tables (31 constants, verified against the headers on macOS)
+  - `sf_c_api.F90`
+  - `sf_shim.c`
+  - a minimal `sf_errors`, `sf_socket` (`socket`, `close`, `is_open`, `fileno`) and the `socket_fortran` umbrella module
+- [x] Tests: 9 smoke tests. They cover TCP, UDP and IPv6 open/close, idempotent close, non-blocking toggle through the shim, `errno` through the shim, invalid-argument errors, and OS error mapping.
+- [x] Tools:
+  - `tools/doc_lint.py` (§5.3), checked against a file of deliberate violations
+  - `tools/fmt_check.py`
+  - `tools/abi_check/` (C dump, Fortran dump in `example/abi_dump.f90`, compare script), checked by planting a wrong value
+  - FORD config `docs/ford.md`
+  - `.github/workflows/ci.yml`
+- **Prototypes:**
+  1. [~] fpm `include-dir` with `.inc` files: works with gfortran and LFortran on macOS. ifx, flang and Windows are pending CI.
+  2. [x] A dependency's `default` profile applies downstream (F13).
+  3. [~] `FPM_CC` per compiler: gcc with gfortran and LFortran works on macOS. ifx (gcc on Linux, clang on Windows) and flang (clang) are pending CI.
+  4. [ ] `ws2_32` linking with gfortran (MinGW) and ifx (MSVC): pending Windows CI.
+- **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket. Remaining: push, then fix whatever the Linux, Windows and FreeBSD cells report.
 
 ### Phase 1: core sockets, addresses and errors
 

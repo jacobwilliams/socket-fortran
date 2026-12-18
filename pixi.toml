@@ -2,11 +2,87 @@
 authors = ["Jacob Williams <jacobwilliams@users.noreply.github.com>"]
 channels = ["conda-forge"]
 name = "socket-fortran"
-platforms = ["osx-arm64"]
+description = "A modern Fortran library for BSD sockets and Winsock2"
+platforms = ["osx-arm64", "linux-64", "linux-aarch64", "win-64"]
 version = "0.1.0"
 
-[tasks]
-
+# ---------------------------------------------------------------------------
+# Common to every environment: the build system and Python (for the dev tools
+# in tools/: doc-lint, fmt-check, abi-check).
+# ---------------------------------------------------------------------------
 [dependencies]
-gfortran = ">=16.2.0,<16.3"
 fpm = ">=0.14.0,<0.15"
+python = ">=3.12"
+
+# ---------------------------------------------------------------------------
+# Compilers. Each feature sets FPM_FC (Fortran) and FPM_CC (C, for the small
+# POSIX shim src/sf_shim.c).
+# ---------------------------------------------------------------------------
+[feature.gfortran.dependencies]
+gfortran = ">=16.2.0,<16.3"
+gcc = ">=16.2.0,<16.3"
+[feature.gfortran.activation.env]
+FPM_FC = "gfortran"
+FPM_CC = "gcc"
+
+[feature.ifx]
+platforms = ["linux-64", "win-64"]
+[feature.ifx.target.linux-64.dependencies]
+ifx_linux-64 = "*"
+gcc = "*"
+[feature.ifx.target.linux-64.activation.env]
+FPM_FC = "ifx"
+FPM_CC = "gcc"
+[feature.ifx.target.win-64.dependencies]
+ifx_win-64 = "*"
+clang = "*"
+[feature.ifx.target.win-64.activation.env]
+FPM_FC = "ifx"
+FPM_CC = "clang"
+
+[feature.flang]
+platforms = ["linux-64", "win-64"]
+[feature.flang.dependencies]
+flang = "*"
+clang = "*"
+[feature.flang.activation.env]
+FPM_FC = "flang"
+FPM_CC = "clang"
+
+# Experimental: LFortran does not yet support everything the library uses.
+[feature.lfortran.dependencies]
+lfortran = "*"
+gcc = "*"
+[feature.lfortran.activation.env]
+FPM_FC = "lfortran"
+FPM_CC = "gcc"
+# LFortran's bundled lld cannot read recent macOS SDK stubs; link through gcc instead.
+LFORTRAN_LINKER = "gcc"
+
+# ---------------------------------------------------------------------------
+# Developer tools.
+# ---------------------------------------------------------------------------
+[feature.dev.dependencies]
+fprettify = "*"
+ford = "*"
+
+[environments]
+default = ["gfortran", "dev"]
+ifx = ["ifx"]
+flang = ["flang"]
+lfortran = ["lfortran"]
+
+# ---------------------------------------------------------------------------
+# Tasks. Select a compiler with the environment, e.g. `pixi run -e ifx test`.
+# ---------------------------------------------------------------------------
+[tasks]
+build = { cmd = "fpm build", description = "Build the library and all examples" }
+test = "fpm test"
+test-dev = { cmd = "fpm test --profile dev", description = "Run the tests with strict compiler flags" }
+doc-lint = { cmd = "python tools/doc_lint.py src test example", description = "Check docstrings and coding rules (plan.md §5.3)" }
+abi-check = { cmd = "python tools/abi_check/compare.py", description = "Compare platform constants with the C headers" }
+fmt = { cmd = "fprettify -c .fprettify.rc -r src test example", description = "Format the Fortran sources" }
+fmt-check = { cmd = "python tools/fmt_check.py src test example", description = "Fail if any Fortran source is not formatted" }
+graphviz-setup = { cmd = "dot -c", description = "Register Graphviz plugins in the environment (needed by FORD)" }
+docs = { cmd = "ford docs/ford.md", depends-on = ["graphviz-setup"], description = "Build the API documentation into build/docs" }
+ci = { depends-on = ["fmt-check", "doc-lint", "build", "test-dev", "abi-check"], description = "Everything CI runs for the default environment" }

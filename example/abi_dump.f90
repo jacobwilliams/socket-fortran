@@ -1,0 +1,63 @@
+program abi_dump
+    !! Developer tool: print every platform constant as `NAME=value`.
+    !!
+    !! `pixi run abi-check` compares this output with the same names read from
+    !! the system C headers (`tools/abi_check/abi_dump.c`). Constants with the
+    !! value `SF_UNSUPPORTED` (-1) are not used on this platform and are skipped
+    !! by the comparison.
+
+    use iso_fortran_env, only: int64
+    use sf_platform
+
+    implicit none
+
+    call dump("sizeof_handle", int(storage_size(INVALID_HANDLE) / 8, int64))
+
+    call dump("AF_UNSPEC", int(AF_UNSPEC, int64))
+    call dump("AF_UNIX", int(AF_UNIX, int64))
+    call dump("AF_INET", int(AF_INET, int64))
+    call dump("AF_INET6", int(AF_INET6, int64))
+
+    call dump("SOCK_STREAM", int(SOCK_STREAM, int64))
+    call dump("SOCK_DGRAM", int(SOCK_DGRAM, int64))
+    call dump("SOCK_RAW", int(SOCK_RAW, int64))
+
+    call dump("IPPROTO_IP", int(IPPROTO_IP, int64))
+    call dump("IPPROTO_TCP", int(IPPROTO_TCP, int64))
+    call dump("IPPROTO_UDP", int(IPPROTO_UDP, int64))
+    call dump("IPPROTO_IPV6", int(IPPROTO_IPV6, int64))
+
+    call dump("SOL_SOCKET", int(SOL_SOCKET, int64))
+    call dump("SO_REUSEADDR", int(SO_REUSEADDR, int64))
+    call dump("SO_TYPE", int(SO_TYPE, int64))
+    call dump("SO_ERROR", int(SO_ERROR, int64))
+    call dump("SO_KEEPALIVE", int(SO_KEEPALIVE, int64))
+
+    call dump("F_GETFD", int(F_GETFD, int64))
+    call dump("F_SETFD", int(F_SETFD, int64))
+    call dump("F_GETFL", int(F_GETFL, int64))
+    call dump("F_SETFL", int(F_SETFL, int64))
+    call dump("O_NONBLOCK", int(O_NONBLOCK, int64))
+    call dump("FD_CLOEXEC", int(FD_CLOEXEC, int64))
+    call dump("FIONBIO", int(FIONBIO, int64))
+
+    call dump("OS_EINTR", int(OS_EINTR, int64))
+    call dump("OS_EBADF", int(OS_EBADF, int64))
+    call dump("OS_EINVAL", int(OS_EINVAL, int64))
+    call dump("OS_EWOULDBLOCK", int(OS_EWOULDBLOCK, int64))
+    call dump("OS_EINPROGRESS", int(OS_EINPROGRESS, int64))
+    call dump("OS_ENOTSOCK", int(OS_ENOTSOCK, int64))
+    call dump("OS_EAFNOSUPPORT", int(OS_EAFNOSUPPORT, int64))
+    call dump("OS_ECONNREFUSED", int(OS_ECONNREFUSED, int64))
+
+contains
+
+    subroutine dump(name, value)
+        !! Print one constant as `NAME=value`.
+        character(len=*), intent(in) :: name !! constant name, as in the C headers
+        integer(int64), intent(in) :: value !! constant value
+
+        write (*, "(a, '=', i0)") name, value
+    end subroutine dump
+
+end program abi_dump

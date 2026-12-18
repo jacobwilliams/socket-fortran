@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Formatting, docstring rules and API docs: platform-independent, run once.
+  lint:
+    name: lint and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          environments: default
+          cache: true
+      - run: pixi run fmt-check
+      - run: pixi run doc-lint
+      - run: pixi run docs
+
+  # Build (library and examples) and test on every OS x compiler cell (plan.md §7.3).
+  test:
+    name: ${{ matrix.os }} / ${{ matrix.env }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, env: default, abi: true, experimental: false }
+          - { os: ubuntu-latest, env: ifx, abi: false, experimental: false }
+          - { os: ubuntu-latest, env: flang, abi: false, experimental: false }
+          - { os: ubuntu-latest, env: lfortran, abi: false, experimental: true }
+          - { os: ubuntu-24.04-arm, env: default, abi: true, experimental: false }
+          - { os: macos-latest, env: default, abi: true, experimental: false }
+          - { os: macos-latest, env: lfortran, abi: false, experimental: true }
+          - { os: windows-latest, env: default, abi: true, experimental: false }
+          - { os: windows-latest, env: ifx, abi: false, experimental: false }
+          - { os: windows-latest, env: flang, abi: false, experimental: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          environments: ${{ matrix.env }}
+          cache: true
+      - name: Build (library and examples)
+        run: pixi run -e ${{ matrix.env }} build
+      - name: Test (strict flags)
+        run: pixi run -e ${{ matrix.env }} test-dev
+      - name: Test (default flags)
+        run: pixi run -e ${{ matrix.env }} test
+      - name: ABI check
+        if: matrix.abi
+        run: pixi run -e ${{ matrix.env }} abi-check
+
+  # FreeBSD (tier 2): conda-forge has no FreeBSD packages, so use the system
+  # gfortran and bootstrap fpm from its single-file source release.
+  freebsd:
+    name: freebsd / gfortran
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vmactions/freebsd-vm@v1.6.1
+        with:
+          release: "15.2"
+          usesh: true
+          prepare: |
+            pkg install -y gcc14 git python3 curl
+          run: |
+            set -e
+            curl -fsSL -o fpm.F90 https://github.com/fortran-lang/fpm/releases/download/v0.14.0/fpm-0.14.0.F90
+            gfortran14 -O2 -o /usr/local/bin/fpm fpm.F90
+            rm -f fpm.F90 *.mod
+            export FPM_FC=gfortran14 FPM_CC=cc
+            fpm build
+            fpm test --profile dev
+            ABI_CC=cc python3 tools/abi_check/compare.py

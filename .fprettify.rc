@@ -1,0 +1,6 @@
+# fprettify settings for socket-fortran (used by `pixi run fmt` and `pixi run fmt-check`).
+# Whitespace formatting is disabled: fprettify mis-formats `, .not.` as `,.not.`.
+# It still enforces indentation and the 132-character line length.
+indent = 4
+line-length = 132
+disable-whitespace = true

@@ -1,7 +1,48 @@
 name = "socket-fortran"
 version = "0.1.0"
-license = "license"
+license = "BSD-3-Clause"
 author = "Jacob Williams"
 maintainer = "jacobwilliams@users.noreply.github.com"
 copyright = "Copyright 2026, Jacob Williams"
+description = "A modern Fortran library for BSD sockets and Winsock2"
+categories = ["networking"]
+keywords = ["socket", "network", "tcp", "udp", "ipv6"]
+homepage = "https://github.com/jacobwilliams/socket-fortran"
 
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[library]
+source-dir = "src"
+include-dir = ["src/platform"]
+
+# The `platform` feature defines exactly one SF_<OS> macro (read by
+# src/sf_platform.F90 and src/sf_c_api.F90) and links Winsock on Windows.
+# It is part of the `default` profile, so it applies with no flags.
+# NOTE: passing `--features` explicitly replaces the default profile, so
+# always include `platform`, e.g. `fpm build --features platform,strict`.
+[features]
+platform.linux.preprocess.cpp.macros = ["SF_LINUX"]
+platform.macos.preprocess.cpp.macros = ["SF_MACOS"]
+platform.freebsd.preprocess.cpp.macros = ["SF_FREEBSD"]
+platform.windows.preprocess.cpp.macros = ["SF_WINDOWS"]
+platform.windows.build.link = ["ws2_32"]
+# Compiler flags needed for standard-conforming behaviour (F2003 reallocation on assignment).
+platform.lfortran.flags = "--realloc-lhs-arrays"
+strict.gfortran.flags = "-std=f2018 -Wall -Wextra -Wimplicit-interface -Wno-compare-reals -Wno-maybe-uninitialized -Werror -fcheck=all -fbacktrace -g -O0"
+strict.ifx.flags = "-stand f18 -warn all -check all,nouninit -traceback -g -O0"
+strict.flang.flags = "-pedantic -g -O0"
+
+[profiles]
+default = ["platform"]
+dev = ["platform", "strict"]
+
+[dev-dependencies]
+test-drive = { git = "https://github.com/fortran-lang/test-drive", tag = "v0.6.1" }
