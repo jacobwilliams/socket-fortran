@@ -71,11 +71,12 @@ ifx = ["ifx"]
 build = { cmd = "fpm build", description = "Build the library and all examples" }
 test = "fpm test"
 test-dev = { cmd = "fpm test --profile dev", description = "Run the tests with strict compiler flags" }
-doc-lint = { cmd = "python tools/doc_lint.py src test example", description = "Check docstrings and coding rules (plan.md §5.3)" }
+doc-lint = { cmd = "python tools/doc_lint.py src test example demo/sim_dashboard/app", description = "Check docstrings and coding rules (plan.md §5.3)" }
 abi-check = { cmd = "python tools/abi_check/compare.py", description = "Compare platform constants with the C headers" }
-fmt = { cmd = "fprettify -c .fprettify.rc -r src test example", description = "Format the Fortran sources" }
-fmt-check = { cmd = "python tools/fmt_check.py src test example", description = "Fail if any Fortran source is not formatted" }
+fmt = { cmd = "fprettify -c .fprettify.rc -r src test example demo/sim_dashboard/app", description = "Format the Fortran sources" }
+fmt-check = { cmd = "python tools/fmt_check.py src test example demo/sim_dashboard/app", description = "Fail if any Fortran source is not formatted" }
 graphviz-setup = { cmd = "dot -c", description = "Register Graphviz plugins in the environment (needed by FORD)" }
 docs = { cmd = "ford docs/ford.md", depends-on = ["graphviz-setup"], description = "Build the API documentation into build/docs" }
 interop = { cmd = "python test/interop/run_interop.py", description = "Run the examples against Python's socket module" }
+dashboard = { cmd = "fpm run --", cwd = "demo/sim_dashboard", description = "Run the sim_dashboard demo, e.g. `pixi run dashboard 8080`, then open the address it prints" }
 ci = { depends-on = ["fmt-check", "doc-lint", "build", "test-dev", "abi-check", "interop"], description = "Everything CI runs for the default environment" }

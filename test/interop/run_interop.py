@@ -22,15 +22,21 @@ Fortran example on one end and Python on the other, over loopback:
     packed with `struct`, both ways, to check byte order and framing
   * UDP discovery (`udp_broadcast_discovery`), both ways, sent to 127.0.0.1
     (broadcast delivery depends on the runner's network)
+  * the `sim_dashboard` demo (demo/sim_dashboard, its own fpm package): its
+    page, plot, JSON status and Server-Sent Events stream, read with
+    `http.client` while a stalled request, a subscriber that never reads and
+    a slow reader of the plot stay connected
 
-Builds the examples with `fpm build` first. Exits with status 1 if any case
-fails.
+Builds the examples and the demo with `fpm build` first. Exits with status 1
+if any case fails.
 """
 
 from __future__ import annotations
 
 import functools
+import http.client
 import http.server
+import json
 import os
 import pathlib
 import re
@@ -43,6 +49,8 @@ import threading
 from typing import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+DEMO = ROOT / "demo" / "sim_dashboard"  # a separate fpm package (it needs fplotlib)
+DASHBOARD_FRAMES = 150
 TIMEOUT = 30.0  # seconds, for every process and socket operation
 MESSAGE = "Hello from the interop test: 0123456789 ~!@#$%^&*()"
 LISTENING_RE = re.compile(r"listening on \[?([^\]]+?)\]?:(\d+)\s*$")
@@ -65,6 +73,15 @@ def example(name: str) -> pathlib.Path:
     return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
+def demo_binary() -> pathlib.Path:
+    """Path of the most recently built sim_dashboard demo executable."""
+    suffix = ".exe" if os.name == "nt" else ""
+    candidates = list(DEMO.glob(f"build/*/app/sim_dashboard{suffix}"))
+    if not candidates:
+        raise FileNotFoundError(f"sim_dashboard not found under {DEMO / 'build'}; did `fpm build` run there?")
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+
 def start_server(name: str, host: str, clients: int = 1) -> tuple[subprocess.Popen[str], int]:
     """Start a Fortran server that exits after `clients` clients; return it and its port."""
     proc = subprocess.Popen([str(example(name)), host, "0", str(clients)], stdout=subprocess.PIPE,
@@ -78,9 +95,11 @@ def start_server(name: str, host: str, clients: int = 1) -> tuple[subprocess.Pop
     return proc, int(match.group(2))
 
 
-def start_process(args: list[str], name: str) -> tuple[subprocess.Popen[str], int]:
-    """Start a Fortran example with `args`; return it and the port from its `listening on` line."""
-    proc = subprocess.Popen([str(example(name)), *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+def start_process(args: list[str], name: str,
+                  binary: pathlib.Path | None = None) -> tuple[subprocess.Popen[str], int]:
+    """Start a Fortran example (or `binary`) with `args`; return it and the port from its `listening on` line."""
+    program = binary if binary is not None else example(name)
+    proc = subprocess.Popen([str(program), *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True)
     assert proc.stdout is not None
     line = proc.stdout.readline()
@@ -262,6 +281,92 @@ def http_until_close(family: int, host: str) -> None:
     output = http_raw_server(b"HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n" + body.encode(), host)
     if not output.rstrip("\n").endswith(body.rstrip("\n")):
         raise AssertionError(f"body missing: {output[-200:]!r}")
+
+
+def http_get_raw(port: int, path: str) -> tuple[int, str, str]:
+    """GET `path` from 127.0.0.1:`port`; return the status, content type and body."""
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=TIMEOUT)
+    try:
+        conn.request("GET", path)
+        resp = conn.getresponse()
+        return resp.status, resp.getheader("Content-Type", ""), resp.read().decode()
+    finally:
+        conn.close()
+
+
+def read_slowly(sock: socket.socket) -> bytes:
+    """Read a whole HTTP response, ended by the server closing, in small pieces."""
+    data = b""
+    while chunk := sock.recv(4096):
+        data += chunk
+    return data
+
+
+def sim_dashboard(family: int, host: str) -> None:
+    """The sim_dashboard demo serves its page, plot, status and event stream while it runs."""
+    del family, host
+    proc, port = start_process(["0", "0.02", str(DASHBOARD_FRAMES)], "sim_dashboard", demo_binary())
+    stalled = socket.create_connection(("127.0.0.1", port), timeout=TIMEOUT)
+    lazy = socket.create_connection(("127.0.0.1", port), timeout=TIMEOUT)
+    slow = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        stalled.sendall(b"GET /sta")  # never completed
+        lazy.sendall(b"GET /events HTTP/1.1\r\nHost: x\r\n\r\n")  # never read
+        # a reader of the plot (50-200 kB) that waits before it reads, with a
+        # small receive buffer: the others must be served meanwhile, and the
+        # plot must arrive whole (whether the server's queue holds part of it
+        # depends on the OS's socket buffers)
+        slow.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+        slow.settimeout(TIMEOUT)
+        slow.connect(("127.0.0.1", port))
+        slow.sendall(b"GET /plot.svg HTTP/1.1\r\nHost: x\r\n\r\n")
+
+        status, ctype, body = http_get_raw(port, "/")
+        if status != 200 or not ctype.startswith("text/html") or "EventSource('/events')" not in body:
+            raise AssertionError(f"bad page: {status} {ctype!r} {body[:200]!r}")
+        status, ctype, body = http_get_raw(port, "/status")
+        state = json.loads(body)
+        if status != 200 or ctype != "application/json" or state["done"] or state["frame"] < 1:
+            raise AssertionError(f"bad status: {status} {ctype!r} {body[:200]!r}")
+        status, ctype, body = http_get_raw(port, "/plot.svg")
+        if status != 200 or ctype != "image/svg+xml" or "<svg" not in body or not body.rstrip().endswith("</svg>"):
+            raise AssertionError(f"bad plot: {status} {ctype!r} {len(body)} bytes {body[:100]!r}")
+        status, _, _ = http_get_raw(port, "/missing")
+        if status != 404:
+            raise AssertionError(f"/missing gave {status}, expected 404")
+
+        reply = read_slowly(slow)
+        head, _, svg = reply.partition(b"\r\n\r\n")
+        length = re.search(rb"Content-Length: (\d+)", head)
+        if not head.startswith(b"HTTP/1.1 200") or not length or int(length.group(1)) != len(svg) \
+                or not svg.rstrip().endswith(b"</svg>"):
+            raise AssertionError(f"bad slowly read plot: {head!r}, {len(svg)} bytes")
+
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=TIMEOUT)
+        conn.request("GET", "/events")
+        resp = conn.getresponse()
+        if resp.status != 200 or resp.getheader("Content-Type") != "text/event-stream":
+            raise AssertionError(f"bad event stream: {resp.status} {resp.getheader('Content-Type')!r}")
+        frames = []
+        events: list[dict[str, object]] = []
+        while not events or not events[-1].get("done"):
+            line = resp.readline()
+            if not line:
+                raise AssertionError(f"event stream ended before the final event, after frames {frames[-3:]}")
+            if line.startswith(b"data: "):
+                events.append(json.loads(line[6:]))
+                frames.append(events[-1]["frame"])
+        conn.close()
+        if len(frames) < 10 or frames != sorted(set(frames)) or frames[-1] != DASHBOARD_FRAMES:
+            raise AssertionError(f"frames not increasing to {DASHBOARD_FRAMES}: {frames[:5]} ... {frames[-5:]}")
+        first, last = float(events[0]["coverage"]), float(events[-1]["coverage"])  # type: ignore[arg-type]
+        if not last > first:
+            raise AssertionError(f"the spots did not spread: coverage {first} -> {last}")
+    finally:
+        stalled.close()
+        lazy.close()
+        slow.close()
+    finish(proc, "sim_dashboard")
 
 
 def resolve_localhost(family: int, host: str) -> None:
@@ -578,6 +683,7 @@ def ipv6_available() -> bool:
 def main() -> int:
     """Build the examples, run every case and report the results."""
     subprocess.run(["fpm", "build"], cwd=ROOT, check=True)
+    subprocess.run(["fpm", "build"], cwd=DEMO, check=True)
 
     cases: list[tuple[str, Callable[[int, str], None], int, str]] = []
     families = [("IPv4", socket.AF_INET, "127.0.0.1")]
@@ -600,6 +706,7 @@ def main() -> int:
     cases += [
         ("HTTP IPv4: raw Python server, chunked body", http_chunked, socket.AF_INET, "127.0.0.1"),
         ("HTTP IPv4: raw Python server, body until close", http_until_close, socket.AF_INET, "127.0.0.1"),
+        ("Dashboard: sim_dashboard page, plot, status and events", sim_dashboard, socket.AF_INET, ""),
         ("Discovery IPv4: Fortran server, Python client", discovery_fortran_server, socket.AF_INET, ""),
         ("Discovery IPv4: Python server, Fortran client", discovery_python_server, socket.AF_INET, ""),
     ]

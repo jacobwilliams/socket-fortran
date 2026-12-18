@@ -1,0 +1,26 @@
+name = "sim_dashboard"
+version = "0.1.0"
+license = "BSD-3-Clause"
+author = "Jacob Williams"
+description = "A Fortran simulation that serves a live dashboard to a web browser"
+
+# A separate package, not an example of socket-fortran: it needs fplotlib
+# (https://github.com/fortran-lang/fplotlib) for its plots, and fplotlib does
+# not build under socket-fortran's strict `dev` profile (-std=f2018 -Werror),
+# which fpm would also apply to a dev-dependency. Build and run it from this
+# directory with `fpm run`, or from the repository root with
+# `pixi run dashboard`.
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[dependencies]
+socket-fortran = { path = "../.." }
+fplotlib = { git = "https://github.com/fortran-lang/fplotlib", rev = "a4a6d6bc1415fd110215155b85c75bf54b32873d" }
+
+[[executable]]
+name = "sim_dashboard"
+source-dir = "app"
+main = "sim_dashboard.f90"

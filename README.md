@@ -199,7 +199,9 @@ file.
 
 ## Examples
 
-[example/](example/) has a runnable program for each feature:
+[example/](example/) has a runnable program for each feature. In a clone of
+this repository, run them through [pixi](https://pixi.sh), which provides fpm
+and gfortran (a plain `fpm run` needs both on your `PATH`):
 
 | Example | Shows |
 |---|---|
@@ -216,22 +218,47 @@ file.
 | `binary_protocol` | length-prefixed records of `real64` arrays |
 
 ```sh
-fpm run --example tcp_echo_server -- 127.0.0.1 7000
-fpm run --example tcp_echo_client -- localhost 7000 "hello"
-fpm run --example http_get -- example.com
-fpm run --example resolve -- localhost http
-fpm run --example selector_chat_server -- 127.0.0.1 7001
-fpm run --example timeout_demo
-fpm run --example port_check -- localhost 22 80 443 -t 1
-fpm run --example multicast_receiver -- 239.255.43.21 7002
-fpm run --example multicast_sender -- 239.255.43.21 7002 3
-fpm run --example udp_broadcast_discovery -- server 7002
-fpm run --example udp_broadcast_discovery -- client 7002 1
-fpm run --example unix_socket_ipc -- server /tmp/demo.sock
-fpm run --example unix_socket_ipc -- client /tmp/demo.sock "hello"
-fpm run --example binary_protocol -- server 127.0.0.1 7003
-fpm run --example binary_protocol -- client 127.0.0.1 7003 5 1000
+pixi run fpm run --example tcp_echo_server -- 127.0.0.1 7000
+pixi run fpm run --example tcp_echo_client -- localhost 7000 "hello"
+pixi run fpm run --example http_get -- example.com
+pixi run fpm run --example resolve -- localhost http
+pixi run fpm run --example selector_chat_server -- 127.0.0.1 7001
+pixi run fpm run --example timeout_demo
+pixi run fpm run --example port_check -- localhost 22 80 443 -t 1
+pixi run fpm run --example multicast_receiver -- 239.255.43.21 7002
+pixi run fpm run --example multicast_sender -- 239.255.43.21 7002 3
+pixi run fpm run --example udp_broadcast_discovery -- server 7002
+pixi run fpm run --example udp_broadcast_discovery -- client 7002 1
+pixi run fpm run --example unix_socket_ipc -- server /tmp/demo.sock
+pixi run fpm run --example unix_socket_ipc -- client /tmp/demo.sock "hello"
+pixi run fpm run --example binary_protocol -- server 127.0.0.1 7003
+pixi run fpm run --example binary_protocol -- client 127.0.0.1 7003 5 1000
 ```
+
+## Demo: a live simulation dashboard
+
+[demo/sim_dashboard/](demo/sim_dashboard/) is a simulation that serves a live
+dashboard to a browser on the same machine while it runs. The model is
+Gray-Scott reaction-diffusion, where spots divide until they fill the grid.
+Everything is Fortran:
+
+- the simulation itself
+- the plots, drawn as SVG by
+  [fplotlib](https://github.com/fortran-lang/fplotlib)
+- the web server: the page, a JSON status, a Server-Sent Events stream and
+  the plot, all non-blocking through one `selector_type`, so the simulation
+  never waits for a browser
+
+```sh
+pixi run dashboard 8080     # then open http://127.0.0.1:8080/
+```
+
+<p align="center"><img src="media/sim_dashboard.png" alt="The dashboard in a browser: a field of spots on the left, and the growth of the area they cover on the right" width="800"></p>
+
+The demo is its own fpm package: it depends on socket-fortran by path, and
+on fplotlib. Keeping it separate means fplotlib is not needed to build the
+library or the examples. It is also kept out of the strict test build, which
+fplotlib does not pass.
 
 ## Platforms and compilers
 

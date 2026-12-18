@@ -87,5 +87,9 @@ Linux) is still checked.
   `socket.getaddrinfo`; `selector_chat_server` with 200 Python clients;
   `unix_socket_ipc` both ways (where Python has `AF_UNIX`); the multicast
   examples over loopback; `binary_protocol` against records packed with
-  `struct`; `http_get` against chunked and close-delimited bodies; and
-  `udp_broadcast_discovery` both ways.
+  `struct`; `http_get` against chunked and close-delimited bodies;
+  `udp_broadcast_discovery` both ways; and the `sim_dashboard` demo read
+  with `http.client` while stalled connections stay open. The demo is a
+  separate fpm package in `demo/sim_dashboard/`, because it needs fplotlib,
+  and the runner builds it too. `pixi run fmt`, `fmt-check` and `doc-lint`
+  cover its source as well.

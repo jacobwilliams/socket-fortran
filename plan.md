@@ -573,6 +573,7 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 - `binary_protocol`: framed big-endian `real64` records packed with Python's `struct`, both ways, over IPv4 and IPv6, to check byte order and framing (Phase 5)
 - `http_get` against a raw Python server that sends a chunked body, and a body that ends at close, in 7-byte pieces (Phase 5)
 - `udp_broadcast_discovery`, both ways, sent to 127.0.0.1 (Phase 5)
+- the `sim_dashboard` demo (§9): its page, `/plot.svg`, `/status` and a 404 with `http.client`, then its event stream to the final event, while three connections stay open: a stalled request, an event subscriber that never reads, and a reader of the plot that waits before reading in small pieces (Phase 5)
 
 This checks real wire compatibility with an independent implementation.
 
@@ -608,6 +609,15 @@ All examples are built in CI.
 8. `resolve` (Phase 2): a `getaddrinfo` CLI, similar to `getent ahosts`
 9. `binary_protocol` (Phase 5): length-prefixed records of `real64` arrays (scientific-data use case)
 10. `port_check` (Phase 3): `create_connection` with a timeout over a list of ports; open, closed or timed out
+11. `sim_dashboard` (Phase 5), in `demo/sim_dashboard/`: a running simulation that serves a live dashboard to a browser on the same machine. The model is Gray-Scott reaction-diffusion. The server provides:
+    - an HTML page
+    - the plot, drawn as SVG by fplotlib, at `/plot.svg`
+    - `/status` as JSON
+    - Server-Sent Events
+
+    Everything is non-blocking through the selector, and replies go out through a queue for each connection.
+
+    The demo is a separate fpm package (`pixi run dashboard`), with dependencies on socket-fortran by path and on [fplotlib](https://github.com/fortran-lang/fplotlib). It is separate because fpm also compiles dev-dependencies under `fpm test --profile dev`, and fplotlib fails the strict flags (`-std=f2018 -Werror`: more than 255 continuation lines, unused variables). The interop runner builds it, so CI builds fplotlib on every cell, including Windows with ifx, which fplotlib's own CI does not cover.
 
 ---
 
@@ -728,13 +738,13 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 5: higher-level I/O and examples
 
-**Status (2026-12-17): implemented; waiting for CI.** Locally on macOS: 137 tests with strict and default flags (the same 2 skipped as in Phase 4), the `error stop` check, the ABI check (162 constants) and 24 Python interop cases.
+**Status (2026-12-17): implemented; waiting for CI.** Locally on macOS: 137 tests with strict and default flags (the same 2 skipped as in Phase 4), the `error stop` check, the ABI check (162 constants) and 25 Python interop cases.
 
 - [x] `sf_stream`: `socket_stream_type` and `socket_stream` (§6.5): `read_line`, `read_until`, `read_exact`, `read_available`, `write`, `flush`, `close`, `is_open`, `buffered`. The read buffer grows as needed and keeps received data across timeouts and errors.
 - [x] `sf_bytes`: `pack_network` and `unpack_network` for `int16`, `int32`, `int64`, `real32` and `real64`, scalars and arrays; pure Fortran (`transfer`, and a byte swap on little-endian hosts). Arrays, and the stream's string/byte conversions, are converted one value at a time into allocatable results, so large data needs no stack temporary (F26).
 - [x] New portable code `SF_EOF` with kind `SF_KIND_EOF` and `err%is_eof()`. The umbrella module now exports `int8` … `real64` as well as `dp`.
 - [x] Tests: `stream` suite (13), 3 `sf_bytes` tests in `inet`, a broadcast test in `udp` (skipped where there is no broadcast route: F29), and `check_error_stop` for the `error stop` path.
-- [x] Examples `binary_protocol` and `udp_broadcast_discovery`; `http_get` rewritten on `socket_stream_type`, with chunked bodies. Interop: binary records (IPv4, IPv6) and discovery, both ways; `http_get` with chunked and close-delimited bodies.
+- [x] Examples `binary_protocol` and `udp_broadcast_discovery`, and the `sim_dashboard` demo: a live browser dashboard for a running simulation, with plots by fplotlib, as a separate fpm package in `demo/`. `http_get` rewritten on `socket_stream_type`, with chunked bodies. Interop: binary records (IPv4, IPv6) and discovery, both ways; `http_get` with chunked and close-delimited bodies; the dashboard's page, plot, status and event stream.
 - **Changes from the original plan:**
   - `socket_stream` moves the socket into the stream instead of sharing it. A shared handle could be closed twice, and the second `close` might hit a handle the OS had reused.
   - `read_line` has no `sep` argument; `read_until` takes any delimiter. An `eof` argument, `max_len` and `SF_EOF` were added (§6.5).
