@@ -128,6 +128,13 @@ A C compiler is therefore a build requirement on POSIX. pixi provides it, and ev
 | F25 | On macOS and FreeBSD a socket returned by `accept` inherits `O_NONBLOCK` from the listener; on Linux it does not. A listener with a timeout is non-blocking at the OS level, so on BSD the accepted socket would be non-blocking while its `timeout` said blocking. | `accept` always sets the OS mode of the new socket from its timeout (the default timeout, as in Python), on every OS. |
 | F26 | Windows accepted a 64 MiB `send` to a loopback peer that never reads, all at once (about 70 ms in CI), where Linux and macOS block once the socket buffers are full. Windows appears to take a whole `send` while its send buffer is not yet full and block only the next one. Separately, ifx on Windows overflowed the 1 MiB stack on `payload = repeat("z", 64*1024*1024)`, which it evaluates in a stack temporary. | Tests do not assume a single large `send` blocks: the `sendall` timeout test repeats the call until it times out (at most 8 times). Large buffers in tests are allocated and then filled, never built with `repeat` or other array-valued expressions. |
 
+### Found during Phase 4 (2026-12-17)
+
+| # | Finding | Consequence |
+|---|---------|-------------|
+| F27 | macOS defines `SO_ACCEPTCONN` but `getsockopt` refuses it with `ENOPROTOOPT`. Linux, FreeBSD and Windows can read it. | The constant keeps its header value, which the ABI check verifies, and `docs/options.md` lists it as not readable on macOS. The test expects `SF_ENOPROTOOPT` there. |
+| F28 | Multicast works over the loopback interface on macOS, for both IPv4 (group joined on `127.0.0.1`, sent through `IP_MULTICAST_IF` 127.0.0.1) and IPv6 (interface-local `ff01::` group on `lo0`). So the multicast tests need no external network. | `test_multicast` and the multicast interop cases use loopback only. Where the OS refuses to join or send on loopback, a test skips itself with the OS error. A datagram that does not arrive is still a failure. |
+
 ---
 
 ## 4. Cross-platform problems and how each is solved
@@ -138,7 +145,7 @@ Every item here lives in `sf_platform` or the `platform/*.inc` tables. Nothing a
 |---|---|---|---|---|
 | Constant values | `AF_INET6=10`, `SOL_SOCKET=1`, `SO_REUSEADDR=2`, `EWOULDBLOCK=11` | `AF_INET6=30`/`28`, `SOL_SOCKET=0xffff`, `SO_REUSEADDR=4`, `EWOULDBLOCK=35` | `AF_INET6=23`, `SOL_SOCKET=0xffff`, `WSAEWOULDBLOCK=10035` | Per-OS include file of `integer(c_int), parameter`s, checked by the ABI tool |
 | `sockaddr_in` / `in6` / `un` header | `uint16 family` | `uint8 len; uint8 family` | `uint16 family` | **Addresses are byte arrays** (`int8(128)`, sized like `sockaddr_storage`) encoded and decoded field by field in Fortran. Ports and IPv4 addresses are written byte by byte in network order, so no `htons` or endianness check is needed. |
-| `sockaddr_un` path size | 108 | 104 | 108 | Table constant; long paths are rejected with a clear error |
+| `sockaddr_un` path size | 108 | 104 | 108 | `SUN_PATH_SIZE` in each table, checked by the ABI tool; a path must leave room for its NUL, and a longer one is rejected with `SF_EINVAL` before calling the OS. Linux abstract names (leading NUL) end at the address length instead. |
 | `addrinfo` field order | `addrlen, addr, canonname` | `addrlen, canonname, addr` | `size_t addrlen, canonname, addr` | One `bind(c)` type, `c_addrinfo_type`, in each platform table; the ABI check compares its size and offsets with the headers |
 | Socket handle | `int` | `int` | `SOCKET` = `uintptr_t` | `integer(sock_handle_kind)` (`c_int` or `c_intptr_t`). `fileno()` returns `int64` publicly. |
 | Error source | `errno` | `errno` | `WSAGetLastError()` | `sf_last_error()` maps it to a **portable error enum** (§6.3) and keeps the raw code |
@@ -147,7 +154,8 @@ Every item here lives in `sf_platform` or the `platform/*.inc` tables. Nothing a
 | Close-on-exec / inheritance | `fcntl FD_CLOEXEC` | `fcntl FD_CLOEXEC` | `SetHandleInformation(…INHERIT, 0)` | Set right after `socket` and `accept`, so sockets are non-inheritable by default, matching Python (PEP 446) |
 | `SIGPIPE` on writes to a closed peer | `MSG_NOSIGNAL` on every send | `SO_NOSIGPIPE` at creation (macOS); `MSG_NOSIGNAL` (FreeBSD) | n/a | Applied internally; a closed peer is reported as `SF_EPIPE`, never kills the process |
 | Waiting for readiness | `poll`: `pollfd{int,short,short}`, `nfds_t=ulong`, `POLLIN=1` | `poll`: `nfds_t=uint`, `POLLIN=1` | `select` (`WSAPoll` misses failed connects before 10 2004, F24); `fd_set` is a count and an array of 64-bit `SOCKET`s | Per-OS `c_pollfd_type`, `nfds_kind` and `POLL*` constants; on Windows a variable-size `fd_set`. One internal wait, `sf_os_wait`, maps portable `EVENT_READ`/`EVENT_WRITE` to them; an error or hang-up counts as both, as in Python's `selectors`. |
-| `struct linger` | `int, int` | `int, int` | `u_short, u_short` | Per-OS type |
+| `struct linger` | `int, int` | `int, int` | `u_short, u_short` | Per-OS `c_linger_type`; the public `linger_type` (`enabled`, `seconds`) is converted to it, so Windows' unsigned 16-bit seconds are handled |
+| Deleting a Unix socket file | `unlink` | `unlink` | `DeleteFileA` (Win32 error codes) | `remove_socket_file`; a missing file (`ENOENT` / `ERROR_FILE_NOT_FOUND`, both 2) is not an error |
 | Receive/send timeouts | `timeval` (`long`, `long`) | `timeval` (`long`, `int`+pad) | `DWORD` ms | **Not used.** Timeouts are done with `poll`, like CPython. |
 | Pending connect | `EINPROGRESS` | `EINPROGRESS` | `WSAEWOULDBLOCK` | Both are reported as `SF_EINPROGRESS` on a non-blocking socket; with a timeout, `connect` waits for writability, then reads `SO_ERROR` |
 | `accept` and `O_NONBLOCK` | not inherited | inherited from the listener (F25) | not inherited | `accept` always sets the new socket's mode from the default timeout |
@@ -185,7 +193,7 @@ src/
   sf_sockaddr.f90          sockaddr_type: IPv4/IPv6/Unix encode/decode, parse, format, compare
   sf_resolver.f90          getaddrinfo/getnameinfo/gethostname/getfqdn, addrinfo_type
   sf_socket.f90            socket_type and its type-bound procedures (core)
-  sf_options.f90           typed get/set helpers for common socket options
+  sf_options.f90           linger_type, ip_mreq/ipv6_mreq builders, if_nametoindex/if_indextoname
   sf_selector.f90          selector_type (poll; select on Windows)
   sf_stream.f90            socket_stream_type: buffered readline / read_exact / write
   sf_bytes.f90             network byte-order pack/unpack for int16/32/64, real32/64
@@ -197,7 +205,7 @@ docs/                      FORD project file and pages
 .github/workflows/ci.yml
 ```
 
-Dependencies only point downward: `kinds → platform → c_api → errors/cstrings → sockaddr → resolver → socket → options/selector/stream/helpers → umbrella`. (`socket` uses the resolver for `bind`, `connect` and `sendto` with host names.)
+Dependencies only point downward: `kinds → platform → c_api → errors/cstrings → sockaddr → resolver/options → socket → selector/stream/helpers → umbrella`. (`socket` uses the resolver for `bind`, `connect` and `sendto` with host names.)
 
 ### 5.2 Main public types
 
@@ -360,7 +368,8 @@ The names match Python where possible, so Python's documentation and the large b
 | `s.settimeout(t)` / `gettimeout()` | `call s%settimeout(5.0_dp)` / `t = s%gettimeout()` | `SF_BLOCKING` (−1) means None |
 | `s.setblocking(flag)` / `getblocking()` | same names | |
 | `s.setsockopt(level, opt, value)` | `call s%setsockopt(SOL_SOCKET, SO_REUSEADDR, .true.)` | generic over logical, integer, `linger_type` and bytes |
-| `s.getsockopt(level, opt)` | `call s%getsockopt(level, opt, value)` | |
+| `s.getsockopt(level, opt[, buflen])` | `call s%getsockopt(level, opt, value)` / `(level, opt, bytes, buflen)` | `value` is an integer, logical or `linger_type`; support per OS in `docs/options.md` |
+| (no Python equivalent) | `call s%join_group(group [, interface])`, `s%leave_group`, `s%set_multicast_interface(interface)` | multicast shortcuts; Python's `setsockopt` with packed `ip_mreq` bytes also works (`make_ip_mreq`, `make_ipv6_mreq`) |
 | `s.family/type/proto` | components `s%family`, `s%socktype`, `s%proto` | `type` is avoided as a name: it is a Fortran keyword |
 | `s.makefile()` | `call socket_stream(stream, s [, bufsize])` | §6.4 |
 
@@ -378,7 +387,8 @@ The names match Python where possible, so Python's documentation and the large b
 | `htons/ntohs/htonl/ntohl` | same names (pure Fortran, for users building their own protocols) |
 | `has_ipv6` / `has_dualstack_ipv6()` | `has_ipv6()` / `has_dualstack_ipv6()`: functions, checked at run time |
 | `getdefaulttimeout()` / `setdefaulttimeout()` | same names |
-| `if_nametoindex` / `if_indextoname` | same names (later phase) |
+| `if_nametoindex` / `if_indextoname` | same names |
+| `os.unlink(path)` for a Unix socket | `call remove_socket_file(path)` (a missing file is not an error) |
 | `getservbyname` / `getservbyport` | same names (later phase; documented as not thread-safe) |
 | `selectors.DefaultSelector` | `selector_type` with `register(sock, events [, data])`, `modify`, `unregister`, `select(ready [, timeout])`, `get_key`, `get_keys`, `count`, `close`; `EVENT_READ`, `EVENT_WRITE`. `data` is an integer (e.g. an index into the caller's table). |
 | exceptions `OSError`/`timeout`/`gaierror` | `socket_error_type%kind`: `SF_KIND_OS`, `SF_KIND_TIMEOUT`, `SF_KIND_GAI` |
@@ -528,9 +538,10 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 | `test_tcp` | listen/connect/accept; echo; `sendall` of a payload larger than the socket buffer (8 MiB, interleaved through the selector); EOF; `shutdown(SHUT_WR)` half-close; `getpeername` |
 | `test_udp` | `sendto`/`recvfrom` on IPv4 and IPv6; `recv` with a buffer smaller than the datagram; connected UDP; `SO_BROADCAST` |
 | `test_ipv6` | IPv6 loopback; `IPV6_V6ONLY` on and off; dual-stack server reached by an IPv4 client. Skipped if `.not. has_ipv6`. |
-| `test_unix` | Unix stream and datagram sockets; socket file cleanup; path too long gives an error. Windows: stream only. |
+| `test_unix` | Unix addresses; stream echo with `getsockname`/`getpeername` paths; datagram sockets with the sender's path (Windows: `socket` fails); the Linux abstract namespace; empty, too-long and wrong-family paths; `SF_EADDRINUSE` until `remove_socket_file`; connecting to a missing path |
 | `test_timeouts` | `settimeout`/`setblocking` round trips; `recv` on an idle socket times out within the tolerance; `accept` timeout; `settimeout(0)` gives would-block; non-blocking `connect` finished through the selector; `connect_ex` to a refused port with a timeout; `sendall` timeout over the whole call; default timeout for `socket`, `accept` and `create_connection` |
-| `test_options` | set/get round trips for `SO_REUSEADDR`, `SO_RCVBUF`, `SO_KEEPALIVE`, `TCP_NODELAY`, `SO_LINGER`, `IP_TTL`; an unsupported option returns `SF_ENOTSUP` |
+| `test_options` | set/get round trips of logical, integer, `linger_type` and byte options (socket, TCP keep-alive, buffer sizes, IPv4, IPv6, multicast); read-only `SO_TYPE`/`SO_ACCEPTCONN`; an unsupported option returns `SF_ENOTSUP`; `make_ip_mreq`/`make_ipv6_mreq` layouts; `if_nametoindex`/`if_indextoname` on loopback |
+| `test_multicast` | IPv4 and IPv6 multicast over loopback: join, send with loop-back, receive, leave; membership errors |
 | `test_selector` | register/modify/unregister and their errors; read and write readiness; a listener is readable when a client waits; EOF is readable; timeout; empty selector; 100 concurrent loopback connections (the macOS default limit is 256 descriptors; the 200-client case is in the interop suite); an 8 MiB non-blocking transfer |
 | `test_stream` | `read_line` across packet boundaries; `CRLF` handling; `read_exact` with short reads; EOF mid-line |
 | `test_errors` | each portable code maps from the platform code; messages are non-empty; the `error stop` path (run in a separate test executable that expects a non-zero exit) |
@@ -545,7 +556,8 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 - `http_get` against Python's `http.server` (Phase 2)
 - `resolve localhost` against `socket.getaddrinfo` (Phase 2)
 - `selector_chat_server` with 200 Python clients connected at once (Phase 3)
-- a Unix socket round trip
+- a Unix socket round trip, both ways (Phase 4; where Python has `AF_UNIX`, so not on Windows)
+- multicast over loopback, both ways (Phase 4)
 - a framed binary message, to check byte order
 
 This checks real wire compatibility with an independent implementation.
@@ -574,10 +586,10 @@ All examples are built in CI.
 
 1. `tcp_echo_server` and `tcp_echo_client` (Phase 1)
 2. `udp_echo_server` and `udp_echo_client` (Phase 1), `udp_broadcast_discovery`
-3. `multicast_sender` and `multicast_receiver`
+3. `multicast_sender` and `multicast_receiver` (Phase 4)
 4. `selector_chat_server` (Phase 3): many clients on one thread
 5. `http_get` (Phase 2): plain HTTP/1.1 with `create_connection`; Phase 4 moves it to `socket_stream_type` and `read_line`
-6. `unix_socket_ipc`
+6. `unix_socket_ipc` (Phase 4): echo server and client over a Unix socket
 7. `timeout_demo` (Phase 3): timeout, non-blocking and selector waits side by side
 8. `resolve` (Phase 2): a `getaddrinfo` CLI, similar to `getent ahosts`
 9. `binary_protocol`: length-prefixed records of `real64` arrays (scientific-data use case)
@@ -661,7 +673,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 3: timeouts, non-blocking mode and the selector
 
-**Status (2026-12-17): implemented; waiting for CI.** The first CI run failed only the `sendall` timeout test on Windows (F26). Locally on macOS: 98 tests with strict and default flags (1 skipped without `SF_NETWORK_TESTS=1`), the ABI check (125 constants, including the `pollfd` layout) and 12 Python interop cases, one of them 200 chat clients.
+**Status (2026-12-17): done.** CI passes on Linux and macOS with gfortran and on Windows with gfortran and ifx: 98 tests with strict and default flags (1 skipped without `SF_NETWORK_TESTS=1`), the ABI check (125 constants on macOS, including the `pollfd` layout) and 12 Python interop cases, one of them 200 chat clients. The first CI run failed only the `sendall` timeout test on Windows (F26).
 
 - [x] `settimeout`, `gettimeout`, `setblocking`, `getblocking`, `getdefaulttimeout`, `setdefaulttimeout`. As in CPython, a socket with a timeout is non-blocking at the OS level: each operation is tried, and on would-block the socket is waited on for the time left (monotonic clock, `EINTR` retried) and the operation tried again. Expiry gives `SF_ETIMEDOUT` with `SF_KIND_TIMEOUT`. `sendall` has one deadline for the whole call.
 - [x] Non-blocking `connect`: `SF_EINPROGRESS` with timeout 0 (on Windows too); with a timeout, wait for writability and read `SO_ERROR`. The Phase 1 retry loop is gone.
@@ -681,6 +693,20 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 4: options, multicast and Unix sockets
 
+**Status (2026-12-17): implemented; waiting for CI.** Locally on macOS: 120 tests with strict and default flags (2 skipped: the DNS test without `SF_NETWORK_TESTS=1`, and abstract Unix names, which are Linux only), the ABI check (162 constants, including the `linger`, `ip_mreq`, `ipv6_mreq` and `sockaddr_un` layouts) and 16 Python interop cases.
+
+- [x] `setsockopt`/`getsockopt` generics over integer, logical, `linger_type` and bytes (`getsockopt(level, opt, bytes, buflen)`). An option the OS lacks (`SF_UNSUPPORTED`) gives `SF_ENOTSUP` without calling the OS. A one-byte answer (BSD multicast options) is read correctly.
+- [x] 26 new option constants (`SO_BROADCAST`, `SO_LINGER`, `SO_SNDBUF`/`SO_RCVBUF`, `TCP_NODELAY`, TCP keep-alive timing, `IP_TTL`, `IP_MULTICAST_*`, `IPV6_*`, …), all in the ABI check. `docs/options.md` gives each one's value type and support on each OS.
+- [x] `sf_options`: `linger_type`, `make_ip_mreq`, `make_ipv6_mreq`, `if_nametoindex`, `if_indextoname` (`iphlpapi` on Windows).
+- [x] Multicast: `s%join_group`, `s%leave_group`, `s%set_multicast_interface`, for IPv4 and IPv6. Broadcast: `SO_BROADCAST` and the `"<broadcast>"` host (Phase 2).
+- [x] `AF_UNIX`: `make_unix_sockaddr`, `addr%path()`, `bind`/`connect`/`connect_ex` with a path, `sendto`/`recvfrom` with Unix addresses, Linux abstract names, `remove_socket_file`. New portable code `SF_ENOENT`.
+- [x] Tests: `options` (12), `unix` (7) and `multicast` (3) suites.
+- [x] Examples `multicast_sender`, `multicast_receiver` and `unix_socket_ipc`. Interop: Unix sockets and multicast, both ways.
+- **Changes from the original plan:**
+  - `sf_options` sits below `sf_socket` and holds the option structures and interface names; the type-bound `setsockopt`/`getsockopt` specifics are in `sf_socket`.
+  - Multicast shortcuts (`join_group`, `leave_group`, `set_multicast_interface`) were added; Python has none.
+  - `remove_socket_file` was added, because Fortran cannot delete a socket file: `open` fails on one.
+  - The multicast tests run over loopback only (F28), so they need no runner networking.
 - Typed `setsockopt`/`getsockopt` generics; `linger_type`; documented support status for every exported option on each OS.
 - Broadcast; IPv4 and IPv6 multicast (`ip_mreq`, `ipv6_mreq`, `IP_MULTICAST_TTL/LOOP/IF`); `if_nametoindex`/`if_indextoname`.
 - `AF_UNIX` stream and datagram sockets (POSIX); stream only on Windows 10 1803+; abstract namespace on Linux.

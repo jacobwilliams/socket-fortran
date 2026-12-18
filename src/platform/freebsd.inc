@@ -32,7 +32,33 @@
     integer(c_int), parameter, public :: SO_ERROR = int(z'1007', c_int) !! get and clear the pending socket error
     integer(c_int), parameter, public :: SO_REUSEPORT = 512 !! allow several sockets to bind the same address and port
     integer(c_int), parameter, public :: SO_KEEPALIVE = 8 !! send TCP keep-alive probes
-    integer(c_int), parameter, public :: IPV6_V6ONLY = 27 !! `IPPROTO_IPV6` option: accept IPv6 connections only (no IPv4-mapped)
+    integer(c_int), parameter, public :: IPV6_V6ONLY = 27 !! `IPPROTO_IPV6`: accept IPv6 connections only (no IPv4-mapped)
+    integer(c_int), parameter, public :: SO_BROADCAST = 32 !! allow sending to broadcast addresses (UDP)
+    integer(c_int), parameter, public :: SO_DONTROUTE = 16 !! send without using routing tables
+    integer(c_int), parameter, public :: SO_LINGER = 128 !! `linger_type`: what `close` does with unsent data
+    integer(c_int), parameter, public :: SO_OOBINLINE = 256 !! receive out-of-band data in the normal data stream
+    integer(c_int), parameter, public :: SO_SNDBUF = 4097 !! size of the send buffer in bytes
+    integer(c_int), parameter, public :: SO_RCVBUF = 4098 !! size of the receive buffer in bytes
+    integer(c_int), parameter, public :: SO_RCVLOWAT = 4100 !! minimum number of bytes for a receive to return
+    integer(c_int), parameter, public :: SO_ACCEPTCONN = 2 !! read-only: true if the socket is listening
+    integer(c_int), parameter, public :: SO_EXCLUSIVEADDRUSE = SF_UNSUPPORTED !! Windows only: exclusive use of the address
+    integer(c_int), parameter, public :: TCP_NODELAY = 1 !! `IPPROTO_TCP`: send small segments at once (no Nagle delay)
+    integer(c_int), parameter, public :: TCP_KEEPIDLE = 256 !! `IPPROTO_TCP`: idle seconds before keep-alive probes
+    integer(c_int), parameter, public :: TCP_KEEPINTVL = 512 !! `IPPROTO_TCP`: seconds between keep-alive probes
+    integer(c_int), parameter, public :: TCP_KEEPCNT = 1024 !! `IPPROTO_TCP`: unanswered probes before the connection is dropped
+    integer(c_int), parameter, public :: IP_TOS = 3 !! `IPPROTO_IP`: type-of-service (DSCP/ECN) byte
+    integer(c_int), parameter, public :: IP_TTL = 4 !! `IPPROTO_IP`: time-to-live of outgoing unicast packets
+    integer(c_int), parameter, public :: IP_MULTICAST_IF = 9 !! `IPPROTO_IP`: outgoing multicast interface (4-byte IPv4 address)
+    integer(c_int), parameter, public :: IP_MULTICAST_TTL = 10 !! `IPPROTO_IP`: time-to-live of outgoing multicast packets
+    integer(c_int), parameter, public :: IP_MULTICAST_LOOP = 11 !! `IPPROTO_IP`: deliver own multicast packets locally
+    integer(c_int), parameter, public :: IP_ADD_MEMBERSHIP = 12 !! `IPPROTO_IP`: join a multicast group (`ip_mreq`)
+    integer(c_int), parameter, public :: IP_DROP_MEMBERSHIP = 13 !! `IPPROTO_IP`: leave a multicast group (`ip_mreq`)
+    integer(c_int), parameter, public :: IPV6_UNICAST_HOPS = 4 !! `IPPROTO_IPV6`: hop limit of outgoing unicast packets
+    integer(c_int), parameter, public :: IPV6_MULTICAST_IF = 9 !! `IPPROTO_IPV6`: outgoing multicast interface (index)
+    integer(c_int), parameter, public :: IPV6_MULTICAST_HOPS = 10 !! `IPPROTO_IPV6`: hop limit of outgoing multicast packets
+    integer(c_int), parameter, public :: IPV6_MULTICAST_LOOP = 11 !! `IPPROTO_IPV6`: deliver own multicast packets locally
+    integer(c_int), parameter, public :: IPV6_JOIN_GROUP = 12 !! `IPPROTO_IPV6`: join a multicast group (`ipv6_mreq`)
+    integer(c_int), parameter, public :: IPV6_LEAVE_GROUP = 13 !! `IPPROTO_IPV6`: leave a multicast group (`ipv6_mreq`)
 
     ! shutdown directions, send/receive flags
     integer(c_int), parameter, public :: SHUT_RD = 0 !! `shutdown`: no more receives (Windows `SD_RECEIVE`)
@@ -77,6 +103,17 @@
         type(c_ptr) :: ai_addr = c_null_ptr !! the address (`struct sockaddr *`)
         type(c_ptr) :: ai_next = c_null_ptr !! next result (`struct addrinfo *`), or null
     end type c_addrinfo_type
+
+    ! Unix-domain addresses, struct options, interface names
+    integer, parameter, public :: SUN_PATH_SIZE = 104 !! `sizeof(sockaddr_un.sun_path)`: longest Unix socket path, with its NUL
+    logical, parameter, public :: SF_HAS_ABSTRACT_UNIX = .false. !! true if Unix sockets can have abstract names (Linux)
+    integer, parameter, public :: IF_NAMESIZE = 16 !! buffer size for an interface name, with its NUL
+
+    type, bind(c), public :: c_linger_type
+        !! C `struct linger` (internal).
+        integer(c_int) :: l_onoff = 0 !! nonzero to linger on `close`
+        integer(c_int) :: l_linger = 0 !! linger time in seconds
+    end type c_linger_type
 
     ! readiness: poll
     integer(c_int), parameter, public :: POLLIN = 1 !! `poll`: readable
@@ -141,6 +178,7 @@
     integer(c_int), parameter, public :: OS_EPROTOTYPE = 41 !! protocol wrong type for socket
     integer(c_int), parameter, public :: OS_ESOCKTNOSUPPORT = 44 !! socket type not supported
     integer(c_int), parameter, public :: OS_ESHUTDOWN = 58 !! cannot send after socket shutdown
+    integer(c_int), parameter, public :: OS_ENOENT = 2 !! no such file or directory
 
     ! getaddrinfo error codes (internal, see sf_errors for the portable codes)
     integer(c_int), parameter, public :: OS_EAI_AGAIN = 2 !! temporary failure in name resolution

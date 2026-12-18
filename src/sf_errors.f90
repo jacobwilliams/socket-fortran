@@ -21,7 +21,7 @@ module sf_errors
                            OS_ENETUNREACH, OS_EHOSTUNREACH, OS_ETIMEDOUT, OS_EMSGSIZE, OS_EALREADY, &
                            OS_EACCES, OS_EPROTONOSUPPORT, OS_ENOPROTOOPT, OS_EOPNOTSUPP, OS_ENOTSUP, &
                            OS_EMFILE, OS_ENOBUFS, OS_ENETDOWN, OS_ENETRESET, OS_EHOSTDOWN, OS_EFAULT, &
-                           OS_EDESTADDRREQ, OS_EPROTOTYPE, OS_ESOCKTNOSUPPORT, OS_ESHUTDOWN, &
+                           OS_EDESTADDRREQ, OS_EPROTOTYPE, OS_ESOCKTNOSUPPORT, OS_ESHUTDOWN, OS_ENOENT, &
                            OS_EAI_AGAIN, OS_EAI_BADFLAGS, OS_EAI_FAIL, OS_EAI_FAMILY, OS_EAI_MEMORY, &
                            OS_EAI_NONAME, OS_EAI_SERVICE, OS_EAI_SOCKTYPE, OS_EAI_NODATA, OS_EAI_ADDRFAMILY, &
                            OS_EAI_SYSTEM, OS_EAI_OVERFLOW
@@ -81,7 +81,8 @@ module sf_errors
     integer, parameter, public :: SF_EAI_ADDRFAMILY = 47 !! name resolution: no address in the requested family
     integer, parameter, public :: SF_EAI_SYSTEM = 48 !! name resolution: system error
     integer, parameter, public :: SF_EAI_OVERFLOW = 49 !! name resolution: argument buffer overflow
-    integer, parameter, public :: SF_LAST_CODE = 49 !! highest portable error code
+    integer, parameter, public :: SF_ENOENT = 50 !! no such file or directory (e.g. a Unix socket path)
+    integer, parameter, public :: SF_LAST_CODE = 50 !! highest portable error code
 
     ! error categories (err%kind)
     integer, parameter, public :: SF_KIND_NONE = 0 !! no error
@@ -103,7 +104,8 @@ module sf_errors
                                     "ENETRESET", "EHOSTDOWN", "EFAULT", "EDESTADDRREQ", "EPROTOTYPE", &
                                     "ESOCKTNOSUPPORT", "ESHUTDOWN", "ENOTSUP", "EAI_AGAIN", "EAI_BADFLAGS", &
                                     "EAI_FAIL", "EAI_FAMILY", "EAI_MEMORY", "EAI_NONAME", "EAI_SERVICE", &
-                                    "EAI_SOCKTYPE", "EAI_NODATA", "EAI_ADDRFAMILY", "EAI_SYSTEM", "EAI_OVERFLOW"]
+                                    "EAI_SOCKTYPE", "EAI_NODATA", "EAI_ADDRFAMILY", "EAI_SYSTEM", "EAI_OVERFLOW", &
+                                    "ENOENT"]
 
     !> Description of each portable code (index = code). The same text on every OS.
     character(len=*), parameter :: CODE_TEXTS(0:SF_LAST_CODE) = &
@@ -132,7 +134,8 @@ module sf_errors
                                     "Memory allocation failure", "Name or service not known", &
                                     "Service not supported for socket type", "ai_socktype not supported", &
                                     "No address associated with hostname", "Address family for hostname not supported", &
-                                    "System error", "Argument buffer overflow"]
+                                    "System error", "Argument buffer overflow", &
+                                    "No such file or directory"]
 
     !> OS error codes, in the same order as `PORTABLE_CODES`. Entries equal to
     !> `SF_UNSUPPORTED` do not exist on this OS and never match.
@@ -143,7 +146,7 @@ module sf_errors
                                  OS_EHOSTUNREACH, OS_ETIMEDOUT, OS_EMSGSIZE, OS_EALREADY, OS_EACCES, &
                                  OS_EPROTONOSUPPORT, OS_ENOPROTOOPT, OS_EOPNOTSUPP, OS_ENOTSUP, OS_EMFILE, &
                                  OS_ENOBUFS, OS_ENETDOWN, OS_ENETRESET, OS_EHOSTDOWN, OS_EFAULT, &
-                                 OS_EDESTADDRREQ, OS_EPROTOTYPE, OS_ESOCKTNOSUPPORT, OS_ESHUTDOWN]
+                                 OS_EDESTADDRREQ, OS_EPROTOTYPE, OS_ESOCKTNOSUPPORT, OS_ESHUTDOWN, OS_ENOENT]
 
     !> Portable code for each entry of `OS_CODES`.
     integer, parameter :: PORTABLE_CODES(*) = [ &
@@ -153,7 +156,7 @@ module sf_errors
                           SF_EHOSTUNREACH, SF_ETIMEDOUT, SF_EMSGSIZE, SF_EALREADY, SF_EACCES, &
                           SF_EPROTONOSUPPORT, SF_ENOPROTOOPT, SF_EOPNOTSUPP, SF_EOPNOTSUPP, SF_EMFILE, &
                           SF_ENOBUFS, SF_ENETDOWN, SF_ENETRESET, SF_EHOSTDOWN, SF_EFAULT, &
-                          SF_EDESTADDRREQ, SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN]
+                          SF_EDESTADDRREQ, SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN, SF_ENOENT]
 
     !> `getaddrinfo` error codes, in the same order as `GAI_PORTABLE_CODES`.
     !> Unlike `OS_CODES`, no entry is skipped: `EAI_BADFLAGS` is -1 on Linux,

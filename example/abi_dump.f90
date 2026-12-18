@@ -11,12 +11,14 @@ program abi_dump
     use sf_platform
     use sf_sockaddr, only: SOCKADDR_STORAGE_SIZE, SOCKADDR_IN_SIZE, SOCKADDR_IN6_SIZE, OFFSET_SIN_PORT, &
                            OFFSET_SIN_ADDR, OFFSET_SIN6_PORT, OFFSET_SIN6_FLOWINFO, OFFSET_SIN6_ADDR, &
-                           OFFSET_SIN6_SCOPE_ID
+                           OFFSET_SIN6_SCOPE_ID, OFFSET_SUN_PATH, SOCKADDR_UN_SIZE
+    use sf_options, only: SIZEOF_IP_MREQ, SIZEOF_IPV6_MREQ, OFFSET_IPV6MR_INTERFACE
 
     implicit none
 
     type(c_addrinfo_type), target :: ai
     type(c_pollfd_type), target :: pfd
+    type(c_linger_type), target :: linger
     integer(nfds_kind) :: nfds
 
     call dump("sizeof_handle", int(storage_size(INVALID_HANDLE) / 8, int64))
@@ -42,6 +44,45 @@ program abi_dump
     call dump("SO_KEEPALIVE", int(SO_KEEPALIVE, int64))
     call dump("SO_REUSEPORT", int(SO_REUSEPORT, int64))
     call dump("IPV6_V6ONLY", int(IPV6_V6ONLY, int64))
+    call dump("SO_BROADCAST", int(SO_BROADCAST, int64))
+    call dump("SO_DONTROUTE", int(SO_DONTROUTE, int64))
+    call dump("SO_LINGER", int(SO_LINGER, int64))
+    call dump("SO_OOBINLINE", int(SO_OOBINLINE, int64))
+    call dump("SO_SNDBUF", int(SO_SNDBUF, int64))
+    call dump("SO_RCVBUF", int(SO_RCVBUF, int64))
+    call dump("SO_RCVLOWAT", int(SO_RCVLOWAT, int64))
+    call dump("SO_ACCEPTCONN", int(SO_ACCEPTCONN, int64))
+    call dump("SO_EXCLUSIVEADDRUSE", int(SO_EXCLUSIVEADDRUSE, int64))
+    call dump("TCP_NODELAY", int(TCP_NODELAY, int64))
+    call dump("TCP_KEEPIDLE", int(TCP_KEEPIDLE, int64))
+    call dump("TCP_KEEPINTVL", int(TCP_KEEPINTVL, int64))
+    call dump("TCP_KEEPCNT", int(TCP_KEEPCNT, int64))
+    call dump("IP_TOS", int(IP_TOS, int64))
+    call dump("IP_TTL", int(IP_TTL, int64))
+    call dump("IP_MULTICAST_IF", int(IP_MULTICAST_IF, int64))
+    call dump("IP_MULTICAST_TTL", int(IP_MULTICAST_TTL, int64))
+    call dump("IP_MULTICAST_LOOP", int(IP_MULTICAST_LOOP, int64))
+    call dump("IP_ADD_MEMBERSHIP", int(IP_ADD_MEMBERSHIP, int64))
+    call dump("IP_DROP_MEMBERSHIP", int(IP_DROP_MEMBERSHIP, int64))
+    call dump("IPV6_UNICAST_HOPS", int(IPV6_UNICAST_HOPS, int64))
+    call dump("IPV6_MULTICAST_IF", int(IPV6_MULTICAST_IF, int64))
+    call dump("IPV6_MULTICAST_HOPS", int(IPV6_MULTICAST_HOPS, int64))
+    call dump("IPV6_MULTICAST_LOOP", int(IPV6_MULTICAST_LOOP, int64))
+    call dump("IPV6_JOIN_GROUP", int(IPV6_JOIN_GROUP, int64))
+    call dump("IPV6_LEAVE_GROUP", int(IPV6_LEAVE_GROUP, int64))
+
+    call dump("SIZEOF_LINGER", int(c_sizeof(linger), int64))
+    call dump("OFFSET_L_LINGER", int(transfer(c_loc(linger%l_linger), 0_c_intptr_t) - &
+                                     transfer(c_loc(linger), 0_c_intptr_t), int64))
+    call dump("SIZEOF_L_LINGER", int(c_sizeof(linger%l_linger), int64))
+    call dump("SIZEOF_IP_MREQ", int(SIZEOF_IP_MREQ, int64))
+    call dump("OFFSET_IMR_INTERFACE", 4_int64)
+    call dump("SIZEOF_IPV6_MREQ", int(SIZEOF_IPV6_MREQ, int64))
+    call dump("OFFSET_IPV6MR_INTERFACE", int(OFFSET_IPV6MR_INTERFACE, int64))
+    call dump("SUN_PATH_SIZE", int(SUN_PATH_SIZE, int64))
+    call dump("SOCKADDR_UN_SIZE", int(SOCKADDR_UN_SIZE, int64))
+    call dump("OFFSET_SUN_PATH", int(OFFSET_SUN_PATH, int64))
+    call dump("IF_NAMESIZE", int(IF_NAMESIZE, int64))
 
     call dump("SHUT_RD", int(SHUT_RD, int64))
     call dump("SHUT_WR", int(SHUT_WR, int64))
@@ -155,6 +196,7 @@ program abi_dump
     call dump("OS_EPROTOTYPE", int(OS_EPROTOTYPE, int64))
     call dump("OS_ESOCKTNOSUPPORT", int(OS_ESOCKTNOSUPPORT, int64))
     call dump("OS_ESHUTDOWN", int(OS_ESHUTDOWN, int64))
+    call dump("OS_ENOENT", int(OS_ENOENT, int64))
 
     call dump("OS_EAI_AGAIN", int(OS_EAI_AGAIN, int64))
     call dump("OS_EAI_BADFLAGS", int(OS_EAI_BADFLAGS, int64))

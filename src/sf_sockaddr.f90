@@ -2,19 +2,19 @@ module sf_sockaddr
     !! Socket addresses (`sockaddr_type`), numeric IPv4/IPv6 text conversion
     !! (`inet_pton`, `inet_ntop`) and byte-order helpers (`htons` and friends).
     !!
-    !! A `sockaddr_type` holds the bytes of an OS `sockaddr_in` or
-    !! `sockaddr_in6`, encoded field by field in Fortran. Ports and IPv4
+    !! A `sockaddr_type` holds the bytes of an OS `sockaddr_in`,
+    !! `sockaddr_in6` or `sockaddr_un`, encoded field by field in Fortran. Ports and IPv4
     !! addresses are written byte by byte in network order, so no C helper or
     !! endianness check is needed for them. The only layout difference between
     !! the supported OSes is the header: BSD systems start with a length byte
     !! (`SOCKADDR_HAS_LEN`), the others with a 16-bit family.
     !!
     !! Host names are not resolved here: only numeric addresses are accepted.
-    !! Name resolution (`getaddrinfo`) arrives with `sf_resolver`.
+    !! Name resolution (`getaddrinfo`) is in `sf_resolver`.
 
     use iso_c_binding, only: c_int
     use sf_kinds, only: int8, int16, int32, int64
-    use sf_platform, only: AF_UNSPEC, AF_INET, AF_INET6, SOCKADDR_HAS_LEN
+    use sf_platform, only: AF_UNSPEC, AF_UNIX, AF_INET, AF_INET6, SOCKADDR_HAS_LEN, SUN_PATH_SIZE, SF_HAS_ABSTRACT_UNIX
     use sf_errors, only: socket_error_type, sf_raise, SF_EINVAL, SF_EAFNOSUPPORT, SF_KIND_INVALID_ARG
 
     implicit none
@@ -31,14 +31,16 @@ module sf_sockaddr
     integer, parameter, public :: OFFSET_SIN6_FLOWINFO = 4 !! `offsetof(struct sockaddr_in6, sin6_flowinfo)`
     integer, parameter, public :: OFFSET_SIN6_ADDR = 8 !! `offsetof(struct sockaddr_in6, sin6_addr)`
     integer, parameter, public :: OFFSET_SIN6_SCOPE_ID = 24 !! `offsetof(struct sockaddr_in6, sin6_scope_id)`
+    integer, parameter, public :: OFFSET_SUN_PATH = 2 !! `offsetof(struct sockaddr_un, sun_path)`
+    integer, parameter, public :: SOCKADDR_UN_SIZE = OFFSET_SUN_PATH + SUN_PATH_SIZE !! `sizeof(struct sockaddr_un)`
 
     integer, parameter :: MAX_FLOWINFO = 1048575 !! largest IPv6 flow label (20 bits)
     logical, parameter :: HOST_IS_LITTLE_ENDIAN = transfer(1_int32, 0_int8) == 1_int8 !! byte order of this machine
 
     type, public :: sockaddr_type
-        !! A socket address (IPv4 or IPv6), stored as the encoded OS
-        !! `sockaddr` bytes. A plain value type: safe to copy and compare
-        !! with `==`. An unset address has `len == 0`.
+        !! A socket address (IPv4, IPv6 or Unix-domain), stored as the
+        !! encoded OS `sockaddr` bytes. A plain value type: safe to copy and
+        !! compare with `==`. An unset address has `len == 0`.
         integer(int8) :: raw(SOCKADDR_STORAGE_SIZE) = 0_int8 !! encoded OS `sockaddr` (sized like `sockaddr_storage`)
         integer(c_int) :: len = 0 !! number of meaningful bytes in `raw`
     contains
@@ -47,12 +49,14 @@ module sf_sockaddr
         procedure :: host => sockaddr_host !! numeric host address as text
         procedure :: flowinfo => sockaddr_flowinfo !! IPv6 flow information
         procedure :: scope_id => sockaddr_scope_id !! IPv6 scope (interface) id
+        procedure :: path => sockaddr_path !! Unix-domain socket path
         procedure :: to_string => sockaddr_to_string !! `host:port` or `[host]:port`
         procedure, private :: equals => sockaddr_equals !! true if both addresses are the same
         generic :: operator(==) => equals !! compare two addresses
     end type sockaddr_type
 
     public :: make_sockaddr
+    public :: make_unix_sockaddr
     public :: inet_pton
     public :: inet_ntop
     public :: htons
@@ -218,10 +222,39 @@ contains
         end if
     end function sockaddr_scope_id
 
+    pure function sockaddr_path(me) result(path)
+        !! The path of a Unix-domain address (Python's `AF_UNIX` address
+        !! string). A Linux abstract name starts with `achar(0)`. Empty for
+        !! an unnamed socket (e.g. an unbound client) or another family.
+        class(sockaddr_type), intent(in) :: me !! the address
+        character(len=:), allocatable :: path !! the path
+
+        integer :: n
+        integer :: i
+
+        path = ""
+        if (me%family() /= AF_UNIX) return
+        n = min(int(me%len), SOCKADDR_UN_SIZE) - OFFSET_SUN_PATH
+        if (n <= 0) return
+        if (me%raw(OFFSET_SUN_PATH + 1) /= 0_int8) then
+            ! a file name: up to the first NUL
+            do i = 1, n
+                if (me%raw(OFFSET_SUN_PATH + i) == 0_int8) then
+                    n = i - 1
+                    exit
+                end if
+            end do
+        end if
+        path = repeat(" ", n)
+        do i = 1, n
+            path(i:i) = achar(ubyte(me%raw(OFFSET_SUN_PATH + i)))
+        end do
+    end function sockaddr_path
+
     pure function sockaddr_host(me) result(host)
         !! The numeric host address as text: `"127.0.0.1"`, `"::1"`, or
         !! `"fe80::1%3"` for an IPv6 address with a scope id. Empty for an
-        !! unset address or another family.
+        !! unset address or another family (see `path` for Unix addresses).
         class(sockaddr_type), intent(in) :: me !! the address
         character(len=:), allocatable :: host !! the address text
 
@@ -243,8 +276,9 @@ contains
 
     pure function sockaddr_to_string(me) result(text)
         !! The address as `host:port` (IPv4) or `[host]:port` (IPv6), e.g.
-        !! `"127.0.0.1:80"` or `"[::1]:80"`. An unset address gives
-        !! `"(unset)"`; another family gives `"(family N)"`.
+        !! `"127.0.0.1:80"` or `"[::1]:80"`; a Unix address gives its path,
+        !! `@name` for a Linux abstract name, or `"(unnamed)"`. An unset
+        !! address gives `"(unset)"`; another family gives `"(family N)"`.
         class(sockaddr_type), intent(in) :: me !! the address
         character(len=:), allocatable :: text !! the formatted address
 
@@ -256,6 +290,13 @@ contains
             text = me%host()//":"//trim(number)
         case (AF_INET6)
             text = "["//me%host()//"]:"//trim(number)
+        case (AF_UNIX)
+            text = me%path()
+            if (len(text) == 0) then
+                text = "(unnamed)"
+            else if (text(1:1) == achar(0)) then
+                text = "@"//text(2:)
+            end if
         case (AF_UNSPEC)
             text = "(unset)"
         case default
@@ -279,6 +320,9 @@ contains
                        other%raw(OFFSET_SIN_PORT + 1:OFFSET_SIN_ADDR + 4))
         case (AF_INET6)
             same = all(me%raw(OFFSET_SIN6_PORT + 1:SOCKADDR_IN6_SIZE) == other%raw(OFFSET_SIN6_PORT + 1:SOCKADDR_IN6_SIZE))
+        case (AF_UNIX)
+            same = me%path() == other%path()
+            if (same) same = len(me%path()) == len(other%path())
         case default
             if (me%len == other%len) same = all(me%raw(1:me%len) == other%raw(1:other%len))
         end select
@@ -404,6 +448,66 @@ contains
         addr%raw(OFFSET_SIN6_ADDR + 1:OFFSET_SIN6_ADDR + 16) = bytes
         call put_native32(addr%raw, OFFSET_SIN6_SCOPE_ID, scope)
     end subroutine make_sockaddr
+
+    subroutine make_unix_sockaddr(addr, path, err)
+        !! Build a Unix-domain socket address (Python's `AF_UNIX` address
+        !! string). `path` is a file system path, used as given (no blanks
+        !! are trimmed). On Linux, a name starting with `achar(0)` is in the
+        !! abstract namespace: no file is created.
+        !!
+        !! A path must leave room for its terminating NUL: at most
+        !! `SUN_PATH_SIZE - 1` characters (107 on Linux and Windows, 103 on
+        !! macOS and FreeBSD); an abstract name may use all `SUN_PATH_SIZE`.
+        type(sockaddr_type), intent(out) :: addr !! the new address
+        character(len=*), intent(in) :: path !! socket path, or `achar(0)//name` for an abstract name (Linux)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer :: i
+        integer :: limit
+        logical :: abstract
+
+        if (len(path) == 0) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "Unix socket path must not be empty")
+            return
+        end if
+        abstract = path(1:1) == achar(0)
+        if (abstract) then
+            if (.not. SF_HAS_ABSTRACT_UNIX) then
+                call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, &
+                              "abstract Unix socket names (starting with NUL) are Linux only")
+                return
+            end if
+            limit = SUN_PATH_SIZE
+        else
+            if (index(path, achar(0)) > 0) then
+                call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "Unix socket path must not contain NUL")
+                return
+            end if
+            limit = SUN_PATH_SIZE - 1
+        end if
+        if (len(path) > limit) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "Unix socket path is too long (more than "// &
+                          trim(int_text(limit))//" characters): "//path)
+            return
+        end if
+        do i = 1, len(path)
+            addr%raw(OFFSET_SUN_PATH + i) = to_byte(iachar(path(i:i)))
+        end do
+        if (abstract) then
+            ! the length says where an abstract name ends: no NUL
+            call sf_sockaddr_set_family(addr, AF_UNIX, OFFSET_SUN_PATH + len(path))
+        else
+            call sf_sockaddr_set_family(addr, AF_UNIX, OFFSET_SUN_PATH + len(path) + 1)
+        end if
+    end subroutine make_unix_sockaddr
+
+    pure function int_text(value) result(text)
+        !! An integer as text.
+        integer, intent(in) :: value !! the integer
+        character(len=12) :: text !! its decimal digits, left-adjusted
+
+        write (text, "(i0)") value
+    end function int_text
 
     ! ------------------------------------------------------------------
     ! numeric address text <-> bytes

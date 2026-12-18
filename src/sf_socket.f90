@@ -6,7 +6,7 @@ module sf_socket
     !! each operation is a generic with one specific per type. Addresses are
     !! given either as a `sockaddr_type` or as a `host` and `port`; a host
     !! name is resolved with `getaddrinfo` and its first address is used, as
-    !! in Python.
+    !! in Python. `AF_UNIX` sockets take a path instead.
     !!
     !! Timeouts work as in CPython: a socket with a timeout is non-blocking
     !! at the OS level. Each operation is tried; if it would block, the
@@ -16,16 +16,21 @@ module sf_socket
 
     use iso_c_binding, only: c_int, c_int64_t, c_ptr, c_loc, c_null_ptr
     use sf_kinds, only: dp, int8, int64
-    use sf_platform, only: sock_handle_kind, INVALID_HANDLE, AF_INET, AF_INET6, SHUT_RD, SHUT_WR, SHUT_RDWR, &
-                           SOL_SOCKET, SO_ERROR, SF_IS_WINDOWS, OS_EINTR, OS_EWOULDBLOCK, OS_EINPROGRESS
+    use sf_platform, only: sock_handle_kind, INVALID_HANDLE, AF_UNIX, AF_INET, AF_INET6, SHUT_RD, SHUT_WR, SHUT_RDWR, &
+                           SOL_SOCKET, SO_ERROR, SO_LINGER, SF_IS_WINDOWS, SF_UNSUPPORTED, OS_EINTR, OS_EWOULDBLOCK, &
+                           OS_EINPROGRESS, IPPROTO_IP, IPPROTO_IPV6, IP_ADD_MEMBERSHIP, IP_DROP_MEMBERSHIP, &
+                           IP_MULTICAST_IF, IPV6_JOIN_GROUP, IPV6_LEAVE_GROUP, IPV6_MULTICAST_IF
     use sf_c_api, only: sf_os_init, sf_os_cleanup, sf_os_socket, sf_os_close, sf_os_bind, sf_os_listen, &
                         sf_os_accept, sf_os_connect, sf_os_shutdown, sf_os_getsockname, sf_os_getpeername, &
                         sf_os_send, sf_os_recv, sf_os_sendto, sf_os_recvfrom, sf_os_getsockopt_int, &
                         sf_os_setsockopt_int, sf_os_set_inheritable, sf_os_get_inheritable, &
-                        sf_os_set_nonblocking, sf_os_wait, sf_os_monotonic, SF_EVENT_READ, SF_EVENT_WRITE
+                        sf_os_set_nonblocking, sf_os_wait, sf_os_monotonic, SF_EVENT_READ, SF_EVENT_WRITE, &
+                        sf_os_getsockopt_bytes, sf_os_setsockopt_bytes
     use sf_errors, only: socket_error_type, sf_raise, sf_raise_os, sf_forward, SF_EINVAL, &
-                         SF_ECLOSED, SF_ETIMEDOUT, SF_KIND_INVALID_ARG, SF_KIND_CLOSED, SF_KIND_TIMEOUT
-    use sf_sockaddr, only: sockaddr_type, SOCKADDR_STORAGE_SIZE
+                         SF_ECLOSED, SF_ETIMEDOUT, SF_ENOTSUP, SF_KIND_INVALID_ARG, SF_KIND_CLOSED, SF_KIND_TIMEOUT
+    use sf_sockaddr, only: sockaddr_type, SOCKADDR_STORAGE_SIZE, make_unix_sockaddr, inet_pton
+    use sf_options, only: linger_type, sf_pack_linger, sf_unpack_linger, make_ip_mreq, make_ipv6_mreq, &
+                          sf_interface_index
     use sf_resolver, only: sf_resolve_address
 
     implicit none
@@ -69,13 +74,16 @@ module sf_socket
         procedure :: getblocking => socket_getblocking !! false only in non-blocking mode (timeout 0)
         procedure, private :: bind_addr => socket_bind_addr !! `bind` to a `sockaddr_type`
         procedure, private :: bind_host => socket_bind_host !! `bind` to a host and a port
-        generic :: bind => bind_addr, bind_host !! bind the socket to a local address
+        procedure, private :: bind_path => socket_bind_path !! `bind` to a Unix socket path
+        generic :: bind => bind_addr, bind_host, bind_path !! bind the socket to a local address
         procedure, private :: connect_addr => socket_connect_addr !! `connect` to a `sockaddr_type`
         procedure, private :: connect_host => socket_connect_host !! `connect` to a host and a port
-        generic :: connect => connect_addr, connect_host !! connect to a remote address
+        procedure, private :: connect_path => socket_connect_path !! `connect` to a Unix socket path
+        generic :: connect => connect_addr, connect_host, connect_path !! connect to a remote address
         procedure, private :: connect_ex_addr => socket_connect_ex_addr !! `connect_ex` to a `sockaddr_type`
         procedure, private :: connect_ex_host => socket_connect_ex_host !! `connect_ex` to a host and a port
-        generic :: connect_ex => connect_ex_addr, connect_ex_host !! connect, returning the error code
+        procedure, private :: connect_ex_path => socket_connect_ex_path !! `connect_ex` to a Unix socket path
+        generic :: connect_ex => connect_ex_addr, connect_ex_host, connect_ex_path !! connect, returning the error code
         procedure, private :: send_char => socket_send_char !! `send` of a character string
         procedure, private :: send_bytes => socket_send_bytes !! `send` of a byte array
         generic :: send => send_char, send_bytes !! send data once; may send less than all of it
@@ -100,9 +108,18 @@ module sf_socket
         procedure, private :: recvfrom_into_bytes => socket_recvfrom_into_bytes !! `recvfrom_into` a byte buffer
         generic :: recvfrom_into => recvfrom_into_char, recvfrom_into_bytes !! receive a datagram into a buffer
         procedure, private :: getsockopt_int => socket_getsockopt_int !! `getsockopt` of an integer option
-        generic :: getsockopt => getsockopt_int !! read a socket option
+        procedure, private :: getsockopt_logical => socket_getsockopt_logical !! `getsockopt` of an on/off option
+        procedure, private :: getsockopt_linger => socket_getsockopt_linger !! `getsockopt` of `SO_LINGER`
+        procedure, private :: getsockopt_bytes => socket_getsockopt_bytes !! `getsockopt` of raw bytes
+        generic :: getsockopt => getsockopt_int, getsockopt_logical, getsockopt_linger, getsockopt_bytes !! read an option
         procedure, private :: setsockopt_int => socket_setsockopt_int !! `setsockopt` of an integer option
-        generic :: setsockopt => setsockopt_int !! set a socket option
+        procedure, private :: setsockopt_logical => socket_setsockopt_logical !! `setsockopt` of an on/off option
+        procedure, private :: setsockopt_linger => socket_setsockopt_linger !! `setsockopt` of `SO_LINGER`
+        procedure, private :: setsockopt_bytes => socket_setsockopt_bytes !! `setsockopt` of raw bytes
+        generic :: setsockopt => setsockopt_int, setsockopt_logical, setsockopt_linger, setsockopt_bytes !! set an option
+        procedure :: join_group => socket_join_group !! join a multicast group
+        procedure :: leave_group => socket_leave_group !! leave a multicast group
+        procedure :: set_multicast_interface => socket_set_multicast_interface !! interface for outgoing multicast
     end type socket_type
 
     public :: socket
@@ -496,6 +513,81 @@ contains
         code = local%code
     end function socket_connect_ex_host
 
+    subroutine unix_address(me, path, addr, ok, err)
+        !! Build the address for a Unix socket path, checking that the
+        !! socket is an `AF_UNIX` socket.
+        class(socket_type), intent(in) :: me !! the socket
+        character(len=*), intent(in) :: path !! the socket path
+        type(sockaddr_type), intent(out) :: addr !! the address
+        logical, intent(out) :: ok !! true on success
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(socket_error_type) :: local
+
+        ok = .false.
+        if (me%family /= AF_UNIX) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, &
+                          "a path can only be used with AF_UNIX sockets (give a host and a port)")
+            return
+        end if
+        call make_unix_sockaddr(addr, path, local)
+        if (.not. local%ok()) then
+            call sf_forward(err, local)
+            return
+        end if
+        ok = .true.
+    end subroutine unix_address
+
+    subroutine socket_bind_path(me, path, err)
+        !! Bind an `AF_UNIX` socket to a path (Python `socket.bind(path)`).
+        !! This creates the socket file (except for a Linux abstract name,
+        !! starting with `achar(0)`); it must not exist yet. Remove it with
+        !! `remove_socket_file` when done.
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: path !! the socket path
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(sockaddr_type) :: addr
+        logical :: ok
+
+        call require_open(me, "bind", ok, err)
+        if (.not. ok) return
+        call unix_address(me, path, addr, ok, err)
+        if (.not. ok) return
+        call socket_bind_addr(me, addr, err)
+    end subroutine socket_bind_path
+
+    subroutine socket_connect_path(me, path, err)
+        !! Connect an `AF_UNIX` socket to a path (Python
+        !! `socket.connect(path)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: path !! the socket path
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(sockaddr_type) :: addr
+        logical :: ok
+
+        call require_open(me, "connect", ok, err)
+        if (.not. ok) return
+        call unix_address(me, path, addr, ok, err)
+        if (.not. ok) return
+        call socket_connect_addr(me, addr, err)
+    end subroutine socket_connect_path
+
+    function socket_connect_ex_path(me, path) result(code)
+        !! Connect an `AF_UNIX` socket like `connect`, but return the portable
+        !! error code instead of reporting an error (Python
+        !! `socket.connect_ex(path)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: path !! the socket path
+        integer :: code !! `SF_OK` on success, otherwise an `SF_E*` code
+
+        type(socket_error_type) :: local
+
+        call socket_connect_path(me, path, local)
+        code = local%code
+    end function socket_connect_ex_path
+
     subroutine socket_shutdown(me, how, err)
         !! Shut down one or both directions of a connection (Python
         !! `socket.shutdown(how)`). After `SHUT_WR` the peer reads end of
@@ -597,6 +689,24 @@ contains
         if (rc /= 0) call sf_raise_os(err, rc, "set_inheritable")
     end subroutine socket_set_inheritable
 
+    subroutine check_option(me, level, optname, context, ok, err)
+        !! Check that the socket is open and the option exists on this OS
+        !! (an option the OS lacks is `SF_UNSUPPORTED`: `SF_ENOTSUP`).
+        class(socket_type), intent(in) :: me !! the socket
+        integer, intent(in) :: level !! option level
+        integer, intent(in) :: optname !! option name
+        character(len=*), intent(in) :: context !! the operation, for the error message
+        logical, intent(out) :: ok !! true if the option can be used
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        call require_open(me, context, ok, err)
+        if (.not. ok) return
+        ok = level /= SF_UNSUPPORTED
+        if (ok) ok = optname /= SF_UNSUPPORTED
+        if (.not. ok) call sf_raise(err, SF_ENOTSUP, SF_KIND_INVALID_ARG, &
+                                    context//": this option is not supported on this platform")
+    end subroutine check_option
+
     subroutine socket_getsockopt_int(me, level, optname, value, err)
         !! Read an integer socket option (Python `socket.getsockopt(level,
         !! optname)`), e.g. `SO_TYPE` or `SO_ERROR`.
@@ -611,7 +721,7 @@ contains
         logical :: ok
 
         value = 0
-        call require_open(me, "getsockopt", ok, err)
+        call check_option(me, level, optname, "getsockopt", ok, err)
         if (.not. ok) return
         call sf_os_getsockopt_int(me%fd, int(level, c_int), int(optname, c_int), raw, rc)
         if (rc /= 0) then
@@ -633,11 +743,265 @@ contains
         integer(c_int) :: rc
         logical :: ok
 
-        call require_open(me, "setsockopt", ok, err)
+        call check_option(me, level, optname, "setsockopt", ok, err)
         if (.not. ok) return
         call sf_os_setsockopt_int(me%fd, int(level, c_int), int(optname, c_int), int(value, c_int), rc)
         if (rc /= 0) call sf_raise_os(err, rc, "setsockopt")
     end subroutine socket_setsockopt_int
+
+    subroutine socket_getsockopt_logical(me, level, optname, value, err)
+        !! Read an on/off socket option, e.g. `SO_REUSEADDR`, `SO_KEEPALIVE`,
+        !! `TCP_NODELAY` or `IP_MULTICAST_LOOP` (Python `getsockopt` gives an
+        !! integer; any nonzero value is true).
+        class(socket_type), intent(in) :: me !! the socket
+        integer, intent(in) :: level !! option level, e.g. `SOL_SOCKET`
+        integer, intent(in) :: optname !! option name, e.g. `SO_KEEPALIVE`
+        logical, intent(out) :: value !! true if the option is on
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer :: number
+
+        call socket_getsockopt_int(me, level, optname, number, err)
+        value = number /= 0
+    end subroutine socket_getsockopt_logical
+
+    subroutine socket_setsockopt_logical(me, level, optname, value, err)
+        !! Turn an on/off socket option on or off, e.g.
+        !! `call s%setsockopt(SOL_SOCKET, SO_REUSEADDR, .true.)`.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer, intent(in) :: level !! option level, e.g. `SOL_SOCKET`
+        integer, intent(in) :: optname !! option name, e.g. `SO_REUSEADDR`
+        logical, intent(in) :: value !! true to turn the option on
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        call socket_setsockopt_int(me, level, optname, merge(1, 0, value), err)
+    end subroutine socket_setsockopt_logical
+
+    subroutine socket_getsockopt_linger(me, level, optname, value, err)
+        !! Read the `SO_LINGER` option (`level` `SOL_SOCKET`).
+        class(socket_type), intent(in) :: me !! the socket
+        integer, intent(in) :: level !! `SOL_SOCKET`
+        integer, intent(in) :: optname !! `SO_LINGER`
+        type(linger_type), intent(out) :: value !! the linger setting
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable :: bytes(:)
+        type(linger_type) :: mold
+        integer :: nbytes
+        logical :: ok
+
+        call check_linger(level, optname, "getsockopt", ok, err)
+        if (.not. ok) return
+        call sf_pack_linger(mold, bytes, ok)
+        nbytes = size(bytes) ! the size of the OS structure
+        call socket_getsockopt_bytes(me, level, optname, bytes, nbytes, err)
+        if (size(bytes) /= nbytes) return
+        value = sf_unpack_linger(bytes)
+    end subroutine socket_getsockopt_linger
+
+    subroutine socket_setsockopt_linger(me, level, optname, value, err)
+        !! Set the `SO_LINGER` option (`level` `SOL_SOCKET`), e.g.
+        !! `call s%setsockopt(SOL_SOCKET, SO_LINGER, linger_type(.true., 5))`.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer, intent(in) :: level !! `SOL_SOCKET`
+        integer, intent(in) :: optname !! `SO_LINGER`
+        type(linger_type), intent(in) :: value !! the linger setting
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable :: bytes(:)
+        logical :: ok
+
+        call check_linger(level, optname, "setsockopt", ok, err)
+        if (.not. ok) return
+        call sf_pack_linger(value, bytes, ok)
+        if (.not. ok) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, &
+                          "setsockopt: linger seconds must be 0 or more (at most 65535 on Windows)")
+            return
+        end if
+        call socket_setsockopt_bytes(me, level, optname, bytes, err)
+    end subroutine socket_setsockopt_linger
+
+    subroutine check_linger(level, optname, context, ok, err)
+        !! Check that a `linger_type` value is used with `SO_LINGER`.
+        integer, intent(in) :: level !! option level
+        integer, intent(in) :: optname !! option name
+        character(len=*), intent(in) :: context !! the operation, for the error message
+        logical, intent(out) :: ok !! true for `SOL_SOCKET`, `SO_LINGER`
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        ok = level == SOL_SOCKET
+        if (ok) ok = optname == SO_LINGER
+        if (.not. ok) call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, &
+                                    context//": a linger_type value is only for SOL_SOCKET, SO_LINGER")
+    end subroutine check_linger
+
+    subroutine socket_getsockopt_bytes(me, level, optname, value, buflen, err)
+        !! Read a socket option as raw bytes (Python `socket.getsockopt(level,
+        !! optname, buflen)`), for options whose value is a C structure.
+        class(socket_type), intent(in) :: me !! the socket
+        integer, intent(in) :: level !! option level
+        integer, intent(in) :: optname !! option name
+        integer(int8), allocatable, intent(out) :: value(:) !! the bytes the OS returned (size 0 on error)
+        integer, intent(in) :: buflen !! the most bytes to read, 1-1024
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable :: buffer(:)
+        integer(c_int) :: length
+        integer(c_int) :: rc
+        logical :: ok
+
+        allocate (value(0))
+        call check_option(me, level, optname, "getsockopt", ok, err)
+        if (.not. ok) return
+        if (buflen < 1) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "getsockopt: buflen must be 1-1024")
+            return
+        else if (buflen > 1024) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "getsockopt: buflen must be 1-1024")
+            return
+        end if
+        allocate (buffer(buflen))
+        buffer = 0_int8
+        call sf_os_getsockopt_bytes(me%fd, int(level, c_int), int(optname, c_int), buffer, length, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "getsockopt")
+            return
+        end if
+        value = buffer(1:length)
+    end subroutine socket_getsockopt_bytes
+
+    subroutine socket_setsockopt_bytes(me, level, optname, value, err)
+        !! Set a socket option from raw bytes (Python `socket.setsockopt(level,
+        !! optname, bytes)`), for options whose value is a C structure, e.g.
+        !! `IP_ADD_MEMBERSHIP` with the bytes from `make_ip_mreq`.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer, intent(in) :: level !! option level
+        integer, intent(in) :: optname !! option name
+        integer(int8), intent(in) :: value(:) !! the value, as the C structure's bytes
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable :: buffer(:)
+        integer(c_int) :: rc
+        logical :: ok
+
+        call check_option(me, level, optname, "setsockopt", ok, err)
+        if (.not. ok) return
+        buffer = value
+        call sf_os_setsockopt_bytes(me%fd, int(level, c_int), int(optname, c_int), buffer, rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "setsockopt")
+    end subroutine socket_setsockopt_bytes
+
+    subroutine socket_join_group(me, group, iface, err)
+        !! Join a multicast group (`IP_ADD_MEMBERSHIP` or `IPV6_JOIN_GROUP`).
+        !! Datagrams sent to the group and the socket's bound port are then
+        !! received. For an IPv4 group, `iface` is the numeric IPv4
+        !! address of the local interface; for an IPv6 group, its name or
+        !! index. By default the OS chooses (the interface of the route to the
+        !! group).
+        class(socket_type), intent(inout) :: me !! a datagram socket of the group's family
+        character(len=*), intent(in) :: group !! numeric multicast address, e.g. `"239.255.0.1"` or `"ff02::1:3"`
+        character(len=*), intent(in), optional :: iface !! local interface (default `""`: let the OS choose)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        call change_membership(me, group, iface, .true., err)
+    end subroutine socket_join_group
+
+    subroutine socket_leave_group(me, group, iface, err)
+        !! Leave a multicast group joined with `join_group`, on the same
+        !! interface (`IP_DROP_MEMBERSHIP` or `IPV6_LEAVE_GROUP`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: group !! numeric multicast address
+        character(len=*), intent(in), optional :: iface !! local interface given to `join_group` (default `""`)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        call change_membership(me, group, iface, .false., err)
+    end subroutine socket_leave_group
+
+    subroutine change_membership(me, group, iface, join, err)
+        !! Join or leave a multicast group: the shared body of `join_group`
+        !! and `leave_group`. The family comes from the group address.
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: group !! numeric multicast address
+        character(len=*), intent(in), optional :: iface !! local interface, or `""`
+        logical, intent(in) :: join !! true to join, false to leave
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable :: mreq(:)
+        type(socket_error_type) :: local
+        character(len=:), allocatable :: where
+        integer :: index
+
+        where = ""
+        if (present(iface)) where = iface
+        if (index_of_colon(group)) then
+            call sf_interface_index(where, index, local)
+            if (local%ok()) call make_ipv6_mreq(mreq, group, index, local)
+            if (local%ok()) then
+                if (join) then
+                    call socket_setsockopt_bytes(me, IPPROTO_IPV6, IPV6_JOIN_GROUP, mreq, local)
+                else
+                    call socket_setsockopt_bytes(me, IPPROTO_IPV6, IPV6_LEAVE_GROUP, mreq, local)
+                end if
+            end if
+        else
+            call make_ip_mreq(mreq, group, where, local)
+            if (local%ok()) then
+                if (join) then
+                    call socket_setsockopt_bytes(me, IPPROTO_IP, IP_ADD_MEMBERSHIP, mreq, local)
+                else
+                    call socket_setsockopt_bytes(me, IPPROTO_IP, IP_DROP_MEMBERSHIP, mreq, local)
+                end if
+            end if
+        end if
+        if (.not. local%ok()) then
+            if (join) then
+                local%message = "join_group "//trim(group)//": "//local%message
+            else
+                local%message = "leave_group "//trim(group)//": "//local%message
+            end if
+            call sf_forward(err, local)
+        end if
+    end subroutine change_membership
+
+    pure function index_of_colon(text) result(found)
+        !! True if `text` contains a colon (an IPv6 address).
+        character(len=*), intent(in) :: text !! the text
+        logical :: found !! true if there is a colon
+
+        found = index(text, ":") > 0
+    end function index_of_colon
+
+    subroutine socket_set_multicast_interface(me, iface, err)
+        !! Choose the interface for outgoing multicast datagrams
+        !! (`IP_MULTICAST_IF` or `IPV6_MULTICAST_IF`, by the socket's family).
+        !! For IPv4, `iface` is the numeric IPv4 address of a local
+        !! interface (e.g. `"127.0.0.1"`); for IPv6, its name or index.
+        !! `""` returns to the default (the route to the group).
+        class(socket_type), intent(inout) :: me !! an `AF_INET` or `AF_INET6` datagram socket
+        character(len=*), intent(in) :: iface !! local interface, or `""` for the default
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable :: packed(:)
+        type(socket_error_type) :: local
+        integer :: index
+
+        if (me%family == AF_INET6) then
+            call sf_interface_index(iface, index, local)
+            if (local%ok()) call socket_setsockopt_int(me, IPPROTO_IPV6, IPV6_MULTICAST_IF, index, local)
+        else if (me%family == AF_INET) then
+            if (len_trim(iface) == 0) then
+                call inet_pton(AF_INET, "0.0.0.0", packed, local)
+            else
+                call inet_pton(AF_INET, trim(adjustl(iface)), packed, local)
+            end if
+            if (local%ok()) call socket_setsockopt_bytes(me, IPPROTO_IP, IP_MULTICAST_IF, packed, local)
+        else
+            call sf_raise(local, SF_EINVAL, SF_KIND_INVALID_ARG, &
+                          "set_multicast_interface: the socket must be AF_INET or AF_INET6")
+        end if
+        if (.not. local%ok()) call sf_forward(err, local)
+    end subroutine socket_set_multicast_interface
 
     ! ------------------------------------------------------------------
     ! timeouts

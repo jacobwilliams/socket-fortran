@@ -1,13 +1,15 @@
 module sf_helpers
     !! Convenience functions built on `socket_type` and the resolver
     !! (Python's `socket.create_connection`, `socket.create_server`,
-    !! `socket.socketpair`, `socket.has_ipv6` and `socket.has_dualstack_ipv6`).
+    !! `socket.socketpair`, `socket.has_ipv6` and `socket.has_dualstack_ipv6`),
+    !! and `remove_socket_file` for Unix socket paths (Python `os.unlink`).
 
     use iso_c_binding, only: c_int
     use sf_kinds, only: dp
     use sf_platform, only: SF_IS_WINDOWS, SF_UNSUPPORTED, AF_UNIX, AF_INET, AF_INET6, SOCK_STREAM, SOL_SOCKET, &
-                           SO_REUSEADDR, SO_REUSEPORT, IPPROTO_IPV6, IPV6_V6ONLY
-    use sf_c_api, only: sf_os_socketpair
+                           SO_REUSEADDR, SO_REUSEPORT, IPPROTO_IPV6, IPV6_V6ONLY, OS_ENOENT
+    use sf_c_api, only: sf_os_socketpair, sf_os_unlink
+    use sf_cstrings, only: sf_c_string
     use sf_errors, only: socket_error_type, sf_raise, sf_raise_os, sf_forward, SF_EINVAL, SF_ENOTSUP, &
                          SF_EAI_NONAME, SF_EAFNOSUPPORT, SF_EINPROGRESS, SF_ECONNABORTED, SF_KIND_INVALID_ARG, &
                          SF_KIND_GAI, SF_KIND_OS
@@ -22,6 +24,7 @@ module sf_helpers
     public :: create_connection
     public :: create_server
     public :: socketpair
+    public :: remove_socket_file
     public :: has_ipv6
     public :: has_dualstack_ipv6
 
@@ -354,6 +357,28 @@ contains
         call first%close(ignored)
         call second%close(ignored)
     end subroutine close_pair
+
+    subroutine remove_socket_file(path, err)
+        !! Remove the file of a Unix socket bound to `path` (Python
+        !! `os.unlink(path)`). Closing the socket does not remove it, and
+        !! `bind` fails while it exists, so servers usually call this before
+        !! `bind` and after `close`. A missing file is not an error. A Linux
+        !! abstract name (starting with `achar(0)`) has no file: nothing is
+        !! done.
+        character(len=*), intent(in) :: path !! the socket path
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+
+        if (len(path) == 0) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "remove_socket_file: the path is empty")
+            return
+        end if
+        if (path(1:1) == achar(0)) return
+        call sf_os_unlink(sf_c_string(path), rc)
+        if (rc == OS_ENOENT) return
+        if (rc /= 0) call sf_raise_os(err, rc, "remove_socket_file "//path)
+    end subroutine remove_socket_file
 
     function has_ipv6() result(available)
         !! True if this machine can create IPv6 sockets (Python

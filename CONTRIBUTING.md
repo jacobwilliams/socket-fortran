@@ -52,8 +52,10 @@ same names. When you add one:
    C headers. CI runs it on Linux, macOS and Windows.
 
 The same applies to the `sockaddr` layout constants in `src/sf_sockaddr.f90`
-and to the `c_addrinfo_type` and `c_pollfd_type` structures in the `.inc`
-files (sizes and field offsets), which the ABI check also compares. On
+and to the `c_addrinfo_type`, `c_pollfd_type` and `c_linger_type` structures
+in the `.inc` files (sizes and field offsets), which the ABI check also
+compares, as it does the `ip_mreq`, `ipv6_mreq` and `sockaddr_un` layouts.
+A new socket option also needs a row in [docs/options.md](docs/options.md). On
 Windows it also checks the `fd_set` header size that `select` relies on.
 
 A Fortran value of `SF_UNSUPPORTED` (-1) is skipped only if the C headers do
@@ -67,6 +69,8 @@ Linux) is still checked.
   port 0). IPv6 tests skip themselves when `::1` is unavailable. Resolver
   tests look up only `localhost` and numeric addresses; real DNS lookups run
   only with `SF_NETWORK_TESTS=1` (e.g. `SF_NETWORK_TESTS=1 pixi run test`).
+  Multicast tests use the loopback interface only. Unix socket tests create
+  their files in the temporary directory and remove them.
   Tests that change the process-wide default timeout always reset it to
   `SF_BLOCKING`, even when they fail. Keep concurrent connections in one test
   well below 256 descriptors (the macOS default limit). Allocate large
@@ -76,4 +80,6 @@ Linux) is still checked.
 - `test/interop/run_interop.py` (`pixi run interop`): runs the echo examples
   against Python's `socket` module, in both directions, over TCP and UDP;
   `http_get` against Python's `http.server`; `resolve localhost` against
-  `socket.getaddrinfo`; and `selector_chat_server` with 200 Python clients.
+  `socket.getaddrinfo`; `selector_chat_server` with 200 Python clients;
+  `unix_socket_ipc` both ways (where Python has `AF_UNIX`); and the multicast
+  examples over loopback.

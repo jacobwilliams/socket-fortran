@@ -53,6 +53,11 @@ module sf_c_api
     public :: sf_os_wait
     public :: sf_os_monotonic
     public :: sf_os_socketpair
+    public :: sf_os_getsockopt_bytes
+    public :: sf_os_setsockopt_bytes
+    public :: sf_os_if_nametoindex
+    public :: sf_os_if_indextoname
+    public :: sf_os_unlink
 
     integer, parameter, public :: SF_EVENT_READ = 1 !! `sf_os_wait` event: readable (or a connection to accept)
     integer, parameter, public :: SF_EVENT_WRITE = 2 !! `sf_os_wait` event: writable (or a connect has finished)
@@ -410,6 +415,46 @@ module sf_c_api
 
     end interface
 
+    interface
+        !! Interface names (libc on POSIX, `iphlpapi` on Windows) and file
+        !! removal (libc `unlink`; `DeleteFileA` on Windows).
+
+        function c_if_nametoindex(name) result(index) bind(c, name="if_nametoindex")
+            !! C `if_nametoindex()`: the index of a network interface.
+            import :: c_int, c_char
+            implicit none
+            character(kind=c_char), dimension(*), intent(in) :: name !! interface name (C string)
+            integer(c_int) :: index !! the index (`unsigned int`), or 0 if there is no such interface
+        end function c_if_nametoindex
+
+        function c_if_indextoname(index, name) result(found) bind(c, name="if_indextoname")
+            !! C `if_indextoname()`: the name of a network interface.
+            import :: c_int, c_char, c_ptr
+            implicit none
+            integer(c_int), value :: index !! interface index (`unsigned int`)
+            character(kind=c_char), dimension(*), intent(out) :: name !! receives the name; at least `IF_NAMESIZE` bytes
+            type(c_ptr) :: found !! `name`, or null if there is no such interface
+        end function c_if_indextoname
+
+#if defined(SF_WINDOWS)
+        function c_deletefile(path) result(ok) bind(c, name="DeleteFileA")
+            !! Win32 `DeleteFileA()`: delete a file (also a Unix socket file).
+            import :: c_int, c_char
+            implicit none
+            character(kind=c_char), dimension(*), intent(in) :: path !! the file (C string)
+            integer(c_int) :: ok !! nonzero on success (`BOOL`); the error is in `GetLastError`
+        end function c_deletefile
+#else
+        function c_unlink(path) result(rc) bind(c, name="unlink")
+            !! POSIX `unlink()`: remove a directory entry (also a Unix socket file).
+            import :: c_int, c_char
+            implicit none
+            character(kind=c_char), dimension(*), intent(in) :: path !! the file (C string)
+            integer(c_int) :: rc !! 0 on success, -1 on error (see `errno`)
+        end function c_unlink
+#endif
+    end interface
+
 contains
 
     subroutine sf_os_init(rc)
@@ -674,8 +719,107 @@ contains
         else
             rc = 0
             value = buffer
+            ! some BSD options (e.g. IP_MULTICAST_TTL) may answer with one byte
+            if (length == 1) value = iand(int(transfer(buffer, 0_c_int8_t), c_int), 255_c_int)
         end if
     end subroutine sf_os_getsockopt_int
+
+    subroutine sf_os_getsockopt_bytes(handle, level, optname, buffer, length, rc)
+        !! Read a socket option into a byte buffer (structures such as
+        !! `struct linger`).
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int), intent(in) :: level !! option level, e.g. `SOL_SOCKET`
+        integer(c_int), intent(in) :: optname !! option name, e.g. `SO_LINGER`
+        integer(c_int8_t), intent(inout), target :: buffer(:) !! receives the value
+        integer(c_int), intent(out) :: length !! number of bytes the OS wrote (0 on error)
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        length = int(size(buffer), c_int)
+        if (size(buffer) == 0) then
+            rc = OS_EINVAL
+            length = 0
+            return
+        end if
+        if (c_getsockopt(handle, level, optname, c_loc(buffer), length) /= 0) then
+            rc = sf_os_last_error()
+            length = 0
+        else
+            rc = 0
+            length = max(0_c_int, min(length, int(size(buffer), c_int)))
+        end if
+    end subroutine sf_os_getsockopt_bytes
+
+    subroutine sf_os_setsockopt_bytes(handle, level, optname, buffer, rc)
+        !! Set a socket option from a byte buffer (structures such as
+        !! `struct ip_mreq`).
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int), intent(in) :: level !! option level, e.g. `IPPROTO_IP`
+        integer(c_int), intent(in) :: optname !! option name, e.g. `IP_ADD_MEMBERSHIP`
+        integer(c_int8_t), intent(in), target :: buffer(:) !! the value, as the C structure's bytes
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        type(c_ptr) :: value
+
+        value = c_null_ptr
+        if (size(buffer) > 0) value = c_loc(buffer)
+        if (c_setsockopt(handle, level, optname, value, int(size(buffer), c_int)) /= 0) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+    end subroutine sf_os_setsockopt_bytes
+
+    subroutine sf_os_if_nametoindex(name, index, rc)
+        !! The index of the network interface called `name` (0 if none).
+        character(kind=c_char, len=*), intent(in) :: name !! the interface name, NUL-terminated
+        integer(c_int64_t), intent(out) :: index !! the index, 0 if there is no such interface
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        call sf_os_init(rc)
+        index = 0
+        if (rc /= 0) return
+        ! an `unsigned int`: reinterpret the bits as unsigned
+        index = iand(int(c_if_nametoindex(name), c_int64_t), 4294967295_c_int64_t)
+    end subroutine sf_os_if_nametoindex
+
+    subroutine sf_os_if_indextoname(index, name, found, rc)
+        !! The name of the network interface with index `index`.
+        integer(c_int64_t), intent(in) :: index !! the index, 1 to 2**32-1
+        character(kind=c_char, len=*), intent(out) :: name !! receives the name, NUL-terminated (`IF_NAMESIZE` bytes or more)
+        logical, intent(out) :: found !! false if there is no such interface
+        integer(c_int), intent(out) :: rc !! 0 on success (even if not found), otherwise an OS error code
+
+        integer(c_int64_t) :: low32
+
+        name = ""
+        found = .false.
+        call sf_os_init(rc)
+        if (rc /= 0) return
+        low32 = iand(index, 4294967295_c_int64_t)
+        if (low32 > 2147483647_c_int64_t) low32 = low32 - 4294967296_c_int64_t
+        found = c_associated(c_if_indextoname(int(low32, c_int), name))
+    end subroutine sf_os_if_indextoname
+
+    subroutine sf_os_unlink(path, rc)
+        !! Remove a file, such as a Unix socket's path.
+        character(kind=c_char, len=*), intent(in) :: path !! the file, NUL-terminated
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code (`OS_ENOENT` if missing)
+
+#if defined(SF_WINDOWS)
+        if (c_deletefile(path) == 0) then
+            rc = c_getlasterror()
+            if (rc == 3) rc = OS_ENOENT ! ERROR_PATH_NOT_FOUND
+        else
+            rc = 0
+        end if
+#else
+        if (c_unlink(path) /= 0) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+#endif
+    end subroutine sf_os_unlink
 
     subroutine sf_os_setsockopt_int(handle, level, optname, value, rc)
         !! Set an integer-valued socket option.

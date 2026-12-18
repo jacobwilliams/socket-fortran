@@ -4,11 +4,12 @@ A modern Fortran (F2018) library for network sockets on Linux, macOS, FreeBSD
 and Windows. The API is modeled on Python's
 [`socket`](https://docs.python.org/3/library/socket.html) module.
 
-> **Status: pre-alpha (Phase 3 of [the plan](plan.md)).** TCP and UDP sockets
-> work over IPv4 and IPv6, with host names resolved through `getaddrinfo`,
-> in blocking, non-blocking and timeout modes, and many sockets can be served
-> from one thread with `selector_type`. Socket options, multicast and Unix
-> sockets arrive in later phases. The API will change.
+> **Status: pre-alpha (Phase 4 of [the plan](plan.md)).** TCP, UDP and Unix
+> sockets work over IPv4 and IPv6, with host names resolved through
+> `getaddrinfo`. Sockets can be blocking, non-blocking or have a timeout, and
+> `selector_type` serves many sockets from one thread. Typed socket options
+> and multicast are supported. A buffered stream layer arrives later. The API
+> will change.
 
 ## Example
 
@@ -34,14 +35,17 @@ The names follow Python's `socket` module: `bind`, `listen`, `accept`,
 `recvfrom`, `recvfrom_into`, `shutdown`, `getsockname`, `getpeername`,
 `getaddrinfo`, `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`,
 `create_connection`, `create_server`, `socketpair`, `has_ipv6`, `settimeout`,
-`setblocking`, `setdefaulttimeout`, `inet_pton`, `inet_ntop`, `htons` and so
-on, and `selector_type` follows Python's `selectors` module. Data can be a character string or an `integer(int8)` array.
+`setblocking`, `setdefaulttimeout`, `setsockopt`, `getsockopt`,
+`if_nametoindex`, `inet_pton`, `inet_ntop`, `htons` and so on, and
+`selector_type` follows Python's `selectors` module. See
+[docs/options.md](docs/options.md) for the socket options on each OS. Data can be a character string or an `integer(int8)` array.
 Addresses are a `sockaddr_type`, or a host (name or numeric address) and a
 port.
 
 See [example/](example/) for TCP and UDP echo servers and clients, an HTTP
 client, a `getaddrinfo` tool, a single-threaded chat server built on the
-selector, a tour of the timeout modes and a port checker:
+selector, a tour of the timeout modes, a port checker, a multicast sender and
+receiver, and Unix-socket IPC:
 
 ```sh
 fpm run --example tcp_echo_server -- 127.0.0.1 7000
@@ -51,6 +55,10 @@ fpm run --example resolve -- localhost http
 fpm run --example selector_chat_server -- 127.0.0.1 7001
 fpm run --example timeout_demo
 fpm run --example port_check -- localhost 22 80 443 -t 1
+fpm run --example multicast_receiver -- 239.255.43.21 7002
+fpm run --example multicast_sender -- 239.255.43.21 7002 3
+fpm run --example unix_socket_ipc -- server /tmp/demo.sock
+fpm run --example unix_socket_ipc -- client /tmp/demo.sock "hello"
 ```
 
 A socket can block (the default), be non-blocking (`call s%setblocking(.false.)`)
@@ -80,8 +88,8 @@ Add it to your `fpm.toml`:
 socket-fortran = { git = "https://github.com/jacobwilliams/socket-fortran" }
 ```
 
-fpm selects the right platform layer and, on Windows, links `ws2_32`
-automatically. On POSIX the build also needs a C compiler for one ~25-line file
+fpm selects the right platform layer and, on Windows, links `ws2_32` and
+`iphlpapi` automatically. On POSIX the build also needs a C compiler for one ~25-line file
 (`src/sf_shim.c`; see [plan.md §3](plan.md) for why).
 
 ## Development

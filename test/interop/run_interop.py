@@ -13,6 +13,9 @@ Fortran example on one end and Python on the other, over loopback:
   * name resolution: the Fortran `resolve` example against
     `socket.getaddrinfo("localhost", None)`
   * chat: the Fortran `selector_chat_server` with 200 Python clients at once
+  * Unix sockets (where Python has AF_UNIX): `unix_socket_ipc` both ways
+  * multicast over loopback (where Python can do it): the Fortran receiver
+    and sender against a Python sender and receiver
 
 Builds the examples with `fpm build` first. Exits with status 1 if any case
 fails.
@@ -39,6 +42,8 @@ LISTENING_RE = re.compile(r"listening on \[?([^\]]+?)\]?:(\d+)\s*$")
 HTTP_BODY = "Hello from Python's http.server\n"
 RESOLVE_RE = re.compile(r"^(IPv4|IPv6)\s+(\S+)\s+(\S+)$")
 CHAT_CLIENTS = 200
+MULTICAST_GROUP = "239.255.43.21"
+UNIX_LISTENING_RE = re.compile(r"listening on (.+?)\s*$")
 
 
 def example(name: str) -> pathlib.Path:
@@ -248,6 +253,136 @@ def chat_clients(family: int, host: str) -> None:
     finish(proc, "selector_chat_server")
 
 
+def unix_path() -> str:
+    """A fresh path for a Unix socket in the temporary directory."""
+    path = os.path.join(tempfile.gettempdir(), f"sf-interop-{os.getpid()}-{threading.get_ident()}.sock")
+    if os.path.exists(path):
+        os.unlink(path)
+    return path
+
+
+def unix_fortran_server(family: int, host: str) -> None:
+    """Fortran unix_socket_ipc server, Python client."""
+    del family, host
+    path = unix_path()
+    proc = subprocess.Popen([str(example("unix_socket_ipc")), "server", path, "1"], stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True)
+    assert proc.stdout is not None
+    line = proc.stdout.readline()
+    match = UNIX_LISTENING_RE.search(line)
+    if not match or match.group(1) != path:
+        proc.kill()
+        raise RuntimeError(f"unix_socket_ipc did not report {path}; it printed: {line!r}")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.settimeout(TIMEOUT)
+        s.connect(path)
+        s.sendall(MESSAGE.encode())
+        s.shutdown(socket.SHUT_WR)
+        reply = b""
+        while chunk := s.recv(4096):
+            reply += chunk
+    finish(proc, "unix_socket_ipc")
+    if reply.decode() != MESSAGE:
+        raise AssertionError(f"echo mismatch: {reply!r}")
+    if os.path.exists(path):
+        raise AssertionError("the server did not remove its socket file")
+
+
+def unix_python_server(family: int, host: str) -> None:
+    """Python Unix-socket echo server, Fortran unix_socket_ipc client."""
+    del family, host
+    path = unix_path()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+        listener.settimeout(TIMEOUT)
+        listener.bind(path)
+        listener.listen()
+
+        def serve() -> None:
+            conn, _ = listener.accept()
+            with conn:
+                conn.settimeout(TIMEOUT)
+                while data := conn.recv(4096):
+                    conn.sendall(data)
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        try:
+            reply = run_example("unix_socket_ipc", ["client", path, MESSAGE]).rstrip("\r\n")
+        finally:
+            thread.join(TIMEOUT)
+            os.unlink(path)
+    if reply != MESSAGE:
+        raise AssertionError(f"echo mismatch: {reply!r}")
+
+
+def multicast_receiver_socket() -> tuple[socket.socket, int]:
+    """A Python socket that joined MULTICAST_GROUP on 127.0.0.1; return it and its port."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(("", 0))
+    mreq = socket.inet_aton(MULTICAST_GROUP) + socket.inet_aton("127.0.0.1")
+    s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+    s.settimeout(TIMEOUT)
+    return s, s.getsockname()[1]
+
+
+def multicast_sender_socket() -> socket.socket:
+    """A Python socket that sends to multicast groups through 127.0.0.1."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton("127.0.0.1"))
+    s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_LOOP, 1)
+    s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
+    return s
+
+
+def multicast_loopback_available() -> bool:
+    """True if Python itself can deliver IPv4 multicast over loopback here."""
+    try:
+        receiver, port = multicast_receiver_socket()
+        with receiver, multicast_sender_socket() as sender:
+            receiver.settimeout(2.0)
+            sender.sendto(b"probe", (MULTICAST_GROUP, port))
+            return receiver.recv(100) == b"probe"
+    except OSError:
+        return False
+
+
+def multicast_fortran_receiver(family: int, host: str) -> None:
+    """Fortran multicast_receiver, Python sender."""
+    del family, host
+    proc = subprocess.Popen([str(example("multicast_receiver")), MULTICAST_GROUP, "0", "1", "127.0.0.1"],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    assert proc.stdout is not None
+    line = proc.stdout.readline()
+    match = re.search(r"listening on [^:]+:(\d+)", line)
+    if not match:
+        proc.kill()
+        raise RuntimeError(f"multicast_receiver did not report its port; it printed: {line!r}")
+    port = int(match.group(1))
+    with multicast_sender_socket() as sender:
+        sender.sendto(MESSAGE.encode(), (MULTICAST_GROUP, port))
+        try:
+            output, _ = proc.communicate(timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            raise RuntimeError("multicast_receiver did not receive the datagram")
+    if proc.returncode != 0:
+        raise RuntimeError(f"multicast_receiver exited with status {proc.returncode}: {output}")
+    if not output.rstrip("\r\n").endswith(": " + MESSAGE):
+        raise AssertionError(f"unexpected output: {output!r}")
+
+
+def multicast_python_receiver(family: int, host: str) -> None:
+    """Python receiver, Fortran multicast_sender."""
+    del family, host
+    receiver, port = multicast_receiver_socket()
+    with receiver:
+        run_example("multicast_sender", [MULTICAST_GROUP, str(port), "1", "127.0.0.1", MESSAGE])
+        data, _ = receiver.recvfrom(65535)
+    if data.decode() != MESSAGE:
+        raise AssertionError(f"multicast mismatch: {data!r}")
+
+
 def ipv6_available() -> bool:
     """True if Python can bind a socket to the IPv6 loopback address."""
     if not socket.has_ipv6:
@@ -282,6 +417,20 @@ def main() -> int:
                   socket.AF_UNSPEC, "localhost"))
     cases.append((f"Chat IPv4: Fortran selector_chat_server, {CHAT_CLIENTS} Python clients", chat_clients,
                   socket.AF_INET, "127.0.0.1"))
+    if hasattr(socket, "AF_UNIX"):
+        cases += [
+            ("Unix: Fortran server, Python client", unix_fortran_server, socket.AF_UNSPEC, ""),
+            ("Unix: Python server, Fortran client", unix_python_server, socket.AF_UNSPEC, ""),
+        ]
+    else:
+        print("interop: Python has no AF_UNIX here; skipping the Unix socket cases")
+    if multicast_loopback_available():
+        cases += [
+            ("Multicast IPv4: Fortran receiver, Python sender", multicast_fortran_receiver, socket.AF_INET, ""),
+            ("Multicast IPv4: Python receiver, Fortran sender", multicast_python_receiver, socket.AF_INET, ""),
+        ]
+    else:
+        print("interop: Python cannot deliver multicast over loopback here; skipping the multicast cases")
 
     failures = 0
     for title, case, family, host in cases:

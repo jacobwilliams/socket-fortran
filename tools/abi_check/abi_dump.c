@@ -17,13 +17,24 @@
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <iphlpapi.h> /* IF_NAMESIZE (netioapi.h) */
+#if defined(__has_include)
+#if __has_include(<afunix.h>)
+#include <afunix.h> /* sockaddr_un, Windows 10 1803+ */
+#define SF_HAVE_SOCKADDR_UN 1
+#endif
+#endif
 #else
+#define SF_HAVE_SOCKADDR_UN 1
 #include <errno.h>
 #include <fcntl.h>
+#include <net/if.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <poll.h>
 #include <sys/socket.h>
+#include <sys/un.h>
 #endif
 
 /** Print one constant as NAME=value. */
@@ -60,6 +71,64 @@ int main(void)
     DUMP("SO_REUSEPORT", SO_REUSEPORT);
 #endif
     DUMP("IPV6_V6ONLY", IPV6_V6ONLY);
+    DUMP("SO_BROADCAST", SO_BROADCAST);
+    DUMP("SO_DONTROUTE", SO_DONTROUTE);
+    DUMP("SO_LINGER", SO_LINGER);
+    DUMP("SO_OOBINLINE", SO_OOBINLINE);
+    DUMP("SO_SNDBUF", SO_SNDBUF);
+    DUMP("SO_RCVBUF", SO_RCVBUF);
+    DUMP("SO_RCVLOWAT", SO_RCVLOWAT);
+    DUMP("SO_ACCEPTCONN", SO_ACCEPTCONN);
+#ifdef SO_EXCLUSIVEADDRUSE
+    DUMP("SO_EXCLUSIVEADDRUSE", SO_EXCLUSIVEADDRUSE);
+#endif
+    DUMP("TCP_NODELAY", TCP_NODELAY);
+#if defined(TCP_KEEPIDLE)
+    DUMP("TCP_KEEPIDLE", TCP_KEEPIDLE);
+#elif defined(TCP_KEEPALIVE)
+    DUMP("TCP_KEEPIDLE", TCP_KEEPALIVE); /* macOS (and older Windows headers) name it TCP_KEEPALIVE */
+#endif
+#ifdef TCP_KEEPINTVL
+    DUMP("TCP_KEEPINTVL", TCP_KEEPINTVL);
+#endif
+#ifdef TCP_KEEPCNT
+    DUMP("TCP_KEEPCNT", TCP_KEEPCNT);
+#endif
+    DUMP("IP_TOS", IP_TOS);
+    DUMP("IP_TTL", IP_TTL);
+    DUMP("IP_MULTICAST_IF", IP_MULTICAST_IF);
+    DUMP("IP_MULTICAST_TTL", IP_MULTICAST_TTL);
+    DUMP("IP_MULTICAST_LOOP", IP_MULTICAST_LOOP);
+    DUMP("IP_ADD_MEMBERSHIP", IP_ADD_MEMBERSHIP);
+    DUMP("IP_DROP_MEMBERSHIP", IP_DROP_MEMBERSHIP);
+    DUMP("IPV6_UNICAST_HOPS", IPV6_UNICAST_HOPS);
+    DUMP("IPV6_MULTICAST_IF", IPV6_MULTICAST_IF);
+    DUMP("IPV6_MULTICAST_HOPS", IPV6_MULTICAST_HOPS);
+    DUMP("IPV6_MULTICAST_LOOP", IPV6_MULTICAST_LOOP);
+#ifdef IPV6_JOIN_GROUP
+    DUMP("IPV6_JOIN_GROUP", IPV6_JOIN_GROUP);
+    DUMP("IPV6_LEAVE_GROUP", IPV6_LEAVE_GROUP);
+#else
+    DUMP("IPV6_JOIN_GROUP", IPV6_ADD_MEMBERSHIP);
+    DUMP("IPV6_LEAVE_GROUP", IPV6_DROP_MEMBERSHIP);
+#endif
+
+    /* option structures and Unix-domain addresses */
+    DUMP("SIZEOF_LINGER", sizeof(struct linger));
+    DUMP("OFFSET_L_LINGER", offsetof(struct linger, l_linger));
+    DUMP("SIZEOF_L_LINGER", sizeof(((struct linger *)0)->l_linger));
+    DUMP("SIZEOF_IP_MREQ", sizeof(struct ip_mreq));
+    DUMP("OFFSET_IMR_INTERFACE", offsetof(struct ip_mreq, imr_interface));
+    DUMP("SIZEOF_IPV6_MREQ", sizeof(struct ipv6_mreq));
+    DUMP("OFFSET_IPV6MR_INTERFACE", offsetof(struct ipv6_mreq, ipv6mr_interface));
+#ifdef SF_HAVE_SOCKADDR_UN
+    DUMP("SUN_PATH_SIZE", sizeof(((struct sockaddr_un *)0)->sun_path));
+    DUMP("SOCKADDR_UN_SIZE", sizeof(struct sockaddr_un));
+    DUMP("OFFSET_SUN_PATH", offsetof(struct sockaddr_un, sun_path));
+#endif
+#ifdef IF_NAMESIZE
+    DUMP("IF_NAMESIZE", IF_NAMESIZE);
+#endif
 
 #ifdef _WIN32
     DUMP("SHUT_RD", SD_RECEIVE);
@@ -202,6 +271,7 @@ int main(void)
     DUMP("OS_ESOCKTNOSUPPORT", WSAESOCKTNOSUPPORT);
     DUMP("OS_ESHUTDOWN", WSAESHUTDOWN);
     DUMP("HANDLE_FLAG_INHERIT", HANDLE_FLAG_INHERIT);
+    DUMP("OS_ENOENT", ERROR_FILE_NOT_FOUND); /* from DeleteFileA (GetLastError) */
 #else
     DUMP("F_GETFD", F_GETFD);
     DUMP("F_SETFD", F_SETFD);
@@ -245,6 +315,7 @@ int main(void)
     DUMP("OS_EPROTOTYPE", EPROTOTYPE);
     DUMP("OS_ESOCKTNOSUPPORT", ESOCKTNOSUPPORT);
     DUMP("OS_ESHUTDOWN", ESHUTDOWN);
+    DUMP("OS_ENOENT", ENOENT);
 #endif
 
     return 0;
