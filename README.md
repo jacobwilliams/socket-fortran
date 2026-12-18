@@ -272,3 +272,7 @@ example against Python's own `socket` module, in both directions. See
 ## License
 
 BSD-3-Clause. See [LICENSE](LICENSE).
+
+## Other projects
+
+ * [http-client](https://github.com/fortran-lang/http-client) -- http-client offers a user-friendly, high-level API to make HTTP requests in Fortran.
