@@ -31,12 +31,12 @@ out, an error stops the program with a message.
 
 | OS | Compilers tested in CI |
 |---|---|
-| Linux (x86-64, aarch64) | gfortran, ifx, LLVM flang |
+| Linux (x86-64) | gfortran |
 | macOS (arm64) | gfortran |
-| Windows 10 1803+ (x64) | gfortran, ifx, LLVM flang |
-| FreeBSD | gfortran (tier 2) |
+| Windows 10 1803+ (x64) | gfortran, ifx |
 
-LFortran is tested but not yet expected to pass.
+The library is standard Fortran 2018, so other compilers (LLVM flang,
+LFortran) and FreeBSD should work too, but they are not tested.
 
 ## Using it in your project
 
@@ -58,7 +58,6 @@ All tools come from [pixi](https://pixi.sh):
 ```sh
 pixi run test            # build and run the tests with gfortran
 pixi run -e ifx test     # ... with Intel ifx   (Linux, Windows)
-pixi run -e flang test   # ... with LLVM flang  (Linux, Windows)
 pixi run ci              # everything CI runs for the default environment
 pixi run docs            # API documentation in build/docs
 ```

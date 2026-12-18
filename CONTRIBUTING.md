@@ -15,7 +15,7 @@ pixi run ci          # format check, doc lint, build (with examples), strict tes
 
 Other tasks: `build` (library and examples), `test`, `test-dev` (strict flags), `fmt`,
 `fmt-check`, `doc-lint`, `abi-check`, `docs`. Choose a compiler with an
-environment: `pixi run -e ifx test`, `pixi run -e flang test`.
+environment: `pixi run -e ifx test` (Linux, Windows).
 
 ## Rules (enforced in CI)
 
@@ -46,4 +46,4 @@ same names. When you add one:
 1. add it to all four `.inc` files (use `SF_UNSUPPORTED` where an OS lacks it);
 2. add it to `tools/abi_check/abi_dump.c` and `example/abi_dump.f90`;
 3. run `pixi run abi-check`, which compares the Fortran values with the system
-   C headers. CI runs it on Linux, macOS, Windows and FreeBSD.
+   C headers. CI runs it on Linux, macOS and Windows.

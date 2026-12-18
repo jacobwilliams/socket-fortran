@@ -3,7 +3,7 @@ authors = ["Jacob Williams <jacobwilliams@users.noreply.github.com>"]
 channels = ["conda-forge"]
 name = "socket-fortran"
 description = "A modern Fortran library for BSD sockets and Winsock2"
-platforms = ["osx-arm64", "linux-64", "linux-aarch64", "win-64"]
+platforms = ["osx-arm64", "linux-64", "win-64"]
 version = "0.1.0"
 
 # ---------------------------------------------------------------------------
@@ -40,25 +40,6 @@ clang = "*"
 FPM_FC = "ifx"
 FPM_CC = "clang"
 
-[feature.flang]
-platforms = ["linux-64", "win-64"]
-[feature.flang.dependencies]
-flang = "*"
-clang = "*"
-[feature.flang.activation.env]
-FPM_FC = "flang"
-FPM_CC = "clang"
-
-# Experimental: LFortran does not yet support everything the library uses.
-[feature.lfortran.dependencies]
-lfortran = "*"
-gcc = "*"
-[feature.lfortran.activation.env]
-FPM_FC = "lfortran"
-FPM_CC = "gcc"
-# LFortran's bundled lld cannot read recent macOS SDK stubs; link through gcc instead.
-LFORTRAN_LINKER = "gcc"
-
 # ---------------------------------------------------------------------------
 # Developer tools.
 # ---------------------------------------------------------------------------
@@ -69,8 +50,6 @@ ford = "*"
 [environments]
 default = ["gfortran", "dev"]
 ifx = ["ifx"]
-flang = ["flang"]
-lfortran = ["lfortran"]
 
 # ---------------------------------------------------------------------------
 # Tasks. Select a compiler with the environment, e.g. `pixi run -e ifx test`.

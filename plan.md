@@ -60,7 +60,7 @@ These came from short experiments run before writing this plan. They drive sever
 | F9 | fprettify turns `call f(x, .not. y)` into `call f(x,.not. y)` with every whitespace setting tried. | `.fprettify.rc` disables whitespace formatting; fprettify enforces indentation and line length only. |
 | F10 | FORD's warnings are mostly noise: every re-exported name is "unknown entity", and every local variable is "undocumented". The conda Graphviz also needs `dot -c` before FORD can even start. | `doc-lint` is the documentation gate; FORD warnings are informational. The `docs` task runs `graphviz-setup` (`dot -c`) first. |
 | F11 | gfortran `-Wmaybe-uninitialized` gives a false positive inside test-drive, and the `strict` flags apply to dependencies too. | `-Wno-maybe-uninitialized` in `strict`; everything else stays `-Werror`. |
-| F12 | LFortran 0.71 passes every Phase 0 test on macOS, given `--realloc-lhs-arrays` (standard reallocation on assignment) and `LFORTRAN_LINKER=gcc` (its bundled lld cannot read the macOS SDK). | Both are set (fpm `platform` feature, pixi `lfortran` env). LFortran stays "allowed to fail" in CI until Linux confirms. |
+| F12 | LFortran 0.71 passes every Phase 0 test on macOS, given `--realloc-lhs-arrays` (standard reallocation on assignment) and `LFORTRAN_LINKER=gcc` (its bundled lld cannot read the macOS SDK). | Both are set (fpm `platform` feature, pixi `lfortran` env). LFortran is not tested in CI. |
 | F13 | A downstream fpm project that depends on socket-fortran by path gets `SF_<OS>` from socket-fortran's `default` profile. | Phase 0 prototype 2 passes: users need no flags. |
 
 ---
@@ -432,7 +432,7 @@ end program
 
 The file itself is the reference; this is a summary.
 
-- **Platforms:** osx-arm64, linux-64, linux-aarch64, win-64. All environments are locked for all of them in `pixi.lock`.
+- **Platforms:** osx-arm64, linux-64, win-64. All environments are locked for all of them in `pixi.lock`.
 - **Common dependencies:** fpm 0.14 and Python (for the scripts in `tools/`).
 - **Environments**, one per compiler. Each sets `FPM_FC`, plus `FPM_CC` for the C shim.
 
@@ -440,10 +440,8 @@ The file itself is the reference; this is a summary.
   |---|---|---|---|
   | `default` | gfortran 16.2 | gcc | all |
   | `ifx` | ifx 2026.2 | gcc (Linux), clang (Windows) | linux-64, win-64 |
-  | `flang` | LLVM flang 23 | clang | linux-64, win-64 |
-  | `lfortran` (experimental) | LFortran 0.71 | gcc; `LFORTRAN_LINKER=gcc` | all |
 
-  `default` also contains the dev tools (fprettify, FORD).
+  `default` also contains the dev tools (fprettify, FORD). The `flang` and `lfortran` environments and the linux-aarch64 platform were removed on 2026-12-17 (§12, decision 8). The fpm flags for flang and LFortran stay in `fpm.toml`.
 - **Tasks:**
 
   | Task | Does |
@@ -459,7 +457,7 @@ The file itself is the reference; this is a summary.
 
   `interop` is added in Phase 1.
 
-Usage: `pixi run test` (gfortran), `pixi run -e ifx test`, `pixi run -e flang test`.
+Usage: `pixi run test` (gfortran), `pixi run -e ifx test`.
 
 ### 7.2 fpm (`fpm.toml`)
 
@@ -475,15 +473,15 @@ Usage: `pixi run test` (gfortran), `pixi run -e ifx test`, `pixi run -e flang te
 
 ### 7.3 CI (`.github/workflows/ci.yml`, `prefix-dev/setup-pixi`)
 
-| Runner | gfortran | ifx | flang | lfortran |
-|---|---|---|---|---|
-| ubuntu-latest (x86-64) | ✅ | ✅ | ✅ | ⚠️ allowed to fail |
-| ubuntu-24.04-arm (aarch64) | ✅ | — | — | — |
-| macos-latest (arm64) | ✅ | — | — | ⚠️ allowed to fail |
-| windows-latest (x64) | ✅ | ✅ | ✅ | — |
-| FreeBSD 15.2 (`vmactions/freebsd-vm`; system gfortran 14, fpm built from its single-file source) | ⚠️ tier 2 | — | — | — |
+CI covers 64-bit macOS, Linux and Windows only (decided 2026-12-17):
 
-Every cell builds the library and examples and runs the tests twice, with `test-dev` and with `test`. The gfortran cells (and FreeBSD) also run `abi-check`. `fmt-check`, `doc-lint` and `docs` run once, in a separate `lint` job on Linux.
+| Runner | gfortran | ifx |
+|---|---|---|
+| ubuntu-latest (x86-64) | ✅ | — |
+| macos-latest (arm64) | ✅ | — |
+| windows-latest (x64) | ✅ | ✅ |
+
+Every cell builds the library and examples and runs the tests twice, with `test-dev` and with `test`. The gfortran cells also run `abi-check`. Not in CI: Linux aarch64, FreeBSD, ifx on Linux, flang and LFortran. The FreeBSD table, the Linux `ifx` environment and the fpm flags for flang and LFortran stay, but nothing checks them automatically. `fmt-check`, `doc-lint` and `docs` run once, in a separate `lint` job on Linux.
 
 ---
 
@@ -561,7 +559,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 0: foundations and prototypes
 
-**Status (2026-12-16):** done locally on macOS arm64. `pixi run ci` passes with gfortran, and `pixi run -e lfortran test` passes. The Linux, Windows and FreeBSD CI cells have not run yet: they need a push.
+**Status (2026-12-16):** done locally on macOS arm64. `pixi run ci` passes with gfortran, and `pixi run -e lfortran test` passes. The Linux and Windows CI cells have not been checked yet.
 
 - [x] Repo housekeeping:
   - `LICENSE` heading fixed
@@ -583,11 +581,11 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
   - FORD config `docs/ford.md`
   - `.github/workflows/ci.yml`
 - **Prototypes:**
-  1. [~] fpm `include-dir` with `.inc` files: works with gfortran and LFortran on macOS. ifx, flang and Windows are pending CI.
+  1. [~] fpm `include-dir` with `.inc` files: works with gfortran and LFortran on macOS. Linux and Windows (gfortran, ifx) are pending CI.
   2. [x] A dependency's `default` profile applies downstream (F13).
-  3. [~] `FPM_CC` per compiler: gcc with gfortran and LFortran works on macOS. ifx (gcc on Linux, clang on Windows) and flang (clang) are pending CI.
+  3. [~] `FPM_CC` per compiler: gcc with gfortran and LFortran works on macOS. ifx with clang on Windows is pending CI.
   4. [ ] `ws2_32` linking with gfortran (MinGW) and ifx (MSVC): pending Windows CI.
-- **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket. Remaining: push, then fix whatever the Linux, Windows and FreeBSD cells report.
+- **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket. Remaining: fix whatever the Linux and Windows cells report.
 
 ### Phase 1: core sockets, addresses and errors
 
@@ -654,7 +652,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 | Variadic-call ABI (F1) | Wrong flags; hard-to-diagnose bugs | All variadic calls go through the C shim; no ABI tricks |
 | Code that relies on short-circuit evaluation | Crashes or wrong results that depend on the compiler and optimization level | Coding rule plus `doc-lint` heuristic (§5.3); `-fcheck=all` / `-check all` in the `dev` profile catch most violations at runtime |
 | fpm feature/profile behavior changes or has bugs (feature support is new in 0.13) | Missing macros or link libraries | The `#error` fallback makes a missing macro a loud compile failure. Pin fpm in pixi. Phase 0 prototypes 1–2. |
-| Compiler gaps (LFortran, older flang) for allocatable characters, generics or optional derived-type arguments | Build failures | Stay within features gfortran 11+ and ifx support; LFortran is allowed to fail; record a minimum version per compiler after Phase 0 |
+| Compiler gaps (LFortran, older flang) for allocatable characters, generics or optional derived-type arguments | Build failures | Stay within features gfortran 11+ and ifx support; LFortran is not in CI; record a minimum version per compiler after Phase 0 |
 | Windows differences: WSAPoll quirks, `SO_REUSEADDR` semantics (Windows lets other processes steal the port; follow Python and use `SO_EXCLUSIVEADDRUSE` in `create_server`), AF_UNIX gaps | Behavior differs from POSIX | Documented per procedure; tests assert the documented behavior on Windows |
 | CI runner networking (multicast, IPv6 off on some runners) | Flaky tests | Feature-detect and skip with a message; loopback only; no external network unless `SF_NETWORK_TESTS=1` |
 | No finalizer, so users leak sockets | Resource leaks in long-running codes | Docs; `close` is idempotent; examples always close; revisit after 1.0 |
@@ -671,3 +669,4 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 5. **C-free build mode:** none. The two-function C shim (§3) is always compiled on POSIX.
 6. **Documentation:** every procedure has a `!!` docstring and every argument has an inline `!!` docstring, enforced by `doc-lint` (§5.3).
 7. **Short-circuit evaluation:** never relied on (§5.3).
+8. **CI matrix (2026-12-17):** 64-bit only. gfortran on Linux and macOS; gfortran and ifx on Windows (§7.3). pixi drops the `flang` and `lfortran` environments and linux-aarch64 (§7.1).
