@@ -5,3 +5,11 @@
 parsers:
   cobertura:
     partials_as_hits: true
+
+# The lines a commit or pull request changes must be at least 80% covered
+# (Codecov's "patch" status). The project status keeps Codecov's default.
+coverage:
+  status:
+    patch:
+      default:
+        target: 80%
