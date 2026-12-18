@@ -5,10 +5,6 @@ and Windows. The API is modeled on Python's
 [`socket`](https://docs.python.org/3/library/socket.html) module, so Python's
 documentation and the many socket tutorials written for it carry over.
 
-> **Status: pre-alpha.** Phases 0–5 of [the plan](plan.md) are implemented.
-> Phase 6 (documentation, hardening and the 1.0 release) is next. The API may
-> still change before 1.0.
-
 ## Features
 
 - TCP, UDP and Unix-domain sockets, over IPv4 and IPv6
