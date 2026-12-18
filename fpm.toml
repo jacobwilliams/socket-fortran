@@ -9,10 +9,10 @@ categories = ["networking"]
 keywords = ["socket", "network", "tcp", "udp", "ipv6"]
 homepage = "https://github.com/jacobwilliams/socket-fortran"
 
-[build]
-auto-executables = false
-auto-tests = true
-auto-examples = true
+# No top-level [build] table: fpm 0.14 refuses to merge it with the
+# `platform.windows.build` variant below ("build configuration can only be
+# specified in one feature variant"). fpm's defaults (auto-discover tests and
+# examples) are what we want; there is no app/ directory.
 
 [fortran]
 implicit-typing = false
