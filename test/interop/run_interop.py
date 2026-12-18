@@ -8,7 +8,10 @@ Fortran example on one end and Python on the other, over loopback:
 
   * TCP echo: Fortran server + Python client, Python server + Fortran client
   * UDP echo: Fortran server + Python client, Python server + Fortran client
+  * HTTP: the Fortran `http_get` example against Python's `http.server`
   * the same over IPv6 (::1), if this machine supports it
+  * name resolution: the Fortran `resolve` example against
+    `socket.getaddrinfo("localhost", None)`
 
 Builds the examples with `fpm build` first. Exits with status 1 if any case
 fails.
@@ -16,12 +19,15 @@ fails.
 
 from __future__ import annotations
 
+import functools
+import http.server
 import os
 import pathlib
 import re
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 from typing import Callable
 
@@ -29,6 +35,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 TIMEOUT = 30.0  # seconds, for every process and socket operation
 MESSAGE = "Hello from the interop test: 0123456789 ~!@#$%^&*()"
 LISTENING_RE = re.compile(r"listening on \[?([^\]]+?)\]?:(\d+)\s*$")
+HTTP_BODY = "Hello from Python's http.server\n"
+RESOLVE_RE = re.compile(r"^(IPv4|IPv6)\s+(\S+)\s+(\S+)$")
 
 
 def example(name: str) -> pathlib.Path:
@@ -64,13 +72,17 @@ def finish(proc: subprocess.Popen[str], name: str) -> None:
         raise RuntimeError(f"{name} exited with status {proc.returncode}: {output}")
 
 
-def run_client(name: str, host: str, port: int) -> str:
-    """Run a Fortran echo client and return what it printed."""
-    result = subprocess.run([str(example(name)), host, str(port), MESSAGE], capture_output=True,
-                            text=True, timeout=TIMEOUT)
+def run_example(name: str, args: list[str]) -> str:
+    """Run a Fortran example program and return what it printed."""
+    result = subprocess.run([str(example(name)), *args], capture_output=True, text=True, timeout=TIMEOUT)
     if result.returncode != 0:
         raise RuntimeError(f"{name} exited with status {result.returncode}: {result.stderr}")
-    return result.stdout.rstrip("\r\n")
+    return result.stdout
+
+
+def run_client(name: str, host: str, port: int) -> str:
+    """Run a Fortran echo client and return what it printed."""
+    return run_example(name, [host, str(port), MESSAGE]).rstrip("\r\n")
 
 
 def tcp_fortran_server(family: int, host: str) -> None:
@@ -145,6 +157,50 @@ def udp_python_server(family: int, host: str) -> None:
         raise AssertionError(f"echo mismatch: {reply!r}")
 
 
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    """Static file handler that does not log every request."""
+
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002 (name from the base class)
+        """Discard the request log."""
+
+
+def http_python_server(family: int, host: str) -> None:
+    """Python http.server, Fortran http_get client."""
+    with tempfile.TemporaryDirectory() as root:
+        pathlib.Path(root, "hello.txt").write_text(HTTP_BODY, newline="")
+        handler = functools.partial(QuietHandler, directory=root)
+        server_class = type("Server", (http.server.ThreadingHTTPServer,), {"address_family": family})
+        with server_class((host, 0), handler) as httpd:
+            port = httpd.server_address[1]
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            try:
+                response = run_example("http_get", [host, str(port), "/hello.txt"])
+            finally:
+                httpd.shutdown()
+    status = response.splitlines()[0] if response else ""
+    if not re.match(r"HTTP/1\.[01] 200 ", status):
+        raise AssertionError(f"unexpected status line: {status!r}")
+    if not response.rstrip("\r\n").endswith(HTTP_BODY.rstrip("\n")):
+        raise AssertionError(f"body missing from the response: {response!r}")
+
+
+def resolve_localhost(family: int, host: str) -> None:
+    """Fortran `resolve localhost` lists the same addresses as Python's getaddrinfo."""
+    del family, host  # the case does not depend on them
+    type_names = {socket.SOCK_STREAM: "stream", socket.SOCK_DGRAM: "dgram", socket.SOCK_RAW: "raw"}
+    expected = []
+    for fam, socktype, _, _, sockaddr in socket.getaddrinfo("localhost", None):
+        if fam == socket.AF_INET:
+            expected.append(("IPv4", type_names.get(socktype, "?"), f"{sockaddr[0]}:{sockaddr[1]}"))
+        elif fam == socket.AF_INET6:
+            expected.append(("IPv6", type_names.get(socktype, "?"), f"[{sockaddr[0]}]:{sockaddr[1]}"))
+    output = run_example("resolve", ["localhost"])
+    got = [m.groups() for line in output.splitlines() if (m := RESOLVE_RE.match(line.strip()))]
+    if sorted(got) != sorted(expected):
+        raise AssertionError(f"Fortran resolved {got}, Python resolved {expected}")
+
+
 def ipv6_available() -> bool:
     """True if Python can bind a socket to the IPv6 loopback address."""
     if not socket.has_ipv6:
@@ -173,7 +229,10 @@ def main() -> int:
             (f"TCP {label}: Python server, Fortran client", tcp_python_server, family, host),
             (f"UDP {label}: Fortran server, Python client", udp_fortran_server, family, host),
             (f"UDP {label}: Python server, Fortran client", udp_python_server, family, host),
+            (f"HTTP {label}: Python http.server, Fortran http_get", http_python_server, family, host),
         ]
+    cases.append(("Resolve: Fortran resolve vs Python getaddrinfo (localhost)", resolve_localhost,
+                  socket.AF_UNSPEC, "localhost"))
 
     failures = 0
     for title, case, family, host in cases:

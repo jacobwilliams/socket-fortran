@@ -9,7 +9,9 @@ module sf_errors
     !! `err%code` is portable: the same `SF_E*` value is reported on every OS.
     !! `err%sys_code` keeps the raw `errno` / Winsock value. The mapping is
     !! table-driven: `OS_CODES(i)` (from the platform table) maps to
-    !! `PORTABLE_CODES(i)`.
+    !! `PORTABLE_CODES(i)`. Name-resolution (`getaddrinfo`) errors have their
+    !! own table, `GAI_OS_CODES` to `GAI_PORTABLE_CODES`, and their own text,
+    !! since `gai_strerror` is not a real function on Windows.
 
     use iso_c_binding, only: c_int
     use sf_platform, only: SF_UNSUPPORTED, &
@@ -19,7 +21,10 @@ module sf_errors
                            OS_ENETUNREACH, OS_EHOSTUNREACH, OS_ETIMEDOUT, OS_EMSGSIZE, OS_EALREADY, &
                            OS_EACCES, OS_EPROTONOSUPPORT, OS_ENOPROTOOPT, OS_EOPNOTSUPP, OS_ENOTSUP, &
                            OS_EMFILE, OS_ENOBUFS, OS_ENETDOWN, OS_ENETRESET, OS_EHOSTDOWN, OS_EFAULT, &
-                           OS_EDESTADDRREQ, OS_EPROTOTYPE, OS_ESOCKTNOSUPPORT, OS_ESHUTDOWN
+                           OS_EDESTADDRREQ, OS_EPROTOTYPE, OS_ESOCKTNOSUPPORT, OS_ESHUTDOWN, &
+                           OS_EAI_AGAIN, OS_EAI_BADFLAGS, OS_EAI_FAIL, OS_EAI_FAMILY, OS_EAI_MEMORY, &
+                           OS_EAI_NONAME, OS_EAI_SERVICE, OS_EAI_SOCKTYPE, OS_EAI_NODATA, OS_EAI_ADDRFAMILY, &
+                           OS_EAI_SYSTEM, OS_EAI_OVERFLOW
 
     implicit none
 
@@ -64,7 +69,19 @@ module sf_errors
     integer, parameter, public :: SF_ESOCKTNOSUPPORT = 35 !! socket type not supported
     integer, parameter, public :: SF_ESHUTDOWN = 36 !! cannot send after socket shutdown
     integer, parameter, public :: SF_ENOTSUP = 37 !! feature or constant not supported on this platform
-    integer, parameter, public :: SF_LAST_CODE = 37 !! highest portable error code
+    integer, parameter, public :: SF_EAI_AGAIN = 38 !! name resolution: temporary failure, try again later
+    integer, parameter, public :: SF_EAI_BADFLAGS = 39 !! name resolution: invalid flags
+    integer, parameter, public :: SF_EAI_FAIL = 40 !! name resolution: non-recoverable failure
+    integer, parameter, public :: SF_EAI_FAMILY = 41 !! name resolution: address family not supported
+    integer, parameter, public :: SF_EAI_MEMORY = 42 !! name resolution: out of memory
+    integer, parameter, public :: SF_EAI_NONAME = 43 !! name resolution: host or service not known
+    integer, parameter, public :: SF_EAI_SERVICE = 44 !! name resolution: service not supported for the socket type
+    integer, parameter, public :: SF_EAI_SOCKTYPE = 45 !! name resolution: socket type not supported
+    integer, parameter, public :: SF_EAI_NODATA = 46 !! name resolution: the host has no address
+    integer, parameter, public :: SF_EAI_ADDRFAMILY = 47 !! name resolution: no address in the requested family
+    integer, parameter, public :: SF_EAI_SYSTEM = 48 !! name resolution: system error
+    integer, parameter, public :: SF_EAI_OVERFLOW = 49 !! name resolution: argument buffer overflow
+    integer, parameter, public :: SF_LAST_CODE = 49 !! highest portable error code
 
     ! error categories (err%kind)
     integer, parameter, public :: SF_KIND_NONE = 0 !! no error
@@ -84,11 +101,13 @@ module sf_errors
                                     "ETIMEDOUT", "EMSGSIZE", "EALREADY", "EACCES", "EPROTONOSUPPORT", &
                                     "ENOPROTOOPT", "EOPNOTSUPP", "EMFILE", "ENOBUFS", "ENETDOWN", &
                                     "ENETRESET", "EHOSTDOWN", "EFAULT", "EDESTADDRREQ", "EPROTOTYPE", &
-                                    "ESOCKTNOSUPPORT", "ESHUTDOWN", "ENOTSUP"]
+                                    "ESOCKTNOSUPPORT", "ESHUTDOWN", "ENOTSUP", "EAI_AGAIN", "EAI_BADFLAGS", &
+                                    "EAI_FAIL", "EAI_FAMILY", "EAI_MEMORY", "EAI_NONAME", "EAI_SERVICE", &
+                                    "EAI_SOCKTYPE", "EAI_NODATA", "EAI_ADDRFAMILY", "EAI_SYSTEM", "EAI_OVERFLOW"]
 
     !> Description of each portable code (index = code). The same text on every OS.
     character(len=*), parameter :: CODE_TEXTS(0:SF_LAST_CODE) = &
-                                   [character(len=36) :: &
+                                   [character(len=44) :: &
                                     "Success", "Unknown error", &
                                     "Interrupted system call", "Bad file descriptor", &
                                     "Invalid argument", "Operation would block", &
@@ -107,7 +126,13 @@ module sf_errors
                                     "Network dropped connection on reset", "Host is down", &
                                     "Bad address", "Destination address required", &
                                     "Protocol wrong type for socket", "Socket type not supported", &
-                                    "Cannot send after socket shutdown", "Not supported on this platform"]
+                                    "Cannot send after socket shutdown", "Not supported on this platform", &
+                                    "Temporary failure in name resolution", "Bad value for ai_flags", &
+                                    "Non-recoverable failure in name resolution", "ai_family not supported", &
+                                    "Memory allocation failure", "Name or service not known", &
+                                    "Service not supported for socket type", "ai_socktype not supported", &
+                                    "No address associated with hostname", "Address family for hostname not supported", &
+                                    "System error", "Argument buffer overflow"]
 
     !> OS error codes, in the same order as `PORTABLE_CODES`. Entries equal to
     !> `SF_UNSUPPORTED` do not exist on this OS and never match.
@@ -130,6 +155,21 @@ module sf_errors
                           SF_ENOBUFS, SF_ENETDOWN, SF_ENETRESET, SF_EHOSTDOWN, SF_EFAULT, &
                           SF_EDESTADDRREQ, SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN]
 
+    !> `getaddrinfo` error codes, in the same order as `GAI_PORTABLE_CODES`.
+    !> Unlike `OS_CODES`, no entry is skipped: `EAI_BADFLAGS` is -1 on Linux,
+    !> the same value as `SF_UNSUPPORTED`. A missing code is never returned,
+    !> so its `SF_UNSUPPORTED` entry cannot match by mistake.
+    integer(c_int), parameter :: GAI_OS_CODES(*) = [ &
+                                 OS_EAI_BADFLAGS, OS_EAI_AGAIN, OS_EAI_FAIL, OS_EAI_FAMILY, OS_EAI_MEMORY, &
+                                 OS_EAI_NONAME, OS_EAI_SERVICE, OS_EAI_SOCKTYPE, OS_EAI_NODATA, OS_EAI_ADDRFAMILY, &
+                                 OS_EAI_SYSTEM, OS_EAI_OVERFLOW]
+
+    !> Portable code for each entry of `GAI_OS_CODES`.
+    integer, parameter :: GAI_PORTABLE_CODES(*) = [ &
+                          SF_EAI_BADFLAGS, SF_EAI_AGAIN, SF_EAI_FAIL, SF_EAI_FAMILY, SF_EAI_MEMORY, &
+                          SF_EAI_NONAME, SF_EAI_SERVICE, SF_EAI_SOCKTYPE, SF_EAI_NODATA, SF_EAI_ADDRFAMILY, &
+                          SF_EAI_SYSTEM, SF_EAI_OVERFLOW]
+
     type, public :: socket_error_type
         !! Status of a socket-fortran call. Default-initialized to "no error";
         !! `message` is allocated only when there is an error.
@@ -151,6 +191,9 @@ module sf_errors
     public :: sf_forward
     public :: sf_map_os_error
     public :: sf_os_code_table
+    public :: sf_raise_gai
+    public :: sf_map_gai_error
+    public :: sf_gai_code_table
 
 contains
 
@@ -260,6 +303,31 @@ contains
         end if
     end subroutine sf_raise_os
 
+    subroutine sf_raise_gai(err, sys_code, context)
+        !! Report an error returned by `getaddrinfo` or `getnameinfo`
+        !! (`SF_KIND_GAI`, Python `socket.gaierror`), with a message such as
+        !! `"getaddrinfo example.invalid: Name or service not known (EAI_NONAME)"`.
+        !! A code that is not an `EAI_*` value (Windows may return any Winsock
+        !! error) is mapped like an OS error.
+        type(socket_error_type), intent(out), optional :: err !! receives the error, if present
+        integer(c_int), intent(in) :: sys_code !! raw `EAI_*` (or, on Windows, Winsock) code
+        character(len=*), intent(in) :: context !! what failed, e.g. `"getaddrinfo example.invalid"`
+
+        character(len=16) :: number
+        integer :: code
+
+        code = sf_map_gai_error(sys_code)
+        if (code == SF_EUNKNOWN) code = sf_map_os_error(sys_code)
+        if (code == SF_EUNKNOWN) then
+            write (number, "(i0)") sys_code
+            call sf_raise(err, code, SF_KIND_GAI, context//": resolver error "//trim(number), sys_code=int(sys_code))
+        else
+            call sf_raise(err, code, SF_KIND_GAI, &
+                          context//": "//socket_error_text(code)//" ("//socket_error_name(code)//")", &
+                          sys_code=int(sys_code))
+        end if
+    end subroutine sf_raise_gai
+
     subroutine sf_forward(err, source)
         !! Pass on an error that a lower-level call stored in a local
         !! variable: copy it into `err` if present, otherwise stop the program.
@@ -293,6 +361,37 @@ contains
             end if
         end do
     end function sf_map_os_error
+
+    pure function sf_map_gai_error(sys_code) result(code)
+        !! Map a raw `getaddrinfo` error code to the portable `SF_EAI_*` code.
+        integer(c_int), intent(in) :: sys_code !! raw `EAI_*` code (Winsock code on Windows)
+        integer :: code !! the portable code; `SF_EUNKNOWN` if it is not a resolver error
+
+        integer :: i
+
+        if (sys_code == 0) then
+            code = SF_OK
+            return
+        end if
+        code = SF_EUNKNOWN
+        do i = 1, size(GAI_OS_CODES)
+            if (GAI_OS_CODES(i) == sys_code) then
+                code = GAI_PORTABLE_CODES(i)
+                return
+            end if
+        end do
+    end function sf_map_gai_error
+
+    pure subroutine sf_gai_code_table(os_table, portable_table)
+        !! The `getaddrinfo`-to-portable error table, for tests. Entries equal
+        !! to `SF_UNSUPPORTED` do not exist on this OS (except `EAI_BADFLAGS`
+        !! on Linux, which really is -1).
+        integer(c_int), allocatable, intent(out) :: os_table(:) !! raw `EAI_*` codes
+        integer, allocatable, intent(out) :: portable_table(:) !! the portable code of each entry
+
+        os_table = GAI_OS_CODES
+        portable_table = GAI_PORTABLE_CODES
+    end subroutine sf_gai_code_table
 
     pure subroutine sf_os_code_table(os_table, portable_table)
         !! The OS-to-portable error table, for tests. Entries whose OS code is

@@ -9,6 +9,8 @@ program tester
     use test_inet, only: collect_inet
     use test_tcp, only: collect_tcp
     use test_udp, only: collect_udp
+    use test_resolver, only: collect_resolver
+    use test_ipv6, only: collect_ipv6
 
     implicit none
 
@@ -25,7 +27,9 @@ program tester
                  new_testsuite("sockaddr", collect_sockaddr), &
                  new_testsuite("inet", collect_inet), &
                  new_testsuite("tcp", collect_tcp), &
-                 new_testsuite("udp", collect_udp) &
+                 new_testsuite("udp", collect_udp), &
+                 new_testsuite("resolver", collect_resolver), &
+                 new_testsuite("ipv6", collect_ipv6) &
                  ]
 
     do is = 1, size(testsuites)

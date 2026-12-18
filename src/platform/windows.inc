@@ -30,7 +30,9 @@
     integer(c_int), parameter, public :: SO_REUSEADDR = 4 !! allow reuse of local addresses
     integer(c_int), parameter, public :: SO_TYPE = int(z'1008', c_int) !! get the socket type
     integer(c_int), parameter, public :: SO_ERROR = int(z'1007', c_int) !! get and clear the pending socket error
+    integer(c_int), parameter, public :: SO_REUSEPORT = SF_UNSUPPORTED !! share one address and port (not on Windows)
     integer(c_int), parameter, public :: SO_KEEPALIVE = 8 !! send TCP keep-alive probes
+    integer(c_int), parameter, public :: IPV6_V6ONLY = 27 !! `IPPROTO_IPV6` option: accept IPv6 connections only (no IPv4-mapped)
 
     ! shutdown directions, send/receive flags
     integer(c_int), parameter, public :: SHUT_RD = 0 !! `shutdown`: no more receives (Windows `SD_RECEIVE`)
@@ -47,6 +49,34 @@
     integer(c_int), parameter, public :: SF_SEND_FLAGS = 0 !! flags added to every send (to avoid `SIGPIPE`)
     logical, parameter, public :: SOCKADDR_HAS_LEN = .false. !! true if `sockaddr` starts with a `uint8` length byte (BSD)
     integer(c_int), parameter, public :: HANDLE_FLAG_INHERIT = 1 !! Windows `SetHandleInformation` flag (Windows only)
+
+    ! name resolution: getaddrinfo / getnameinfo
+    integer(c_int), parameter, public :: AI_PASSIVE = 1 !! `getaddrinfo`: an empty host means the wildcard address (for `bind`)
+    integer(c_int), parameter, public :: AI_CANONNAME = 2 !! `getaddrinfo`: also return the host's canonical name
+    integer(c_int), parameter, public :: AI_NUMERICHOST = 4 !! `getaddrinfo`: the host must be numeric (no DNS lookup)
+    integer(c_int), parameter, public :: AI_NUMERICSERV = 8 !! `getaddrinfo`: the service must be a port number
+    integer(c_int), parameter, public :: AI_V4MAPPED = 2048 !! `getaddrinfo`: IPv4-mapped IPv6 addresses if there are no IPv6 ones
+    integer(c_int), parameter, public :: AI_ALL = 256 !! `getaddrinfo`: with `AI_V4MAPPED`, return IPv6 and IPv4-mapped addresses
+    integer(c_int), parameter, public :: AI_ADDRCONFIG = 1024 !! `getaddrinfo`: only families configured on this host
+    integer(c_int), parameter, public :: NI_NUMERICHOST = 2 !! `getnameinfo`: return the numeric host address
+    integer(c_int), parameter, public :: NI_NUMERICSERV = 8 !! `getnameinfo`: return the numeric port
+    integer(c_int), parameter, public :: NI_NOFQDN = 1 !! `getnameinfo`: only the host part of local names
+    integer(c_int), parameter, public :: NI_NAMEREQD = 4 !! `getnameinfo`: fail if the host has no name
+    integer(c_int), parameter, public :: NI_DGRAM = 16 !! `getnameinfo`: the service is datagram-based (UDP)
+    integer(c_int), parameter, public :: NI_MAXHOST = 1025 !! buffer size for a host name from `getnameinfo`
+    integer(c_int), parameter, public :: NI_MAXSERV = 32 !! buffer size for a service name from `getnameinfo`
+
+    type, bind(c), public :: c_addrinfo_type
+        !! C `struct addrinfo` (internal). Field order: a `size_t` length, then `ai_canonname` before `ai_addr`.
+        integer(c_int) :: ai_flags = 0 !! `AI_*` flags
+        integer(c_int) :: ai_family = 0 !! address family
+        integer(c_int) :: ai_socktype = 0 !! socket type
+        integer(c_int) :: ai_protocol = 0 !! protocol number
+        integer(c_size_t) :: ai_addrlen = 0 !! size of `ai_addr` in bytes (`size_t` on Windows)
+        type(c_ptr) :: ai_canonname = c_null_ptr !! canonical name of the host (`char *`), or null
+        type(c_ptr) :: ai_addr = c_null_ptr !! the address (`struct sockaddr *`)
+        type(c_ptr) :: ai_next = c_null_ptr !! next result (`struct addrinfo *`), or null
+    end type c_addrinfo_type
 
     ! POSIX file control (not available on Windows)
     integer(c_int), parameter, public :: F_GETFD = SF_UNSUPPORTED !! `fcntl` command (POSIX only)
@@ -93,3 +123,17 @@
     integer(c_int), parameter, public :: OS_EPROTOTYPE = 10041 !! `WSAEPROTOTYPE`: protocol wrong type for socket
     integer(c_int), parameter, public :: OS_ESOCKTNOSUPPORT = 10044 !! `WSAESOCKTNOSUPPORT`: socket type not supported
     integer(c_int), parameter, public :: OS_ESHUTDOWN = 10058 !! `WSAESHUTDOWN`: cannot send after socket shutdown
+
+    ! getaddrinfo error codes (internal, see sf_errors for the portable codes); Winsock codes on Windows
+    integer(c_int), parameter, public :: OS_EAI_AGAIN = 11002 !! temporary failure in name resolution
+    integer(c_int), parameter, public :: OS_EAI_BADFLAGS = 10022 !! invalid `ai_flags`
+    integer(c_int), parameter, public :: OS_EAI_FAIL = 11003 !! non-recoverable failure in name resolution
+    integer(c_int), parameter, public :: OS_EAI_FAMILY = 10047 !! address family not supported
+    integer(c_int), parameter, public :: OS_EAI_MEMORY = 8 !! out of memory
+    integer(c_int), parameter, public :: OS_EAI_NONAME = 11001 !! host or service not known
+    integer(c_int), parameter, public :: OS_EAI_SERVICE = 10109 !! service not supported for the socket type
+    integer(c_int), parameter, public :: OS_EAI_SOCKTYPE = 10044 !! socket type not supported
+    integer(c_int), parameter, public :: OS_EAI_NODATA = 11004 !! host has no address
+    integer(c_int), parameter, public :: OS_EAI_ADDRFAMILY = SF_UNSUPPORTED !! host has no address in the requested family
+    integer(c_int), parameter, public :: OS_EAI_SYSTEM = SF_UNSUPPORTED !! system error (see errno)
+    integer(c_int), parameter, public :: OS_EAI_OVERFLOW = SF_UNSUPPORTED !! argument buffer overflow

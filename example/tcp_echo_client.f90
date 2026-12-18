@@ -4,8 +4,9 @@ program tcp_echo_client
     !!
     !! Usage: `tcp_echo_client host port message`
     !!
-    !! Shows error handling with `err`: a refused connection is reported
-    !! instead of stopping the program with `error stop`.
+    !! Shows `create_connection` (the host may be a name or a numeric IPv4
+    !! or IPv6 address) and error handling with `err`: a refused connection
+    !! is reported instead of stopping the program with `error stop`.
 
     use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
     use socket_fortran
@@ -20,7 +21,6 @@ program tcp_echo_client
     character(len=:), allocatable :: reply
     character(len=:), allocatable :: piece
     integer :: port
-    integer :: family
     integer :: length
 
     if (command_argument_count() /= 3) then
@@ -34,10 +34,7 @@ program tcp_echo_client
     allocate (character(len=length) :: message)
     call get_command_argument(3, message)
 
-    family = AF_INET
-    if (index(host, ":") > 0) family = AF_INET6
-    call socket(s, family, SOCK_STREAM)
-    call s%connect(trim(host), port, err)
+    call create_connection(s, trim(host), port, err=err)
     if (.not. err%ok()) then
         write (error_unit, "(a)") "tcp_echo_client: "//err%message
         error stop 1

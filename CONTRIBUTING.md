@@ -52,12 +52,21 @@ same names. When you add one:
    C headers. CI runs it on Linux, macOS and Windows.
 
 The same applies to the `sockaddr` layout constants in `src/sf_sockaddr.f90`
-(structure sizes and field offsets), which the ABI check also compares.
+and to the `c_addrinfo_type` structure in the `.inc` files (sizes and field
+offsets), which the ABI check also compares.
+
+A Fortran value of `SF_UNSUPPORTED` (-1) is skipped only if the C headers do
+not define the name, so a constant whose real value is -1 (`EAI_BADFLAGS` on
+Linux) is still checked.
 
 ## Tests
 
 - `test/test_*.f90`: test-drive suites, run by `test/tester.f90`. Network
   tests use loopback only, in one process, on ports chosen by the OS (bind to
-  port 0). IPv6 tests skip themselves when `::1` is unavailable.
+  port 0). IPv6 tests skip themselves when `::1` is unavailable. Resolver
+  tests look up only `localhost` and numeric addresses; real DNS lookups run
+  only with `SF_NETWORK_TESTS=1` (e.g. `SF_NETWORK_TESTS=1 pixi run test`).
 - `test/interop/run_interop.py` (`pixi run interop`): runs the echo examples
-  against Python's `socket` module, in both directions, over TCP and UDP.
+  against Python's `socket` module, in both directions, over TCP and UDP;
+  `http_get` against Python's `http.server`; and `resolve localhost` against
+  `socket.getaddrinfo`.

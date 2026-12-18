@@ -76,6 +76,13 @@ These came from short experiments run before writing this plan. They drive sever
 | F20 | fpm 0.14 compiles every C file as `<cc> -c <src> <flags> -o <obj>`, with no MSVC branch (`tool_command` in `src/fpm_compiler.F90`). MSVC `cl` names objects with `/Fo`; it reads `-o` as the deprecated executable-name option, which does nothing under `/c`. So `cl` wrote `sf_shim.obj` to its default location, fpm reported the file done, and archiving failed: `src_sf_shim.c.o: No such file or directory`. | Windows ifx uses `clang-cl` (conda-forge `clang`), which honours `-o` for objects and reads `/D` as a define. A bug report for fpm was drafted. |
 | F21 | ifx takes Unix-style options on Linux and MSVC-style options on Windows. With the single `strict.ifx.flags`, Windows ifx read `-stand f18` and `-check all` as a switch plus a file name (`f18`, `all`) and rejected `-g` as ambiguous, so `test-dev` failed. It had never really run before, because of F19. | The `strict` feature has `strict.linux.ifx` and `strict.windows.ifx` variants and no base `strict.ifx`: fpm concatenates the flags of every variant that matches. Windows uses `/stand:f18 /warn:all /check:all /traceback /Z7 /Od`, the same spellings fpm uses for its own Windows debug profile. `nouninit` is left out on Windows, where ifx has no uninitialized-variable checking. |
 
+### Found during Phase 2 (2026-12-17)
+
+| # | Finding | Consequence |
+|---|---------|-------------|
+| F22 | glibc's `EAI_BADFLAGS` is -1, the same value as `SF_UNSUPPORTED`. The errno lookup skips -1 entries and `compare.py` skipped every Fortran -1, so this real code would have been ignored twice. | The resolver error lookup never skips entries: a platform never returns a code it lacks, so an `SF_UNSUPPORTED` entry cannot match by mistake. `compare.py` now skips a -1 only when the C headers do not define the name, so `EAI_BADFLAGS` on Linux is checked. |
+| F23 | Windows' `EAI_NODATA` is an alias of `EAI_NONAME` (11001), yet `getaddrinfo` reports "name exists but has no address" as `WSANO_DATA` (11004). glibc defines `EAI_NODATA` and `EAI_ADDRFAMILY` only with `_GNU_SOURCE`. | The Windows table maps `WSANO_DATA` to `SF_EAI_NODATA`, and the ABI dump takes it from `WSANO_DATA`. `abi_dump.c` defines `_GNU_SOURCE`. Any other code `getaddrinfo` returns on Windows (a plain Winsock error) falls back to the errno table. |
+
 ---
 
 ## 3. "Pure Fortran" and the C budget
@@ -124,7 +131,7 @@ Every item here lives in `sf_platform` or the `platform/*.inc` tables. Nothing a
 | Constant values | `AF_INET6=10`, `SOL_SOCKET=1`, `SO_REUSEADDR=2`, `EWOULDBLOCK=11` | `AF_INET6=30`/`28`, `SOL_SOCKET=0xffff`, `SO_REUSEADDR=4`, `EWOULDBLOCK=35` | `AF_INET6=23`, `SOL_SOCKET=0xffff`, `WSAEWOULDBLOCK=10035` | Per-OS include file of `integer(c_int), parameter`s, checked by the ABI tool |
 | `sockaddr_in` / `in6` / `un` header | `uint16 family` | `uint8 len; uint8 family` | `uint16 family` | **Addresses are byte arrays** (`int8(128)`, sized like `sockaddr_storage`) encoded and decoded field by field in Fortran. Ports and IPv4 addresses are written byte by byte in network order, so no `htons` or endianness check is needed. |
 | `sockaddr_un` path size | 108 | 104 | 108 | Table constant; long paths are rejected with a clear error |
-| `addrinfo` field order | `addrlen, addr, canonname` | `addrlen, canonname, addr` | `size_t addrlen, canonname, addr` | Three `bind(c)` type definitions, one chosen by preprocessor |
+| `addrinfo` field order | `addrlen, addr, canonname` | `addrlen, canonname, addr` | `size_t addrlen, canonname, addr` | One `bind(c)` type, `c_addrinfo_type`, in each platform table; the ABI check compares its size and offsets with the headers |
 | Socket handle | `int` | `int` | `SOCKET` = `uintptr_t` | `integer(sock_handle_kind)` (`c_int` or `c_intptr_t`). `fileno()` returns `int64` publicly. |
 | Error source | `errno` | `errno` | `WSAGetLastError()` | `sf_last_error()` maps it to a **portable error enum** (§6.3) and keeps the raw code |
 | Error text | `strerror` | `strerror` | `FormatMessageA` | Not used: the library has its own text for each portable code, the same on every OS (Phase 1). It also carries its own EAI message table, since `gai_strerror` is an inline header function on Windows. |
@@ -181,7 +188,7 @@ docs/                      FORD project file and pages
 .github/workflows/ci.yml
 ```
 
-Dependencies only point downward: `kinds → platform → c_api → errors/cstrings → sockaddr → resolver/socket → options/selector/stream/helpers → umbrella`.
+Dependencies only point downward: `kinds → platform → c_api → errors/cstrings → sockaddr → resolver → socket → options/selector/stream/helpers → umbrella`. (`socket` uses the resolver for `bind`, `connect` and `sendto` with host names.)
 
 ### 5.2 Main public types
 
@@ -329,7 +336,7 @@ The names match Python where possible, so Python's documentation and the large b
 | `s.bind(addr)` | `call s%bind(host, port)` / `call s%bind(addr)` | `host=""` means any address |
 | `s.listen(backlog)` | `call s%listen([backlog])` | default `SOMAXCONN` |
 | `s.accept()` | `call s%accept(conn [, peer, err])` | the new socket inherits the timeout, as in Python |
-| `s.connect(addr)` | `call s%connect(host, port)` / `call s%connect(addr)` | host is resolved; every address is tried in turn |
+| `s.connect(addr)` | `call s%connect(host, port)` / `call s%connect(addr)` | a host name is resolved in the socket's family and the first address is used, as in Python; `create_connection` tries every address |
 | `s.connect_ex(addr)` | `rc = s%connect_ex(addr)` | returns the portable code instead of raising an error |
 | `s.send(data)` | `call s%send(data, nsent)` | |
 | `s.sendall(data)` | `call s%sendall(data)` | loops; the timeout covers the whole call |
@@ -356,11 +363,11 @@ The names match Python where possible, so Python's documentation and the large b
 | `create_server(addr, family, backlog, reuse_port, dualstack_ipv6)` | `call create_server(s, host, port [, family, backlog, reuse_port, dualstack_ipv6, err])` |
 | `socketpair()` | `call socketpair(a, b [, family, type])` (emulated on Windows) |
 | `getaddrinfo(host, port, family, type, proto, flags)` | `call getaddrinfo(results, host, service [, family, type, proto, flags, err])` returning `addrinfo_type(:)` |
-| `getnameinfo(sockaddr, flags)` | `call getnameinfo(addr, host, service [, flags])` |
+| `getnameinfo(sockaddr, flags)` | `call getnameinfo(addr, host, service [, flags, err])` |
 | `gethostname()` / `getfqdn()` / `gethostbyname()` | `gethostname()` / `getfqdn([name])` / `gethostbyname(name)` (IPv4 convenience) |
 | `inet_pton` / `inet_ntop` / `inet_aton` / `inet_ntoa` | same names; byte arrays ⇄ strings |
 | `htons/ntohs/htonl/ntohl` | same names (pure Fortran, for users building their own protocols) |
-| `has_ipv6` / `has_dualstack_ipv6()` | same names |
+| `has_ipv6` / `has_dualstack_ipv6()` | `has_ipv6()` / `has_dualstack_ipv6()`: functions, checked at run time |
 | `getdefaulttimeout()` / `setdefaulttimeout()` | same names |
 | `if_nametoindex` / `if_indextoname` | same names (later phase) |
 | `getservbyname` / `getservbyport` | same names (later phase; documented as not thread-safe) |
@@ -526,6 +533,8 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 - a Python echo server against the Fortran example client, and the reverse
 - a UDP round trip
 - an IPv6 round trip
+- `http_get` against Python's `http.server` (Phase 2)
+- `resolve localhost` against `socket.getaddrinfo` (Phase 2)
 - a Unix socket round trip
 - a framed binary message, to check byte order
 
@@ -557,10 +566,10 @@ All examples are built in CI.
 2. `udp_echo_server` and `udp_echo_client` (Phase 1), `udp_broadcast_discovery`
 3. `multicast_sender` and `multicast_receiver`
 4. `selector_chat_server`: many clients on one thread
-5. `http_get`: plain HTTP/1.1 over `socket_stream_type`; shows `read_line` and `create_connection`
+5. `http_get` (Phase 2): plain HTTP/1.1 with `create_connection`; Phase 4 moves it to `socket_stream_type` and `read_line`
 6. `unix_socket_ipc`
 7. `timeout_demo`: blocking, non-blocking and timeout modes side by side
-8. `resolve`: a `getaddrinfo` CLI, similar to `getent ahosts`
+8. `resolve` (Phase 2): a `getaddrinfo` CLI, similar to `getent ahosts`
 9. `binary_protocol`: length-prefixed records of `real64` arrays (scientific-data use case)
 10. `port_check`: `connect_ex` over a port range with short timeouts
 
@@ -622,8 +631,22 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 2: name resolution and convenience functions
 
-- `getaddrinfo` (three `addrinfo` layouts), `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`, the EAI error table (with its own message table on Windows).
-- `connect(host, port)`, which tries every resolved address. `create_connection`, `create_server` (with dual-stack), `has_ipv6`, `has_dualstack_ipv6`.
+**Status (2026-12-17):** done locally on macOS arm64. `pixi run ci` passes: 72 tests with strict and default flags (one more, a real DNS lookup, runs with `SF_NETWORK_TESTS=1`), 115 constants match the headers, and 11 Python interop cases pass. Not yet run in CI on Linux and Windows.
+
+- [x] `sf_cstrings`: Fortran ⇄ NUL-terminated C strings; C strings are read only up to a bound.
+- [x] `sf_resolver`: `getaddrinfo` (service name or integer port; results copied into `addrinfo_type` and the C list freed at once), `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`. `c_addrinfo_type` is defined in each platform table (three layouts).
+- [x] Resolver errors: 12 portable `SF_EAI_*` codes with their own text (the same on every OS), kind `SF_KIND_GAI`; `EAI_SYSTEM` is reported as the OS error behind it, as in Python (F22, F23).
+- [x] `bind`, `connect`, `connect_ex` and `sendto` take host names (CPython's `setipaddr` rules: `""` is the wildcard, `"<broadcast>"` is 255.255.255.255, numeric addresses need no lookup, a name uses its first address).
+- [x] `sf_helpers`: `create_connection` (every address, each with a new socket; optional source address), `create_server` (Python's option choices; `reuse_port`, `dualstack_ipv6`), `has_ipv6`, `has_dualstack_ipv6`.
+- [x] New constants: `AI_*`, `NI_*`, `NI_MAXHOST`, `NI_MAXSERV`, `SO_REUSEPORT`, `IPV6_V6ONLY`, and the `EAI_*` codes, all in the ABI check with the `addrinfo` size and offsets.
+- [x] Tests: `resolver` (17) and `ipv6` (5) suites, plus 2 for the resolver error table.
+- [x] Examples `http_get` and `resolve`; the TCP echo examples now use `create_server` and `create_connection`. Interop: `http_get` against `http.server` (IPv4, IPv6) and `resolve localhost` against `socket.getaddrinfo`.
+- **Changes from the original plan:**
+  - `s%connect(host, port)` uses the first resolved address, as Python does, instead of trying every address. After a failed `connect` the state of a socket is unspecified on POSIX, so trying the next address on the same socket is not portable; `create_connection` tries each address with a new socket.
+  - `has_ipv6` is a function checked at run time, not a constant.
+  - `create_server` picks `AF_INET6` by itself for `dualstack_ipv6` or a numeric IPv6 host (Python requires `family=AF_INET6`). It does not use `SO_EXCLUSIVEADDRUSE` on Windows; like Python, it just leaves `SO_REUSEADDR` off there.
+  - `create_connection` has no `timeout` argument yet: it arrives with timeouts in Phase 3.
+  - `http_get` uses plain `recv` until `socket_stream_type` exists (Phase 4).
 - **Done when:** `test_resolver` and `test_ipv6` pass, and `http_get` works against a local Python `http.server`.
 
 ### Phase 3: timeouts, non-blocking mode and the selector
@@ -678,7 +701,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 | Code that relies on short-circuit evaluation | Crashes or wrong results that depend on the compiler and optimization level | Coding rule plus `doc-lint` heuristic (§5.3); `-fcheck=all` / `-check all` in the `dev` profile catch most violations at runtime |
 | fpm feature/profile behavior changes or has bugs (feature support is new in 0.13) | Missing macros or link libraries | The `#error` fallback makes a missing macro a loud compile failure. Pin fpm in pixi. Phase 0 prototypes 1–2. |
 | Compiler gaps (LFortran, older flang) for allocatable characters, generics or optional derived-type arguments | Build failures | Stay within features gfortran 11+ and ifx support; LFortran is not in CI; record a minimum version per compiler after Phase 0 |
-| Windows differences: WSAPoll quirks, `SO_REUSEADDR` semantics (Windows lets other processes steal the port; follow Python and use `SO_EXCLUSIVEADDRUSE` in `create_server`), AF_UNIX gaps | Behavior differs from POSIX | Documented per procedure; tests assert the documented behavior on Windows |
+| Windows differences: WSAPoll quirks, `SO_REUSEADDR` semantics (Windows lets other processes steal the port; like Python, `create_server` does not set it on Windows), AF_UNIX gaps | Behavior differs from POSIX | Documented per procedure; tests assert the documented behavior on Windows |
 | CI runner networking (multicast, IPv6 off on some runners) | Flaky tests | Feature-detect and skip with a message; loopback only; no external network unless `SF_NETWORK_TESTS=1` |
 | No finalizer, so users leak sockets | Resource leaks in long-running codes | Docs; `close` is idempotent; examples always close; revisit after 1.0 |
 | Thread safety (e.g. OpenMP codes) | Races | Each `socket_type` belongs to one thread. The only globals are the Winsock init flag and the default timeout, which are documented and set early. errno is read right after each call through the shim, so it is thread-local. |

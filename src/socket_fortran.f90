@@ -10,8 +10,11 @@ module socket_fortran
                            AF_UNSPEC, AF_UNIX, AF_INET, AF_INET6, &
                            SOCK_STREAM, SOCK_DGRAM, SOCK_RAW, &
                            IPPROTO_IP, IPPROTO_TCP, IPPROTO_UDP, IPPROTO_IPV6, &
-                           SOL_SOCKET, SO_REUSEADDR, SO_TYPE, SO_ERROR, SO_KEEPALIVE, &
-                           SHUT_RD, SHUT_WR, SHUT_RDWR, MSG_OOB, MSG_PEEK, MSG_DONTROUTE, MSG_WAITALL
+                           SOL_SOCKET, SO_REUSEADDR, SO_TYPE, SO_ERROR, SO_KEEPALIVE, SO_REUSEPORT, IPV6_V6ONLY, &
+                           SHUT_RD, SHUT_WR, SHUT_RDWR, MSG_OOB, MSG_PEEK, MSG_DONTROUTE, MSG_WAITALL, &
+                           AI_PASSIVE, AI_CANONNAME, AI_NUMERICHOST, AI_NUMERICSERV, AI_V4MAPPED, AI_ALL, &
+                           AI_ADDRCONFIG, NI_NUMERICHOST, NI_NUMERICSERV, NI_NOFQDN, NI_NAMEREQD, NI_DGRAM, &
+                           NI_MAXHOST, NI_MAXSERV
     use sf_errors, only: socket_error_type, socket_error_name, socket_error_text, &
                          SF_OK, SF_EUNKNOWN, SF_EINTR, SF_EBADF, SF_EINVAL, SF_EWOULDBLOCK, &
                          SF_EINPROGRESS, SF_ENOTSOCK, SF_EAFNOSUPPORT, SF_ECONNREFUSED, SF_ECLOSED, &
@@ -19,11 +22,15 @@ module socket_fortran
                          SF_EADDRNOTAVAIL, SF_ENETUNREACH, SF_EHOSTUNREACH, SF_ETIMEDOUT, SF_EMSGSIZE, &
                          SF_EALREADY, SF_EACCES, SF_EPROTONOSUPPORT, SF_ENOPROTOOPT, SF_EOPNOTSUPP, SF_EMFILE, &
                          SF_ENOBUFS, SF_ENETDOWN, SF_ENETRESET, SF_EHOSTDOWN, SF_EFAULT, SF_EDESTADDRREQ, &
-                         SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN, SF_ENOTSUP, SF_LAST_CODE, &
-                         SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, SF_KIND_TIMEOUT, SF_KIND_CLOSED, &
+                         SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN, SF_ENOTSUP, SF_EAI_AGAIN, &
+                         SF_EAI_BADFLAGS, SF_EAI_FAIL, SF_EAI_FAMILY, SF_EAI_MEMORY, SF_EAI_NONAME, &
+                         SF_EAI_SERVICE, SF_EAI_SOCKTYPE, SF_EAI_NODATA, SF_EAI_ADDRFAMILY, SF_EAI_SYSTEM, &
+                         SF_EAI_OVERFLOW, SF_LAST_CODE, SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, SF_KIND_TIMEOUT, SF_KIND_CLOSED, &
                          SF_KIND_INVALID_ARG
     use sf_sockaddr, only: sockaddr_type, make_sockaddr, inet_pton, inet_ntop, htons, ntohs, htonl, ntohl
     use sf_socket, only: socket_type, socket, socket_init, socket_cleanup, SF_BLOCKING
+    use sf_resolver, only: addrinfo_type, getaddrinfo, getnameinfo, gethostname, getfqdn, gethostbyname
+    use sf_helpers, only: create_connection, create_server, has_ipv6, has_dualstack_ipv6
 
     implicit none
 
@@ -37,9 +44,11 @@ module socket_fortran
     public :: AF_UNSPEC, AF_UNIX, AF_INET, AF_INET6
     public :: SOCK_STREAM, SOCK_DGRAM, SOCK_RAW
     public :: IPPROTO_IP, IPPROTO_TCP, IPPROTO_UDP, IPPROTO_IPV6
-    public :: SOL_SOCKET, SO_REUSEADDR, SO_TYPE, SO_ERROR, SO_KEEPALIVE
+    public :: SOL_SOCKET, SO_REUSEADDR, SO_TYPE, SO_ERROR, SO_KEEPALIVE, SO_REUSEPORT, IPV6_V6ONLY
     public :: SHUT_RD, SHUT_WR, SHUT_RDWR
     public :: MSG_OOB, MSG_PEEK, MSG_DONTROUTE, MSG_WAITALL
+    public :: AI_PASSIVE, AI_CANONNAME, AI_NUMERICHOST, AI_NUMERICSERV, AI_V4MAPPED, AI_ALL, AI_ADDRCONFIG
+    public :: NI_NUMERICHOST, NI_NUMERICSERV, NI_NOFQDN, NI_NAMEREQD, NI_DGRAM, NI_MAXHOST, NI_MAXSERV
 
     ! errors
     public :: socket_error_type, socket_error_name, socket_error_text
@@ -49,7 +58,10 @@ module socket_fortran
     public :: SF_EADDRNOTAVAIL, SF_ENETUNREACH, SF_EHOSTUNREACH, SF_ETIMEDOUT, SF_EMSGSIZE
     public :: SF_EALREADY, SF_EACCES, SF_EPROTONOSUPPORT, SF_ENOPROTOOPT, SF_EOPNOTSUPP, SF_EMFILE
     public :: SF_ENOBUFS, SF_ENETDOWN, SF_ENETRESET, SF_EHOSTDOWN, SF_EFAULT, SF_EDESTADDRREQ
-    public :: SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN, SF_ENOTSUP, SF_LAST_CODE
+    public :: SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN, SF_ENOTSUP
+    public :: SF_EAI_AGAIN, SF_EAI_BADFLAGS, SF_EAI_FAIL, SF_EAI_FAMILY, SF_EAI_MEMORY, SF_EAI_NONAME
+    public :: SF_EAI_SERVICE, SF_EAI_SOCKTYPE, SF_EAI_NODATA, SF_EAI_ADDRFAMILY, SF_EAI_SYSTEM, SF_EAI_OVERFLOW
+    public :: SF_LAST_CODE
     public :: SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, SF_KIND_TIMEOUT, SF_KIND_CLOSED, SF_KIND_INVALID_ARG
 
     ! addresses
@@ -57,5 +69,11 @@ module socket_fortran
 
     ! sockets
     public :: socket_type, socket, socket_init, socket_cleanup, SF_BLOCKING
+
+    ! name resolution
+    public :: addrinfo_type, getaddrinfo, getnameinfo, gethostname, getfqdn, gethostbyname
+
+    ! convenience functions
+    public :: create_connection, create_server, has_ipv6, has_dualstack_ipv6
 
 end module socket_fortran

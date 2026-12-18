@@ -6,9 +6,10 @@ Usage: python tools/abi_check/compare.py
 1. Compiles tools/abi_check/abi_dump.c with $ABI_CC, else $FPM_CC, else `cc`
    (into build/abi_check/) and runs it: the values from the C headers.
 2. Runs `fpm run --example abi_dump`: the values from src/platform/<os>.inc.
-3. Compares the two. Fortran values of -1 (SF_UNSUPPORTED) mean "not used on
-   this platform" and are skipped. Every other Fortran value must match C,
-   and every C name must exist on the Fortran side.
+3. Compares the two. A Fortran value of -1 (SF_UNSUPPORTED) for a name the C
+   headers do not define means "not on this platform" and is skipped. Every
+   other Fortran value must match C (so a real -1, such as EAI_BADFLAGS on
+   Linux, is checked), and every C name must exist on the Fortran side.
 
 Exits with status 1 on any mismatch.
 """
@@ -67,7 +68,7 @@ def main() -> int:
     problems = []
     checked = skipped = 0
     for name, value in fortran.items():
-        if value == UNSUPPORTED:
+        if value == UNSUPPORTED and name not in c:
             skipped += 1
             continue
         if name not in c:

@@ -4,10 +4,10 @@ A modern Fortran (F2018) library for network sockets on Linux, macOS, FreeBSD
 and Windows. The API is modeled on Python's
 [`socket`](https://docs.python.org/3/library/socket.html) module.
 
-> **Status: pre-alpha (Phase 1 of [the plan](plan.md)).** Blocking TCP and UDP
-> sockets work over IPv4 and IPv6 with numeric addresses. Name resolution
-> (`getaddrinfo`), timeouts and the selector arrive in later phases. The API
-> will change.
+> **Status: pre-alpha (Phase 2 of [the plan](plan.md)).** Blocking TCP and UDP
+> sockets work over IPv4 and IPv6, with host names resolved through
+> `getaddrinfo`. Timeouts, non-blocking mode and the selector arrive in later
+> phases. The API will change.
 
 ## Example
 
@@ -19,8 +19,7 @@ program echo_client
     type(socket_error_type) :: err
     character(len=:), allocatable :: reply
 
-    call socket(s, AF_INET, SOCK_STREAM)
-    call s%connect("127.0.0.1", 7000, err)
+    call create_connection(s, "localhost", 7000, err=err)
     if (.not. err%ok()) error stop err%message
     call s%sendall("hello")
     call s%recv(reply, 1024)
@@ -32,15 +31,20 @@ end program echo_client
 The names follow Python's `socket` module: `bind`, `listen`, `accept`,
 `connect`, `connect_ex`, `send`, `sendall`, `sendto`, `recv`, `recv_into`,
 `recvfrom`, `recvfrom_into`, `shutdown`, `getsockname`, `getpeername`,
-`inet_pton`, `inet_ntop`, `htons` and so on. Data can be a character string or
-an `integer(int8)` array. Addresses are a `sockaddr_type`, or a numeric host
-and a port.
+`getaddrinfo`, `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`,
+`create_connection`, `create_server`, `has_ipv6`, `inet_pton`, `inet_ntop`,
+`htons` and so on. Data can be a character string or an `integer(int8)` array.
+Addresses are a `sockaddr_type`, or a host (name or numeric address) and a
+port.
 
-See [example/](example/) for TCP and UDP echo servers and clients:
+See [example/](example/) for TCP and UDP echo servers and clients, an HTTP
+client and a `getaddrinfo` tool:
 
 ```sh
 fpm run --example tcp_echo_server -- 127.0.0.1 7000
-fpm run --example tcp_echo_client -- 127.0.0.1 7000 "hello"
+fpm run --example tcp_echo_client -- localhost 7000 "hello"
+fpm run --example http_get -- example.com
+fpm run --example resolve -- localhost http
 ```
 
 Every procedure that can fail takes an optional `err` argument. If you leave it

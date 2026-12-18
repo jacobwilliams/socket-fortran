@@ -14,10 +14,10 @@ module sf_c_api
     !!   (close-on-exec), as in Python (PEP 446);
     !! * writing to a closed stream never raises `SIGPIPE`: `MSG_NOSIGNAL` on
     !!   every send (Linux, FreeBSD) or `SO_NOSIGPIPE` on every socket (macOS);
-    !! * Winsock is initialized on first use.
+    !! * Winsock is initialized on first use (also before name resolution).
 
     use iso_c_binding, only: c_int, c_long, c_int16_t, c_int8_t, c_int64_t, c_intptr_t, c_size_t, &
-                             c_ptr, c_loc
+                             c_ptr, c_loc, c_char, c_null_ptr, c_associated
     use sf_platform
 
     implicit none
@@ -46,6 +46,10 @@ module sf_c_api
     public :: sf_os_recv
     public :: sf_os_sendto
     public :: sf_os_recvfrom
+    public :: sf_os_getaddrinfo
+    public :: sf_os_freeaddrinfo
+    public :: sf_os_getnameinfo
+    public :: sf_os_gethostname
 
 #if defined(SF_WINDOWS)
     logical, save :: winsock_started = .false. !! true once `WSAStartup` has succeeded
@@ -53,9 +57,11 @@ module sf_c_api
     integer, parameter :: WSADATA_BYTES = 512 !! room for a `WSADATA` (408 bytes on x64)
     integer, parameter :: io_len_kind = c_int !! kind of the length argument of `send`/`recv` (`int`)
     integer, parameter :: io_ret_kind = c_int !! kind of the result of `send`/`recv` (`int`)
+    integer, parameter :: hostname_len_kind = c_int !! kind of the length argument of `gethostname` (`int`)
 #else
     integer, parameter :: io_len_kind = c_size_t !! kind of the length argument of `send`/`recv` (`size_t`)
     integer, parameter :: io_ret_kind = c_intptr_t !! kind of the result of `send`/`recv` (`ssize_t`)
+    integer, parameter :: hostname_len_kind = c_size_t !! kind of the length argument of `gethostname` (`size_t`)
 #endif
 
     !> Largest byte count passed to one `send`/`recv` call. Larger requests are
@@ -215,6 +221,47 @@ module sf_c_api
             integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the address
             integer(io_ret_kind) :: n !! bytes received, or -1 on error
         end function c_recvfrom
+
+        function c_getaddrinfo(node, service, hints, res) result(rc) bind(c, name="getaddrinfo")
+            !! C `getaddrinfo()`: resolve a host and a service to socket addresses.
+            import :: c_int, c_ptr, c_addrinfo_type
+            implicit none
+            type(c_ptr), value :: node !! host name or numeric address (C string), or null
+            type(c_ptr), value :: service !! service name or port number (C string), or null
+            type(c_addrinfo_type), intent(in) :: hints !! family, socket type, protocol and `AI_*` flags wanted
+            type(c_ptr), intent(out) :: res !! receives the result list; free it with `freeaddrinfo`
+            integer(c_int) :: rc !! 0 on success, otherwise an `EAI_*` (Winsock on Windows) code
+        end function c_getaddrinfo
+
+        subroutine c_freeaddrinfo(res) bind(c, name="freeaddrinfo")
+            !! C `freeaddrinfo()`: free a list returned by `getaddrinfo`.
+            import :: c_ptr
+            implicit none
+            type(c_ptr), value :: res !! the list to free
+        end subroutine c_freeaddrinfo
+
+        function c_getnameinfo(addr, addrlen, host, hostlen, serv, servlen, flags) result(rc) bind(c, name="getnameinfo")
+            !! C `getnameinfo()`: the host and service names of a socket address.
+            import :: c_int, c_int8_t, c_char
+            implicit none
+            integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr`
+            integer(c_int), value :: addrlen !! size of `addr` in bytes (`socklen_t`)
+            character(kind=c_char), dimension(*), intent(out) :: host !! receives the host name (C string)
+            integer(c_int), value :: hostlen !! size of `host` (`socklen_t`, `DWORD` on Windows)
+            character(kind=c_char), dimension(*), intent(out) :: serv !! receives the service name (C string)
+            integer(c_int), value :: servlen !! size of `serv` (`socklen_t`, `DWORD` on Windows)
+            integer(c_int), value :: flags !! `NI_*` flags
+            integer(c_int) :: rc !! 0 on success, otherwise an `EAI_*` (Winsock on Windows) code
+        end function c_getnameinfo
+
+        function c_gethostname(name, namelen) result(rc) bind(c, name="gethostname")
+            !! C `gethostname()`: the standard host name of this machine.
+            import :: c_int, c_char, hostname_len_kind
+            implicit none
+            character(kind=c_char), dimension(*), intent(out) :: name !! receives the host name (C string)
+            integer(hostname_len_kind), value :: namelen !! size of `name`
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_gethostname
 
 #if defined(SF_WINDOWS)
 
@@ -830,5 +877,66 @@ contains
             if (rc /= OS_EINTR) return
         end do
     end subroutine sf_os_recvfrom
+
+    subroutine sf_os_getaddrinfo(node, service, hints, res, rc, system_rc)
+        !! Resolve a host and a service (`getaddrinfo`), initializing the OS
+        !! socket layer first if needed. On success `res` is the head of a C
+        !! list that must be freed with `sf_os_freeaddrinfo`.
+        type(c_ptr), intent(in) :: node !! host (C string), or null
+        type(c_ptr), intent(in) :: service !! service or port (C string), or null
+        type(c_addrinfo_type), intent(in) :: hints !! family, socket type, protocol and flags wanted
+        type(c_ptr), intent(out) :: res !! the result list (null on error)
+        integer(c_int), intent(out) :: rc !! 0, an `EAI_*` code, or (Windows) a Winsock code
+        integer(c_int), intent(out) :: system_rc !! for `EAI_SYSTEM`: the OS error code; otherwise 0
+
+        res = c_null_ptr
+        system_rc = 0
+        call sf_os_init(rc)
+        if (rc /= 0) return
+        rc = c_getaddrinfo(node, service, hints, res)
+        if (rc /= 0) then
+            res = c_null_ptr
+            if (rc == OS_EAI_SYSTEM) system_rc = sf_os_last_error()
+        end if
+    end subroutine sf_os_getaddrinfo
+
+    subroutine sf_os_freeaddrinfo(res)
+        !! Free a list returned by `sf_os_getaddrinfo` (a null list is ignored).
+        type(c_ptr), intent(in) :: res !! the list to free
+
+        if (c_associated(res)) call c_freeaddrinfo(res)
+    end subroutine sf_os_freeaddrinfo
+
+    subroutine sf_os_getnameinfo(addr, addrlen, host, service, flags, rc, system_rc)
+        !! The host and service names of a socket address (`getnameinfo`),
+        !! initializing the OS socket layer first if needed.
+        integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr`
+        integer(c_int), intent(in) :: addrlen !! size of `addr` in bytes
+        character(kind=c_char, len=*), intent(out) :: host !! receives the host name, NUL-terminated
+        character(kind=c_char, len=*), intent(out) :: service !! receives the service name, NUL-terminated
+        integer(c_int), intent(in) :: flags !! `NI_*` flags
+        integer(c_int), intent(out) :: rc !! 0, an `EAI_*` code, or (Windows) a Winsock code
+        integer(c_int), intent(out) :: system_rc !! for `EAI_SYSTEM`: the OS error code; otherwise 0
+
+        host = ""
+        service = ""
+        system_rc = 0
+        call sf_os_init(rc)
+        if (rc /= 0) return
+        rc = c_getnameinfo(addr, addrlen, host, int(len(host), c_int), service, int(len(service), c_int), flags)
+        if (rc == OS_EAI_SYSTEM) system_rc = sf_os_last_error()
+    end subroutine sf_os_getnameinfo
+
+    subroutine sf_os_gethostname(name, rc)
+        !! The standard host name of this machine (`gethostname`),
+        !! initializing the OS socket layer first if needed.
+        character(kind=c_char, len=*), intent(out) :: name !! receives the host name, NUL-terminated
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        name = ""
+        call sf_os_init(rc)
+        if (rc /= 0) return
+        if (c_gethostname(name, int(len(name), hostname_len_kind)) /= 0) rc = sf_os_last_error()
+    end subroutine sf_os_gethostname
 
 end module sf_c_api

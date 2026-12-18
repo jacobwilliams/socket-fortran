@@ -3,16 +3,19 @@ program abi_dump
     !!
     !! `pixi run abi-check` compares this output with the same names read from
     !! the system C headers (`tools/abi_check/abi_dump.c`). Constants with the
-    !! value `SF_UNSUPPORTED` (-1) are not used on this platform and are skipped
-    !! by the comparison.
+    !! value `SF_UNSUPPORTED` (-1) that the C headers do not define are not used
+    !! on this platform and are skipped by the comparison.
 
     use iso_fortran_env, only: int64
+    use iso_c_binding, only: c_intptr_t, c_ptr, c_loc, c_sizeof
     use sf_platform
     use sf_sockaddr, only: SOCKADDR_STORAGE_SIZE, SOCKADDR_IN_SIZE, SOCKADDR_IN6_SIZE, OFFSET_SIN_PORT, &
                            OFFSET_SIN_ADDR, OFFSET_SIN6_PORT, OFFSET_SIN6_FLOWINFO, OFFSET_SIN6_ADDR, &
                            OFFSET_SIN6_SCOPE_ID
 
     implicit none
+
+    type(c_addrinfo_type), target :: ai
 
     call dump("sizeof_handle", int(storage_size(INVALID_HANDLE) / 8, int64))
 
@@ -35,6 +38,8 @@ program abi_dump
     call dump("SO_TYPE", int(SO_TYPE, int64))
     call dump("SO_ERROR", int(SO_ERROR, int64))
     call dump("SO_KEEPALIVE", int(SO_KEEPALIVE, int64))
+    call dump("SO_REUSEPORT", int(SO_REUSEPORT, int64))
+    call dump("IPV6_V6ONLY", int(IPV6_V6ONLY, int64))
 
     call dump("SHUT_RD", int(SHUT_RD, int64))
     call dump("SHUT_WR", int(SHUT_WR, int64))
@@ -57,6 +62,31 @@ program abi_dump
     call dump("OFFSET_SIN6_ADDR", int(OFFSET_SIN6_ADDR, int64))
     call dump("OFFSET_SIN6_SCOPE_ID", int(OFFSET_SIN6_SCOPE_ID, int64))
     call dump("HANDLE_FLAG_INHERIT", int(HANDLE_FLAG_INHERIT, int64))
+
+    call dump("AI_PASSIVE", int(AI_PASSIVE, int64))
+    call dump("AI_CANONNAME", int(AI_CANONNAME, int64))
+    call dump("AI_NUMERICHOST", int(AI_NUMERICHOST, int64))
+    call dump("AI_NUMERICSERV", int(AI_NUMERICSERV, int64))
+    call dump("AI_V4MAPPED", int(AI_V4MAPPED, int64))
+    call dump("AI_ALL", int(AI_ALL, int64))
+    call dump("AI_ADDRCONFIG", int(AI_ADDRCONFIG, int64))
+    call dump("NI_NUMERICHOST", int(NI_NUMERICHOST, int64))
+    call dump("NI_NUMERICSERV", int(NI_NUMERICSERV, int64))
+    call dump("NI_NOFQDN", int(NI_NOFQDN, int64))
+    call dump("NI_NAMEREQD", int(NI_NAMEREQD, int64))
+    call dump("NI_DGRAM", int(NI_DGRAM, int64))
+    call dump("NI_MAXHOST", int(NI_MAXHOST, int64))
+    call dump("NI_MAXSERV", int(NI_MAXSERV, int64))
+    call dump("SIZEOF_ADDRINFO", int(c_sizeof(ai), int64))
+    call dump("SIZEOF_AI_ADDRLEN", int(c_sizeof(ai%ai_addrlen), int64))
+    call dump("OFFSET_AI_FLAGS", offset(c_loc(ai%ai_flags)))
+    call dump("OFFSET_AI_FAMILY", offset(c_loc(ai%ai_family)))
+    call dump("OFFSET_AI_SOCKTYPE", offset(c_loc(ai%ai_socktype)))
+    call dump("OFFSET_AI_PROTOCOL", offset(c_loc(ai%ai_protocol)))
+    call dump("OFFSET_AI_ADDRLEN", offset(c_loc(ai%ai_addrlen)))
+    call dump("OFFSET_AI_CANONNAME", offset(c_loc(ai%ai_canonname)))
+    call dump("OFFSET_AI_ADDR", offset(c_loc(ai%ai_addr)))
+    call dump("OFFSET_AI_NEXT", offset(c_loc(ai%ai_next)))
 
     call dump("F_GETFD", int(F_GETFD, int64))
     call dump("F_SETFD", int(F_SETFD, int64))
@@ -102,7 +132,28 @@ program abi_dump
     call dump("OS_ESOCKTNOSUPPORT", int(OS_ESOCKTNOSUPPORT, int64))
     call dump("OS_ESHUTDOWN", int(OS_ESHUTDOWN, int64))
 
+    call dump("OS_EAI_AGAIN", int(OS_EAI_AGAIN, int64))
+    call dump("OS_EAI_BADFLAGS", int(OS_EAI_BADFLAGS, int64))
+    call dump("OS_EAI_FAIL", int(OS_EAI_FAIL, int64))
+    call dump("OS_EAI_FAMILY", int(OS_EAI_FAMILY, int64))
+    call dump("OS_EAI_MEMORY", int(OS_EAI_MEMORY, int64))
+    call dump("OS_EAI_NONAME", int(OS_EAI_NONAME, int64))
+    call dump("OS_EAI_SERVICE", int(OS_EAI_SERVICE, int64))
+    call dump("OS_EAI_SOCKTYPE", int(OS_EAI_SOCKTYPE, int64))
+    call dump("OS_EAI_NODATA", int(OS_EAI_NODATA, int64))
+    call dump("OS_EAI_ADDRFAMILY", int(OS_EAI_ADDRFAMILY, int64))
+    call dump("OS_EAI_SYSTEM", int(OS_EAI_SYSTEM, int64))
+    call dump("OS_EAI_OVERFLOW", int(OS_EAI_OVERFLOW, int64))
+
 contains
+
+    function offset(field) result(bytes)
+        !! Byte offset of a field of `ai` from the start of `ai` (C `offsetof`).
+        type(c_ptr), intent(in) :: field !! address of the field
+        integer(int64) :: bytes !! the offset in bytes
+
+        bytes = int(transfer(field, 0_c_intptr_t) - transfer(c_loc(ai), 0_c_intptr_t), int64)
+    end function offset
 
     subroutine dump(name, value)
         !! Print one constant as `NAME=value`.

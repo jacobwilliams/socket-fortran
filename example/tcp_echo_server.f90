@@ -3,12 +3,14 @@ program tcp_echo_server
     !!
     !! Usage: `tcp_echo_server [host [port [max_clients]]]`
     !!
-    !! * `host`: numeric address to listen on (default `127.0.0.1`; `::1` or
+    !! * `host`: address or name to listen on (default `127.0.0.1`; `::1` or
     !!   `::` for IPv6, `0.0.0.0` for every IPv4 interface)
     !! * `port`: port to listen on (default 7000; 0 lets the OS choose)
     !! * `max_clients`: stop after serving this many clients (default 0: never)
     !!
     !! Prints `listening on <address>` once it is ready, then one line per client.
+    !! Shows `create_server`, which sets the usual options (`SO_REUSEADDR`
+    !! except on Windows) and picks IPv6 for an IPv6 host.
 
     use, intrinsic :: iso_fortran_env, only: output_unit
     use socket_fortran
@@ -25,17 +27,10 @@ program tcp_echo_server
     integer :: max_clients
     integer :: served
     integer :: n
-    integer :: family
 
     call get_arguments(host, port, max_clients)
-    family = AF_INET
-    if (index(host, ":") > 0) family = AF_INET6
 
-    call socket(server, family, SOCK_STREAM)
-    ! let a restarted server reuse the port at once (on Windows this option means something else)
-    if (.not. SF_IS_WINDOWS) call server%setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
-    call server%bind(host, port)
-    call server%listen()
+    call create_server(server, host, port)
     call server%getsockname(addr)
     write (output_unit, "(a)") "listening on "//addr%to_string()
     flush (output_unit)

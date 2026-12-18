@@ -7,6 +7,10 @@
  * Keep the names in the same order as the .inc files.
  */
 
+#ifndef _WIN32
+#define _GNU_SOURCE /* glibc: EAI_NODATA and EAI_ADDRFAMILY */
+#endif
+
 #include <stddef.h>
 #include <stdio.h>
 
@@ -16,6 +20,7 @@
 #else
 #include <errno.h>
 #include <fcntl.h>
+#include <netdb.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #endif
@@ -50,6 +55,10 @@ int main(void)
     DUMP("SO_TYPE", SO_TYPE);
     DUMP("SO_ERROR", SO_ERROR);
     DUMP("SO_KEEPALIVE", SO_KEEPALIVE);
+#ifdef SO_REUSEPORT
+    DUMP("SO_REUSEPORT", SO_REUSEPORT);
+#endif
+    DUMP("IPV6_V6ONLY", IPV6_V6ONLY);
 
 #ifdef _WIN32
     DUMP("SHUT_RD", SD_RECEIVE);
@@ -86,6 +95,56 @@ int main(void)
     DUMP("OFFSET_SIN6_FLOWINFO", offsetof(struct sockaddr_in6, sin6_flowinfo));
     DUMP("OFFSET_SIN6_ADDR", offsetof(struct sockaddr_in6, sin6_addr));
     DUMP("OFFSET_SIN6_SCOPE_ID", offsetof(struct sockaddr_in6, sin6_scope_id));
+
+    /* getaddrinfo / getnameinfo */
+    DUMP("AI_PASSIVE", AI_PASSIVE);
+    DUMP("AI_CANONNAME", AI_CANONNAME);
+    DUMP("AI_NUMERICHOST", AI_NUMERICHOST);
+    DUMP("AI_NUMERICSERV", AI_NUMERICSERV);
+    DUMP("AI_V4MAPPED", AI_V4MAPPED);
+    DUMP("AI_ALL", AI_ALL);
+    DUMP("AI_ADDRCONFIG", AI_ADDRCONFIG);
+    DUMP("NI_NUMERICHOST", NI_NUMERICHOST);
+    DUMP("NI_NUMERICSERV", NI_NUMERICSERV);
+    DUMP("NI_NOFQDN", NI_NOFQDN);
+    DUMP("NI_NAMEREQD", NI_NAMEREQD);
+    DUMP("NI_DGRAM", NI_DGRAM);
+    DUMP("NI_MAXHOST", NI_MAXHOST);
+    DUMP("NI_MAXSERV", NI_MAXSERV);
+    DUMP("SIZEOF_ADDRINFO", sizeof(struct addrinfo));
+    DUMP("SIZEOF_AI_ADDRLEN", sizeof(((struct addrinfo *)0)->ai_addrlen));
+    DUMP("OFFSET_AI_FLAGS", offsetof(struct addrinfo, ai_flags));
+    DUMP("OFFSET_AI_FAMILY", offsetof(struct addrinfo, ai_family));
+    DUMP("OFFSET_AI_SOCKTYPE", offsetof(struct addrinfo, ai_socktype));
+    DUMP("OFFSET_AI_PROTOCOL", offsetof(struct addrinfo, ai_protocol));
+    DUMP("OFFSET_AI_ADDRLEN", offsetof(struct addrinfo, ai_addrlen));
+    DUMP("OFFSET_AI_CANONNAME", offsetof(struct addrinfo, ai_canonname));
+    DUMP("OFFSET_AI_ADDR", offsetof(struct addrinfo, ai_addr));
+    DUMP("OFFSET_AI_NEXT", offsetof(struct addrinfo, ai_next));
+
+    /* getaddrinfo error codes (EAI_* on POSIX, WSA* on Windows) */
+    DUMP("OS_EAI_AGAIN", EAI_AGAIN);
+    DUMP("OS_EAI_BADFLAGS", EAI_BADFLAGS);
+    DUMP("OS_EAI_FAIL", EAI_FAIL);
+    DUMP("OS_EAI_FAMILY", EAI_FAMILY);
+    DUMP("OS_EAI_MEMORY", EAI_MEMORY);
+    DUMP("OS_EAI_NONAME", EAI_NONAME);
+    DUMP("OS_EAI_SERVICE", EAI_SERVICE);
+    DUMP("OS_EAI_SOCKTYPE", EAI_SOCKTYPE);
+#ifdef _WIN32
+    /* getaddrinfo reports "name exists, but has no address" as WSANO_DATA;
+       the header's EAI_NODATA is an alias of EAI_NONAME */
+    DUMP("OS_EAI_NODATA", WSANO_DATA);
+#else
+#ifdef EAI_NODATA
+    DUMP("OS_EAI_NODATA", EAI_NODATA);
+#endif
+#ifdef EAI_ADDRFAMILY
+    DUMP("OS_EAI_ADDRFAMILY", EAI_ADDRFAMILY);
+#endif
+    DUMP("OS_EAI_SYSTEM", EAI_SYSTEM);
+    DUMP("OS_EAI_OVERFLOW", EAI_OVERFLOW);
+#endif
 
 #ifdef _WIN32
     DUMP("FIONBIO", (long)FIONBIO); /* u_long in the header; Fortran holds it as a signed 32-bit long */

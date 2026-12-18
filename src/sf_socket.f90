@@ -4,7 +4,9 @@ module sf_socket
     !!
     !! Data arguments are either `character(len=*)` or `integer(int8)` arrays;
     !! each operation is a generic with one specific per type. Addresses are
-    !! given either as a `sockaddr_type` or as a numeric `host` and `port`.
+    !! given either as a `sockaddr_type` or as a `host` and `port`; a host
+    !! name is resolved with `getaddrinfo` and its first address is used, as
+    !! in Python.
     !! Timeouts and non-blocking mode follow in Phase 3 (see plan.md).
 
     use iso_c_binding, only: c_int, c_int64_t, c_ptr, c_loc, c_null_ptr
@@ -16,7 +18,8 @@ module sf_socket
                         sf_os_setsockopt_int, sf_os_set_inheritable, sf_os_get_inheritable
     use sf_errors, only: socket_error_type, sf_raise, sf_raise_os, sf_forward, SF_EINVAL, &
                          SF_ECLOSED, SF_KIND_INVALID_ARG, SF_KIND_CLOSED
-    use sf_sockaddr, only: sockaddr_type, make_sockaddr, SOCKADDR_STORAGE_SIZE
+    use sf_sockaddr, only: sockaddr_type, SOCKADDR_STORAGE_SIZE
+    use sf_resolver, only: sf_resolve_address
 
     implicit none
 
@@ -48,13 +51,13 @@ module sf_socket
         procedure :: get_inheritable => socket_get_inheritable !! true if child processes inherit the socket
         procedure :: set_inheritable => socket_set_inheritable !! let child processes inherit the socket or not
         procedure, private :: bind_addr => socket_bind_addr !! `bind` to a `sockaddr_type`
-        procedure, private :: bind_host => socket_bind_host !! `bind` to a numeric host and a port
+        procedure, private :: bind_host => socket_bind_host !! `bind` to a host and a port
         generic :: bind => bind_addr, bind_host !! bind the socket to a local address
         procedure, private :: connect_addr => socket_connect_addr !! `connect` to a `sockaddr_type`
-        procedure, private :: connect_host => socket_connect_host !! `connect` to a numeric host and a port
+        procedure, private :: connect_host => socket_connect_host !! `connect` to a host and a port
         generic :: connect => connect_addr, connect_host !! connect to a remote address
         procedure, private :: connect_ex_addr => socket_connect_ex_addr !! `connect_ex` to a `sockaddr_type`
-        procedure, private :: connect_ex_host => socket_connect_ex_host !! `connect_ex` to a numeric host and a port
+        procedure, private :: connect_ex_host => socket_connect_ex_host !! `connect_ex` to a host and a port
         generic :: connect_ex => connect_ex_addr, connect_ex_host !! connect, returning the error code
         procedure, private :: send_char => socket_send_char !! `send` of a character string
         procedure, private :: send_bytes => socket_send_bytes !! `send` of a byte array
@@ -209,9 +212,10 @@ contains
     end subroutine require_open
 
     subroutine host_address(me, host, port, addr, ok, err)
-        !! Build the address for `host`:`port` in the socket's own family.
+        !! Build the address for `host`:`port` in the socket's own family,
+        !! resolving a host name (see `sf_resolve_address`).
         class(socket_type), intent(in) :: me !! the socket (its family selects IPv4 or IPv6)
-        character(len=*), intent(in) :: host !! numeric host address, or `""` for any address
+        character(len=*), intent(in) :: host !! host name or numeric address, or `""` for any address
         integer, intent(in) :: port !! port number, 0-65535
         type(sockaddr_type), intent(out) :: addr !! the address
         logical, intent(out) :: ok !! true on success
@@ -227,7 +231,7 @@ contains
                 return
             end if
         end if
-        call make_sockaddr(addr, host, port, family=me%family, err=local)
+        call sf_resolve_address(addr, host, port, me%family, local)
         if (.not. local%ok()) then
             call sf_forward(err, local)
             return
@@ -255,11 +259,12 @@ contains
     end subroutine socket_bind_addr
 
     subroutine socket_bind_host(me, host, port, err)
-        !! Bind the socket to a numeric host and a port (Python
-        !! `socket.bind((host, port))`). `host = ""` means any address; port
-        !! 0 lets the OS choose a free port (see `getsockname`).
+        !! Bind the socket to a host and a port (Python
+        !! `socket.bind((host, port))`). `host = ""` means any address and
+        !! `"<broadcast>"` the IPv4 broadcast address; a name is resolved.
+        !! Port 0 lets the OS choose a free port (see `getsockname`).
         class(socket_type), intent(inout) :: me !! the socket
-        character(len=*), intent(in) :: host !! numeric host address, or `""` for any address
+        character(len=*), intent(in) :: host !! host name or numeric address, or `""` for any address
         integer, intent(in) :: port !! port number, 0-65535
         type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
 
@@ -337,10 +342,11 @@ contains
     end subroutine socket_connect_addr
 
     subroutine socket_connect_host(me, host, port, err)
-        !! Connect to a numeric host and a port (Python
-        !! `socket.connect((host, port))`). Host names are not resolved yet.
+        !! Connect to a host and a port (Python `socket.connect((host, port))`).
+        !! A host name is resolved in the socket's family and the first
+        !! address is used; `create_connection` tries every address instead.
         class(socket_type), intent(inout) :: me !! the socket
-        character(len=*), intent(in) :: host !! numeric host address
+        character(len=*), intent(in) :: host !! host name or numeric address
         integer, intent(in) :: port !! port number, 0-65535
         type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
 
@@ -370,8 +376,9 @@ contains
     function socket_connect_ex_host(me, host, port) result(code)
         !! Connect like `connect`, but return the portable error code instead
         !! of reporting an error (Python `socket.connect_ex((host, port))`).
+        !! A failed name lookup also returns its code (`SF_EAI_*`).
         class(socket_type), intent(inout) :: me !! the socket
-        character(len=*), intent(in) :: host !! numeric host address
+        character(len=*), intent(in) :: host !! host name or numeric address
         integer, intent(in) :: port !! port number, 0-65535
         integer :: code !! `SF_OK` on success, otherwise an `SF_E*` code
 
@@ -779,11 +786,11 @@ contains
     end subroutine socket_sendto_bytes_addr
 
     subroutine socket_sendto_char_host(me, data, host, port, nsent, flags, err)
-        !! Send a string as one datagram to a numeric host and a port (Python
-        !! `socket.sendto(data, (host, port))`).
+        !! Send a string as one datagram to a host and a port (Python
+        !! `socket.sendto(data, (host, port))`). A host name is resolved.
         class(socket_type), intent(inout) :: me !! the socket
         character(len=*), intent(in), target :: data !! the data
-        character(len=*), intent(in) :: host !! numeric host address
+        character(len=*), intent(in) :: host !! host name or numeric address
         integer, intent(in) :: port !! port number, 0-65535
         integer, intent(out), optional :: nsent !! number of bytes sent
         integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
@@ -801,11 +808,11 @@ contains
     end subroutine socket_sendto_char_host
 
     subroutine socket_sendto_bytes_host(me, data, host, port, nsent, flags, err)
-        !! Send a byte array as one datagram to a numeric host and a port
-        !! (Python `socket.sendto(data, (host, port))`).
+        !! Send a byte array as one datagram to a host and a port (Python
+        !! `socket.sendto(data, (host, port))`). A host name is resolved.
         class(socket_type), intent(inout) :: me !! the socket
         integer(int8), intent(in), target, contiguous :: data(:) !! the data
-        character(len=*), intent(in) :: host !! numeric host address
+        character(len=*), intent(in) :: host !! host name or numeric address
         integer, intent(in) :: port !! port number, 0-65535
         integer, intent(out), optional :: nsent !! number of bytes sent
         integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
