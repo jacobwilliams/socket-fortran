@@ -63,6 +63,7 @@ These came from short experiments run before writing this plan. They drive sever
 | F12 | LFortran 0.71 passes every Phase 0 test on macOS, given `--realloc-lhs-arrays` (standard reallocation on assignment) and `LFORTRAN_LINKER=gcc` (its bundled lld cannot read the macOS SDK). | Both are set (fpm `platform` feature, pixi `lfortran` env). LFortran is not tested in CI. |
 | F13 | A downstream fpm project that depends on socket-fortran by path gets `SF_<OS>` from socket-fortran's `default` profile. | Phase 0 prototype 2 passes: users need no flags. |
 | F14 | fpm 0.14 cannot combine a top-level `[build]` table with a feature variant that sets `build` (here `platform.windows.build.link`): it fails with "build configuration can only be specified in one feature variant". Found by the first Windows CI run; reproduced on macOS with a dummy `platform.macos.build.link`. | `fpm.toml` has no top-level `[build]` table. fpm's defaults (auto-discovered tests and examples) are what we want. Any future `build` setting must go in a feature, not at the top level. |
+| F15 | The first Windows ifx CI run found two problems. (a) fpm formats the package's macros for the Fortran compiler and also passes them to the C compiler, so with ifx on Windows conda's `clang` got `/DSF_WINDOWS` and read it as a file name. (b) ifx could not find its intrinsic modules (`iso_c_binding`): the conda ifx activation adds their folder to `FFLAGS`, but fpm reads only `FPM_FFLAGS`. | In the `ifx` win-64 environment: `FPM_CC = "cl"` (MSVC, decided 2026-12-17), which accepts `/D`, `-c` and `-I`. Risk: fpm names the object file with `-o`, which cl deprecates (it uses `/Fo`), so cl may write the object somewhere fpm does not look. If CI shows that, the fallback is `clang-cl` (MSVC-compatible, accepts `-o`, also in the env). Also `FPM_FFLAGS` adds `-I"%CONDA_PREFIX%\opt\compiler\include\intel64"`. Not yet confirmed by CI. |
 
 ---
 
@@ -440,7 +441,7 @@ The file itself is the reference; this is a summary.
   | Environment | Fortran | C | Platforms |
   |---|---|---|---|
   | `default` | gfortran 16.2 | gcc | all |
-  | `ifx` | ifx 2026.2 | gcc (Linux), clang (Windows) | linux-64, win-64 |
+  | `ifx` | ifx 2026.2 | gcc (Linux), MSVC `cl` (Windows) | linux-64, win-64 |
 
   `default` also contains the dev tools (fprettify, FORD). The `flang` and `lfortran` environments and the linux-aarch64 platform were removed on 2026-12-17 (§12, decision 8). The fpm flags for flang and LFortran stay in `fpm.toml`.
 - **Tasks:**
@@ -584,7 +585,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 - **Prototypes:**
   1. [~] fpm `include-dir` with `.inc` files: works with gfortran and LFortran on macOS. Linux and Windows (gfortran, ifx) are pending CI.
   2. [x] A dependency's `default` profile applies downstream (F13).
-  3. [~] `FPM_CC` per compiler: gcc with gfortran and LFortran works on macOS. ifx with clang on Windows is pending CI.
+  3. [~] `FPM_CC` per compiler: gcc with gfortran and LFortran works on macOS. ifx with MSVC `cl` on Windows is pending CI (F15).
   4. [ ] `ws2_32` linking with gfortran (MinGW) and ifx (MSVC): pending Windows CI.
 - **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket. Remaining: fix whatever the Linux and Windows cells report.
 
