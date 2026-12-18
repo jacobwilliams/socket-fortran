@@ -23,9 +23,14 @@ Fortran example on one end and Python on the other, over loopback:
   * UDP discovery (`udp_broadcast_discovery`), both ways, sent to 127.0.0.1
     (broadcast delivery depends on the runner's network)
   * the `sim_dashboard` demo (demo/sim_dashboard, its own fpm package): its
-    page, plot, JSON status and Server-Sent Events stream, read with
-    `http.client` while a stalled request, a subscriber that never reads and
-    a slow reader of the plot stay connected
+    page, plot, JSON status, controls (pause, resume, restart) and
+    Server-Sent Events stream, read with `http.client` while a stalled
+    request, a subscriber that never reads and a slow reader of the plot
+    stay connected
+  * the `http_job_server` example (the HTTP server module): its page, jobs
+    started by form and query string and polled to their results, progress
+    events, errors, `HEAD`, the `Date` header, and one keep-alive
+    connection for all of it, with `http.client`
 
 Builds the examples and the demo with `fpm build` first. Exits with status 1
 if any case fails.
@@ -33,10 +38,12 @@ if any case fails.
 
 from __future__ import annotations
 
+import email.utils
 import functools
 import http.client
 import http.server
 import json
+import math
 import os
 import pathlib
 import re
@@ -46,6 +53,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from typing import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -283,11 +291,12 @@ def http_until_close(family: int, host: str) -> None:
         raise AssertionError(f"body missing: {output[-200:]!r}")
 
 
-def http_get_raw(port: int, path: str) -> tuple[int, str, str]:
-    """GET `path` from 127.0.0.1:`port`; return the status, content type and body."""
+def http_get_raw(port: int, path: str, method: str = "GET", body: str | None = None) -> tuple[int, str, str]:
+    """Send one request to 127.0.0.1:`port`; return the status, content type and body."""
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=TIMEOUT)
+    headers = {"Content-Type": "application/x-www-form-urlencoded"} if body is not None else {}
     try:
-        conn.request("GET", path)
+        conn.request(method, path, body=body, headers=headers)
         resp = conn.getresponse()
         return resp.status, resp.getheader("Content-Type", ""), resp.read().decode()
     finally:
@@ -319,7 +328,7 @@ def sim_dashboard(family: int, host: str) -> None:
         slow.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
         slow.settimeout(TIMEOUT)
         slow.connect(("127.0.0.1", port))
-        slow.sendall(b"GET /plot.svg HTTP/1.1\r\nHost: x\r\n\r\n")
+        slow.sendall(b"GET /plot.svg HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
 
         status, ctype, body = http_get_raw(port, "/")
         if status != 200 or not ctype.startswith("text/html") or "EventSource('/events')" not in body:
@@ -334,6 +343,24 @@ def sim_dashboard(family: int, host: str) -> None:
         status, _, _ = http_get_raw(port, "/missing")
         if status != 404:
             raise AssertionError(f"/missing gave {status}, expected 404")
+
+        # the controls: pause stops the frames, resume starts them again
+        status, _, body = http_get_raw(port, "/pause", "POST")
+        if status != 200 or not json.loads(body)["paused"]:
+            raise AssertionError(f"pause gave {status} {body!r}")
+        frame = json.loads(http_get_raw(port, "/status")[2])["frame"]
+        time.sleep(0.3)
+        if json.loads(http_get_raw(port, "/status")[2])["frame"] != frame:
+            raise AssertionError("frames went on while paused")
+        status, _, body = http_get_raw(port, "/restart", "POST", "preset=bogus")
+        if status != 400 or "unknown preset" not in body:
+            raise AssertionError(f"a bad preset gave {status} {body!r}")
+        status, _, _ = http_get_raw(port, "/pause")
+        if status != 405:
+            raise AssertionError(f"GET /pause gave {status}, expected 405")
+        status, _, body = http_get_raw(port, "/resume", "POST")
+        if status != 200 or json.loads(body)["paused"]:
+            raise AssertionError(f"resume gave {status} {body!r}")
 
         reply = read_slowly(slow)
         head, _, svg = reply.partition(b"\r\n\r\n")
@@ -367,6 +394,86 @@ def sim_dashboard(family: int, host: str) -> None:
         lazy.close()
         slow.close()
     finish(proc, "sim_dashboard")
+
+
+def http_jobs(family: int, host: str) -> None:
+    """The http_job_server example: socket_fortran_http driven by `http.client`."""
+    del family, host
+    proc, port = start_process(["0", "2"], "http_job_server")
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=TIMEOUT)
+    events = http.client.HTTPConnection("127.0.0.1", port, timeout=TIMEOUT)
+    try:
+        def call(method: str, path: str, body: str | None = None,
+                 headers: dict[str, str] | None = None) -> tuple[http.client.HTTPResponse, bytes]:
+            conn.request(method, path, body=body, headers=headers or {})
+            resp = conn.getresponse()
+            return resp, resp.read()
+
+        resp, page = call("GET", "/")
+        if resp.status != 200 or "text/html" not in resp.getheader("Content-Type", "") \
+                or b"EventSource('/events')" not in page:
+            raise AssertionError(f"bad page: {resp.status} {page[:100]!r}")
+        date = email.utils.parsedate_to_datetime(resp.getheader("Date", ""))
+        skew = abs(date.timestamp() - time.time())
+        if skew > 120:
+            raise AssertionError(f"Date header {resp.getheader('Date')!r} is {skew:.0f} s off")
+        sock = conn.sock  # every request below must reuse this keep-alive connection
+        resp, body = call("HEAD", "/")
+        if resp.status != 200 or body or resp.getheader("Content-Length") != str(len(page)):
+            raise AssertionError(f"bad HEAD: {resp.status} {resp.getheader('Content-Length')} {body!r}")
+
+        events.request("GET", "/events")
+        stream = events.getresponse()
+        if stream.status != 200 or stream.getheader("Content-Type") != "text/event-stream":
+            raise AssertionError(f"bad event stream: {stream.status} {stream.getheader('Content-Type')!r}")
+
+        resp, body = call("POST", "/jobs", "samples=2000000&seed=7",
+                          {"Content-Type": "application/x-www-form-urlencoded"})
+        if resp.status != 202 or json.loads(body) != {"id": 1} or resp.getheader("Location") != "/jobs/1":
+            raise AssertionError(f"bad job start: {resp.status} {body!r}")
+        deadline = time.time() + TIMEOUT
+        while True:
+            resp, body = call("GET", "/jobs/1")
+            job = json.loads(body)
+            if job["state"] == "finished":
+                break
+            if time.time() > deadline:
+                raise AssertionError(f"job 1 did not finish: {job}")
+            time.sleep(0.05)
+        if job["done"] != 2000000 or abs(job["estimate"] - math.pi) > 0.01:
+            raise AssertionError(f"bad result: {job}")
+
+        resp, body = call("POST", "/jobs?samples=abc")
+        if resp.status != 400 or b"not an integer" not in body:
+            raise AssertionError(f"bad parameter gave {resp.status} {body!r}")
+        resp, body = call("GET", "/jobs/99")
+        if resp.status != 404:
+            raise AssertionError(f"/jobs/99 gave {resp.status}")
+        resp, body = call("DELETE", "/jobs")
+        if resp.status != 405 or resp.getheader("Allow") != "GET, HEAD, POST":
+            raise AssertionError(f"DELETE gave {resp.status}, Allow {resp.getheader('Allow')!r}")
+        resp, body = call("POST", "/jobs?samples=300000")
+        if resp.status != 202 or json.loads(body) != {"id": 2}:
+            raise AssertionError(f"bad second job start: {resp.status} {body!r}")
+        if conn.sock is not sock:
+            raise AssertionError("http.client had to reconnect: the connection was not kept alive")
+
+        seen: dict[int, list[dict[str, object]]] = {1: [], 2: []}
+        while not seen[2] or seen[2][-1]["state"] != "finished":
+            line = stream.readline()
+            if not line:
+                raise AssertionError(f"event stream ended early: {seen}")
+            if line.startswith(b"data: "):
+                job = json.loads(line[6:])
+                seen[job["id"]].append(job)
+        for jobs in seen.values():
+            done = [j["done"] for j in jobs]
+            if done != sorted(done) or jobs[-1]["state"] != "finished":
+                raise AssertionError(f"bad progress events: {jobs}")
+    finally:
+        conn.close()
+        events.close()
+    finish(proc, "http_job_server")
 
 
 def resolve_localhost(family: int, host: str) -> None:
@@ -706,7 +813,8 @@ def main() -> int:
     cases += [
         ("HTTP IPv4: raw Python server, chunked body", http_chunked, socket.AF_INET, "127.0.0.1"),
         ("HTTP IPv4: raw Python server, body until close", http_until_close, socket.AF_INET, "127.0.0.1"),
-        ("Dashboard: sim_dashboard page, plot, status and events", sim_dashboard, socket.AF_INET, ""),
+        ("Dashboard: sim_dashboard page, plot, status, controls and events", sim_dashboard, socket.AF_INET, ""),
+        ("HTTP server: http_job_server with http.client", http_jobs, socket.AF_INET, ""),
         ("Discovery IPv4: Fortran server, Python client", discovery_fortran_server, socket.AF_INET, ""),
         ("Discovery IPv4: Python server, Fortran client", discovery_python_server, socket.AF_INET, ""),
     ]

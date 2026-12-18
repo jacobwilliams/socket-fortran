@@ -28,7 +28,7 @@ A modern Fortran (F2018) library for BSD sockets and Winsock2. It runs on Linux,
 ### Non-goals (for 1.0)
 
 - TLS/SSL. It cannot be done in pure Fortran; a separate `socket-fortran-tls` package could bind OpenSSL later.
-- HTTP, WebSocket or other protocol libraries. Small examples only.
+- HTTP clients, WebSocket and other protocol libraries. Small examples only. The exception, decided on 2026-12-18 (§12, decision 9), is a small HTTP/1.1 *server*, in its own module (§6.7). It lets a running program serve a browser or scripts on the same machine.
 - Async runtime or coroutines. `selector_type` is the supported concurrency primitive.
 - `epoll`, `kqueue` and IOCP backends. `poll` (`select` on Windows) is enough at the scale Fortran codes need. These backends may come after 1.0 (§11).
 - `sendmsg`/`recvmsg` with ancillary data, fd passing, raw sockets and packet capture.
@@ -204,6 +204,8 @@ src/
   sf_stream.f90            socket_stream_type: buffered read_line / read_until / read_exact / write
   sf_bytes.f90             network byte-order pack/unpack for int16/32/64, real32/64
   sf_helpers.f90           create_connection, create_server, socketpair, has_ipv6, ...
+  sf_http.f90              http_server_type, http_request_type: the HTTP/1.1 server subset (§6.7)
+  socket_fortran_http.f90  `use socket_fortran_http`: the HTTP server's public API (not in the umbrella)
 test/                      test-drive suites (§8)
 example/                   runnable examples (§9)
 tools/abi_check/           dev-only C dumper + compare script (§8.3); not part of the library
@@ -211,7 +213,7 @@ docs/                      FORD project file and pages
 .github/workflows/ci.yml
 ```
 
-Dependencies only point downward: `kinds → platform → c_api → errors/cstrings → sockaddr → resolver/options → socket → selector/stream/helpers → umbrella`. (`socket` uses the resolver for `bind`, `connect` and `sendto` with host names.)
+Dependencies only point downward: `kinds → platform → c_api → errors/cstrings → sockaddr → resolver/options → socket → selector/stream/helpers → umbrella`. `sf_http` sits on top of `socket`, `selector`, `stream` and `helpers`; only `socket_fortran_http` uses it. (`socket` uses the resolver for `bind`, `connect` and `sendto` with host names.)
 
 ### 5.2 Main public types
 
@@ -433,6 +435,96 @@ End of stream: with the optional `eof` argument, a stream that ends before an it
 
 This makes text protocols (SMTP-, Redis- or HTTP-style) and length-prefixed binary framing easy to write.
 
+### 6.7 HTTP server (`socket_fortran_http`)
+
+Added on 2026-12-18 (§12, decision 9). This is an HTTP/1.1 server subset for a program (typically a simulation) that serves a browser or scripts on the same machine, for dashboards, controls and job APIs. It is a separate module: programs `use socket_fortran_http`, and the umbrella `socket_fortran` does not export it. It is pure Fortran on top of `socket_type`, `selector_type` and `socket_stream_type`, with no new C.
+
+**A polling API.** The server never calls back into the program. The program calls `serve` from its own loop. Complete requests wait in a queue; the program takes them with `next_request` and answers each one, at once or later. Handlers are ordinary code in the program, so they can use its variables directly:
+
+```fortran
+use socket_fortran, only: dp
+use socket_fortran_http
+type(http_server_type) :: http
+type(http_request_type) :: req
+
+call http%listen("127.0.0.1", 8080)
+do
+    call advance()                          ! one step of the simulation
+    call http%serve(0.0_dp)                 ! network I/O; never waits
+    do while (http%next_request(req))
+        select case (req%path)
+        case ("/status")
+            call http%reply(req, status_json(), content_type="application/json")
+        case ("/run")
+            call req%get_param("steps", steps)   ! unchanged if absent
+            call start_run(steps)
+            call http%reply(req, '{"started":true}', status=202, content_type="application/json")
+        case ("/events")
+            call http%start_events(req)
+        case default
+            call http%reply(req, "not found", status=404)
+        end select
+    end do
+    call http%send_event(progress_json())   ! to every /events subscriber
+end do
+```
+
+**`http_server_type`:**
+- `listen(host, port [, backlog, err])`, `port()`, `close()`
+- `serve(timeout [, err])`
+- `next_request(req)`, a logical function
+- `reply(req, body [, status, content_type, headers, err])`
+- `start_events(req [, retry, err])`
+- `send_event(data [, event, id, path, to])`
+- `subscribers([path])`
+
+Its limits are public components with defaults:
+- `max_body`: 1 MiB
+- `max_line`: 8 KiB
+- `max_headers`: 100
+- `max_connections`: 256
+- `max_backlog`: 4 MiB, the queued output allowed for one event subscriber
+
+**`http_request_type`:**
+- fields: `method`, `target`, `path` (percent-decoded), `query`, `version`, `body`, `peer`, and `headers(:)`, each an `http_header_type` with a `name` and a `value`
+- `header(name)`, case-insensitive
+- `param(name [, default])`
+- `get_param(name, value [, found, err])`, generic for `character`, `integer`, `real(dp)` and `logical`. It reads the query string and an `application/x-www-form-urlencoded` body. An absent parameter leaves `value` unchanged. A value that does not convert is an `SF_EINVAL` error, so a program should pass `err` and answer 400.
+
+**How it behaves:**
+- **`serve(timeout)`** accepts connections, reads and parses requests, and sends replies for up to `timeout` seconds. It returns early once a request is waiting. `serve(0.0_dp)` does what can be done now and returns; this is the call to put between simulation steps.
+- **Late replies.** A request can be answered later. This is the job pattern: reply 202 with a job id, then report progress through events. While a request waits for its reply, its connection is not read.
+- **Clients that have gone.** A reply to a client that has disconnected is dropped silently, because a browser closing a tab must never stop the program. Replying twice to one request is an error (`SF_EINVAL`).
+- **Send queues.** Replies go into a queue for each connection and are sent as the socket takes them, so a large reply or a slow client never blocks the program. An event subscriber whose queue grows past `max_backlog` is dropped; browsers reconnect on their own.
+- **Server-Sent Events.** `start_events` answers a request with a `text/event-stream` that stays open. `send_event` sends to every subscriber, to the subscribers of one `path`, or to one subscriber (`to=req`). Data with several lines is split into several `data:` lines.
+
+**HTTP that the module handles:**
+- the request line and headers, within `max_line` and `max_headers`
+- request bodies with `Content-Length`, within `max_body`
+- keep-alive for HTTP/1.1, with pipelined requests answered in order
+- `Connection: close`, and HTTP/1.0, which is closed after the reply
+- `Expect: 100-continue`
+- `HEAD` (the headers only)
+- no body for 204 and 304
+- a `Date` header in UTC
+
+Bad requests get an automatic error reply and are closed, and the program never sees them:
+- 400 for a malformed request
+- 413 for a body over `max_body`
+- 431 for headers over `max_line` or `max_headers`
+- 501 for a request with `Transfer-Encoding`
+- 505 for a version that is not HTTP/1.x
+
+**Not in scope:**
+- TLS: put a reverse proxy in front, or use the TLS companion package when it exists
+- chunked request bodies
+- JSON parsing: the program parses `req%body` itself, for example with json-fortran
+- HTTP/2 and WebSocket
+- idle timeouts for keep-alive connections
+- sharing a selector that the program owns
+
+Listen on 127.0.0.1 unless the program authenticates requests, because anyone who can reach the port can drive the program.
+
 ### 6.6 Example of the target API
 
 ```fortran
@@ -558,6 +650,7 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 | `test_stream` | moving the socket in, and creation errors; `read_line` across packet boundaries and across a timeout; `CRLF` handling; `read_exact` with short reads; EOF mid-line and mid-record (`eof`, `SF_EOF`); `read_until` with a delimiter split between reads; `max_len`; `read_available`; write buffering; binary records with `pack_network`; `close` |
 | `test_errors` | each portable code maps from the platform code; messages are non-empty. The `error stop` path is `test/check_error_stop.f90`, a separate test program that runs itself with the argument `child`, where `socket` fails without `err`, and expects a non-zero exit status and the library's message |
 | `test_socketpair` | native (`AF_UNIX`, stream and datagram) and emulated (`AF_INET`, `AF_INET6`) pairs; default timeout; invalid arguments |
+| `test_http` | requests over loopback from raw sockets in the same thread. Covers: request line, headers, query and form parameters and percent-decoding; typed `get_param`; bodies split across reads; keep-alive and pipelining; HTTP/1.0; `HEAD`; 204; `Expect: 100-continue`; the automatic 400, 413, 431, 501 and 505 replies; late replies, a reply after the client has gone, and a second reply; a reply larger than the socket buffers; Server-Sent Events to all, by path and to one subscriber; dropping a departed subscriber; `close` |
 
 ### 8.2 Python interop (`pixi run interop`)
 
@@ -573,7 +666,9 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 - `binary_protocol`: framed big-endian `real64` records packed with Python's `struct`, both ways, over IPv4 and IPv6, to check byte order and framing (Phase 5)
 - `http_get` against a raw Python server that sends a chunked body, and a body that ends at close, in 7-byte pieces (Phase 5)
 - `udp_broadcast_discovery`, both ways, sent to 127.0.0.1 (Phase 5)
-- the `sim_dashboard` demo (§9): its page, `/plot.svg`, `/status` and a 404 with `http.client`, then its event stream to the final event, while three connections stay open: a stalled request, an event subscriber that never reads, and a reader of the plot that waits before reading in small pieces (Phase 5)
+- the `sim_dashboard` demo (§9): its page, `/plot.svg`, `/status`, a 404 and the controls (pause stops the frames, resume, a bad preset gets 400, `GET /pause` gets 405) with `http.client`, then its event stream to the final event, while three connections stay open: a stalled request, an event subscriber that never reads, and a reader of the plot that waits before reading in small pieces (Phase 5)
+
+- `http_job_server` (§6.7) through `http.client` and `urllib`. Covers: the page; jobs started with a form `POST` and a query string; polling a job to its result; progress events; 400, 404 and 405; several requests on one keep-alive connection; `HEAD`; and the `Date` header compared with the clock (Phase 5b)
 
 This checks real wire compatibility with an independent implementation.
 
@@ -618,6 +713,7 @@ All examples are built in CI.
     Everything is non-blocking through the selector, and replies go out through a queue for each connection.
 
     The demo is a separate fpm package (`pixi run dashboard`), with dependencies on socket-fortran by path and on [fplotlib](https://github.com/fortran-lang/fplotlib). It is separate because fpm also compiles dev-dependencies under `fpm test --profile dev`, and fplotlib fails the strict flags (`-std=f2018 -Werror`: more than 255 continuation lines, unused variables). The interop runner builds it, so CI builds fplotlib on every cell, including Windows with ifx, which fplotlib's own CI does not cover.
+12. `http_job_server` (Phase 5b): a browser interface to a computation, built on `socket_fortran_http`. Pressing a button starts a job (a Monte Carlo estimate of pi, in chunks between `serve` calls), progress arrives as events, and the result comes back as JSON. It shows the polling API, late replies and the job pattern.
 
 ---
 
@@ -753,6 +849,25 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 - Full Python interop suite.
 - **Done when:** all of §8 and §9 pass.
 
+### Phase 5b: HTTP server module
+
+Added on 2026-12-18 (§12, decision 9).
+
+**Status (2026-12-18): implemented; waiting for CI.** Locally on macOS: 152 tests with strict and default flags (15 of them in `test_http`; the same 2 skipped as before), the `error stop` check, the ABI check, and 26 Python interop cases.
+
+- [x] `sf_http` and `socket_fortran_http` (§6.7): `http_server_type`, `http_request_type`, `http_header_type`. Pure Fortran, with no new C.
+- [x] `test_http` suite (§8.1): 15 tests
+- [x] Example `http_job_server`, and its interop case (§8.2)
+- [x] `sim_dashboard` rewritten on `socket_fortran_http`, with buttons that pause, resume and restart the run (presets `mitosis`, `coral` and `pulsing`). The server code in the demo went from about 200 lines to about 70.
+- [x] README (a usage section, the example, the demo), CONTRIBUTING and the FORD front page
+- **Implementation notes:**
+  - Each connection's output is an explicit buffer with first and last positions. Data is appended by substring assignment, and the buffer grows by allocating and copying, so a large reply never passes through a temporary that ifx would put on the 1 MiB Windows stack (F26). For the same reason, a reply's header and body are queued separately, not concatenated.
+  - A request whose reply the program has not sent yet takes its connection out of the selector, so nothing is read from it meanwhile. A client that leaves during that time is noticed only when the reply is sent.
+  - Pipelined requests stay in the stream's buffer, which the selector does not see. `serve` reads them first, on every round.
+  - Accepted connections get `TCP_NODELAY`, so small replies and events go out at once.
+  - The `Date` header comes from `date_and_time` and its UTC offset. The interop case checks it against the clock.
+- **Done when:** `test_http` passes with strict and default flags on every CI cell, and the interop cases pass.
+
 ### Phase 6: documentation and 1.0
 
 - FORD API docs published to GitHub Pages. Guides:
@@ -801,3 +916,4 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 6. **Documentation:** every procedure has a `!!` docstring and every argument has an inline `!!` docstring, enforced by `doc-lint` (§5.3).
 7. **Short-circuit evaluation:** never relied on (§5.3).
 8. **CI matrix (2026-12-17):** 64-bit only. gfortran on Linux and macOS; gfortran and ifx on Windows (§7.3). pixi drops the `flang` and `lfortran` environments and linux-aarch64 (§7.1).
+9. **HTTP server (2026-12-18):** a small HTTP/1.1 server is part of this package (§6.7, Phase 5b). It is a separate module, `socket_fortran_http`, that the umbrella module does not re-export. Its API is polling-style: the program calls `serve` and takes requests with `next_request`, with no callbacks. Other protocols (HTTP clients, WebSocket, TLS) remain non-goals.

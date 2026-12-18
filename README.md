@@ -25,6 +25,10 @@ documentation and the many socket tutorials written for it carry over.
 - A buffered stream (`read_line`, `read_until`, `read_exact`) and big-endian
   packing of numbers (`pack_network`, `unpack_network`), for text and binary
   protocols
+- A small HTTP/1.1 server (`socket_fortran_http`) for a program that serves
+  a browser or scripts while it runs. It handles pages, JSON, form and query
+  parameters, and live updates with Server-Sent Events, through a polling API
+  that never blocks the computation.
 - Portable error codes: `err%code == SF_ECONNREFUSED` works on every OS
 - Almost pure Fortran: `bind(c)` interfaces to the OS socket API, plus one
   ~25-line C file on POSIX ([plan.md §3](plan.md) explains why)
@@ -197,6 +201,61 @@ supports it. Unix sockets are stream and datagram on POSIX, stream only on
 Windows; Linux also has abstract names (`achar(0)//name`), which create no
 file.
 
+### HTTP server
+
+`use socket_fortran_http` gives a small HTTP/1.1 server, for a program that
+serves a browser or scripts on the same machine while it computes. It is a
+separate module, and `socket_fortran` does not export it.
+
+The server never calls back into your code. Your loop calls `serve`, then
+takes the complete requests with `next_request` and answers each one, at
+once or later. Answering later is the pattern for long jobs: reply `202`
+with a job id, then report progress through events.
+
+```fortran
+use socket_fortran_http
+type(http_server_type) :: http
+type(http_request_type) :: req
+integer :: steps
+
+call http%listen("127.0.0.1", 8080)
+do
+    call advance()                          ! one step of your simulation
+    call http%serve(0.0_dp)                 ! network I/O; never waits
+    do while (http%next_request(req))
+        select case (req%path)
+        case ("/status")
+            call http%reply(req, status_json(), content_type="application/json")
+        case ("/run")                       ! e.g. POST /run?steps=100, or a form
+            steps = 10
+            call req%get_param("steps", steps)
+            call start_run(steps)
+            call http%reply(req, '{"started":true}', status=202, content_type="application/json")
+        case ("/events")
+            call http%start_events(req)     ! a browser's EventSource('/events')
+        case default
+            call http%reply(req, "not found", status=404)
+        end select
+    end do
+    call http%send_event(progress_json())   ! to every open event stream
+end do
+```
+
+**What the server handles for you:**
+- query strings and form bodies (`param`, and `get_param` for text, integer,
+  `real(dp)` and logical values)
+- keep-alive connections and `HEAD` requests
+- limits on the size of a request, with automatic 400, 413 and 431 replies
+- send queues, so a large reply or a slow browser never blocks the program
+
+**What it leaves out:**
+- TLS
+- chunked request bodies
+- JSON parsing: parse `req%body` yourself, or use a JSON library
+
+It listens on 127.0.0.1 here because anyone who can reach the port can drive
+the program.
+
 ## Examples
 
 [example/](example/) has a runnable program for each feature. In a clone of
@@ -216,6 +275,7 @@ and gfortran (a plain `fpm run` needs both on your `PATH`):
 | `udp_broadcast_discovery` | finding servers on the local network by broadcast |
 | `unix_socket_ipc` | an echo server and client over a Unix socket |
 | `binary_protocol` | length-prefixed records of `real64` arrays |
+| `http_job_server` | a browser page that starts computations and watches them run (`socket_fortran_http`) |
 
 ```sh
 pixi run fpm run --example tcp_echo_server -- 127.0.0.1 7000
@@ -233,6 +293,7 @@ pixi run fpm run --example unix_socket_ipc -- server /tmp/demo.sock
 pixi run fpm run --example unix_socket_ipc -- client /tmp/demo.sock "hello"
 pixi run fpm run --example binary_protocol -- server 127.0.0.1 7003
 pixi run fpm run --example binary_protocol -- client 127.0.0.1 7003 5 1000
+pixi run fpm run --example http_job_server -- 8081     # then open http://127.0.0.1:8081/
 ```
 
 ## Demo: a live simulation dashboard
@@ -240,14 +301,15 @@ pixi run fpm run --example binary_protocol -- client 127.0.0.1 7003 5 1000
 [demo/sim_dashboard/](demo/sim_dashboard/) is a simulation that serves a live
 dashboard to a browser on the same machine while it runs. The model is
 Gray-Scott reaction-diffusion, where spots divide until they fill the grid.
-Everything is Fortran:
+The page's buttons pause, resume and restart the run, with a choice of
+patterns. Everything is Fortran:
 
 - the simulation itself
 - the plots, drawn as SVG by
   [fplotlib](https://github.com/fortran-lang/fplotlib)
-- the web server: the page, a JSON status, a Server-Sent Events stream and
-  the plot, all non-blocking through one `selector_type`, so the simulation
-  never waits for a browser
+- the web server, `socket_fortran_http`: the page, the plot, a JSON status,
+  the controls and a Server-Sent Events stream, so the simulation never waits
+  for a browser
 
 ```sh
 pixi run dashboard 8080     # then open http://127.0.0.1:8080/

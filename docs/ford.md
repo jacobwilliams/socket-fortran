@@ -36,3 +36,7 @@ type(socket_type) :: s
 call socket(s, AF_INET, SOCK_STREAM)
 call s%close()
 ```
+
+The HTTP server is a separate module, `socket_fortran_http`, which the
+umbrella module `socket_fortran` does not export. See the `sf_http` module
+for how it works.

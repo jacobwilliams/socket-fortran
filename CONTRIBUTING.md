@@ -78,6 +78,9 @@ Linux) is still checked.
   array-valued expressions, which ifx evaluates on the 1 MiB Windows stack.
   Don't assume one large `send` blocks: Windows may accept all of it.
   Stream tests use small buffers (2 to 16 bytes) so data arrives in pieces.
+  The HTTP tests (`test_http`) drive a server and raw TCP clients from one
+  thread: the helpers alternate `serve` calls with short client reads, so
+  neither side waits on the other.
 - `test/check_error_stop.f90`: a second test program, for the default error
   path. It runs itself with the argument `child`, where a call without `err`
   must stop the program, and checks the exit status and message.
@@ -88,8 +91,10 @@ Linux) is still checked.
   `unix_socket_ipc` both ways (where Python has `AF_UNIX`); the multicast
   examples over loopback; `binary_protocol` against records packed with
   `struct`; `http_get` against chunked and close-delimited bodies;
-  `udp_broadcast_discovery` both ways; and the `sim_dashboard` demo read
-  with `http.client` while stalled connections stay open. The demo is a
+  `udp_broadcast_discovery` both ways; `http_job_server` (the HTTP server
+  module) with `http.client` over one keep-alive connection; and the
+  `sim_dashboard` demo read with `http.client` while stalled connections
+  stay open. The demo is a
   separate fpm package in `demo/sim_dashboard/`, because it needs fplotlib,
   and the runner builds it too. `pixi run fmt`, `fmt-check` and `doc-lint`
   cover its source as well.
