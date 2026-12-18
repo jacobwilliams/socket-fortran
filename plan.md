@@ -602,7 +602,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 1: core sockets, addresses and errors
 
-**Status (2026-12-17):** done locally on macOS arm64. `pixi run ci` passes: 48 tests (strict and default flags), 77 constants match the headers, and all 8 Python interop cases pass (TCP and UDP, IPv4 and IPv6, Fortran on each end). The Linux and Windows CI jobs have not run yet.
+**Status (2026-12-17): done.** CI passes on Linux and macOS with gfortran and on Windows with gfortran and ifx. Each job runs the tests with strict and default flags and the 8 Python interop cases (TCP and UDP, IPv4 and IPv6, Fortran on each end). The gfortran jobs also run the ABI check against each OS's headers (77 constants). Getting Windows ifx to build for real took three fixes: F19 (quoted `FPM_FFLAGS`), F20 (clang-cl instead of `cl`) and F21 (MSVC-style strict flags).
 
 - [x] `sf_errors`: 37 portable codes, each with a name and a description; table-driven mapping from 35 OS codes (`OS_E*` in every platform table); messages like `connect to 127.0.0.1:9: Connection refused (ECONNREFUSED)`; predicates `is_timeout`, `is_would_block`, `is_closed`.
 - [x] `sf_sockaddr`: `sockaddr_type` (IPv4/IPv6 encode, decode, `to_string`, `==`), `make_sockaddr` (numeric hosts, `%scope`, flowinfo), `inet_pton`/`inet_ntop` (RFC 5952 output), `htons`/`ntohs`/`htonl`/`ntohl`.
