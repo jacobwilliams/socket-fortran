@@ -2,16 +2,46 @@
 
 A modern Fortran (F2018) library for network sockets on Linux, macOS, FreeBSD
 and Windows. The API is modeled on Python's
-[`socket`](https://docs.python.org/3/library/socket.html) module.
+[`socket`](https://docs.python.org/3/library/socket.html) module, so Python's
+documentation and the many socket tutorials written for it carry over.
 
-> **Status: pre-alpha (Phase 5 of [the plan](plan.md)).** TCP, UDP and Unix
-> sockets work over IPv4 and IPv6, with host names resolved through
-> `getaddrinfo`. Sockets can be blocking, non-blocking or have a timeout, and
-> `selector_type` serves many sockets from one thread. Typed socket options,
-> multicast, a buffered stream (`read_line`, `read_exact`) and network
-> byte-order packing are supported. The API will change until 1.0.
+> **Status: pre-alpha.** Phases 0–5 of [the plan](plan.md) are implemented.
+> Phase 6 (documentation, hardening and the 1.0 release) is next. The API may
+> still change before 1.0.
 
-## Example
+## Features
+
+- TCP, UDP and Unix-domain sockets, over IPv4 and IPv6
+- Name resolution (`getaddrinfo`, `getnameinfo`), and `create_connection` /
+  `create_server`, which try every address of a host
+- Blocking, non-blocking and timeout modes, with Python's semantics
+- `selector_type`, so one thread can serve many sockets (Python's
+  `selectors`), without the 64-socket limit of Windows `select`
+- Typed `setsockopt` / `getsockopt` (logical, integer, `linger_type`, raw
+  bytes); IPv4 and IPv6 multicast; broadcast
+- A buffered stream (`read_line`, `read_until`, `read_exact`) and big-endian
+  packing of numbers (`pack_network`, `unpack_network`), for text and binary
+  protocols
+- Portable error codes: `err%code == SF_ECONNREFUSED` works on every OS
+- Almost pure Fortran: `bind(c)` interfaces to the OS socket API, plus one
+  ~25-line C file on POSIX ([plan.md §3](plan.md) explains why)
+
+## Installation
+
+Add it to your `fpm.toml`:
+
+```toml
+[dependencies]
+socket-fortran = { git = "https://github.com/jacobwilliams/socket-fortran" }
+```
+
+Then `use socket_fortran` gives you the whole API. fpm picks the platform
+layer and, on Windows, links `ws2_32` and `iphlpapi`. On POSIX the build also
+needs a C compiler. fpm is the only supported build system.
+
+## Quick start
+
+A client:
 
 ```fortran
 program echo_client
@@ -21,7 +51,7 @@ program echo_client
     type(socket_error_type) :: err
     character(len=:), allocatable :: reply
 
-    call create_connection(s, "localhost", 7000, err=err)
+    call create_connection(s, "localhost", 7000, timeout=5.0_dp, err=err)
     if (.not. err%ok()) error stop err%message
     call s%sendall("hello")
     call s%recv(reply, 1024)
@@ -30,38 +60,157 @@ program echo_client
 end program echo_client
 ```
 
-The names follow Python's `socket` module: `bind`, `listen`, `accept`,
-`connect`, `connect_ex`, `send`, `sendall`, `sendto`, `recv`, `recv_into`,
-`recvfrom`, `recvfrom_into`, `shutdown`, `getsockname`, `getpeername`,
-`getaddrinfo`, `getnameinfo`, `gethostname`, `getfqdn`, `gethostbyname`,
-`create_connection`, `create_server`, `socketpair`, `has_ipv6`, `settimeout`,
-`setblocking`, `setdefaulttimeout`, `setsockopt`, `getsockopt`,
-`if_nametoindex`, `inet_pton`, `inet_ntop`, `htons` and so on, and
-`selector_type` follows Python's `selectors` module. See
-[docs/options.md](docs/options.md) for the socket options on each OS. Data can be a character string or an `integer(int8)` array.
-Addresses are a `sockaddr_type`, or a host (name or numeric address) and a
-port.
+A server:
 
-For line- or record-oriented protocols, `socket_stream_type` (Python's
-`socket.makefile`) buffers a connected socket, and `pack_network` /
-`unpack_network` (Python's `struct` with `"!"`) convert numbers to and from
-big-endian bytes:
+```fortran
+program echo_server
+    use socket_fortran
+    implicit none
+    type(socket_type) :: server, conn
+    type(sockaddr_type) :: peer
+    character(len=4096) :: buf
+    integer :: n
+
+    call create_server(server, "127.0.0.1", 7000)
+    do
+        call server%accept(conn, peer)
+        print "(a)", "connection from "//peer%to_string()
+        do
+            call conn%recv_into(buf, n)
+            if (n == 0) exit ! the client closed its side
+            call conn%sendall(buf(1:n))
+        end do
+        call conn%close()
+    end do
+end program echo_server
+```
+
+## Usage
+
+### Coming from Python
+
+The names are Python's: `socket`, `bind`, `listen`, `accept`, `connect`,
+`connect_ex`, `send`, `sendall`, `sendto`, `recv`, `recv_into`, `recvfrom`,
+`recvfrom_into`, `shutdown`, `getsockname`, `getpeername`, `settimeout`,
+`setblocking`, `setsockopt`, `getsockopt`, `getaddrinfo`, `getnameinfo`,
+`gethostname`, `getfqdn`, `gethostbyname`, `create_connection`,
+`create_server`, `socketpair`, `has_ipv6`, `setdefaulttimeout`, `inet_pton`,
+`inet_ntop`, `htons`, `if_nametoindex` and so on. The constants are too
+(`AF_INET6`, `SOCK_STREAM`, `SO_REUSEADDR`, `TCP_NODELAY`, `MSG_PEEK`, …),
+each with the right value for the OS you build on. A constant your OS lacks
+is `SF_UNSUPPORTED`, and using it gives the error `SF_ENOTSUP`.
+
+The differences:
+
+| Python | Fortran |
+|---|---|
+| `s = socket.socket(AF_INET, SOCK_STREAM)` | `call socket(s, AF_INET, SOCK_STREAM)` |
+| `s.connect((host, port))` | `call s%connect(host, port)`, or a `sockaddr_type` |
+| `data = s.recv(1024)` | `call s%recv(data, 1024)` (results are arguments) |
+| `s.type` | `s%socktype` (`type` is a Fortran keyword) |
+| exceptions | an optional `err` argument (see below) |
+| garbage collection | call `s%close()` yourself |
+
+Data is a character string or an `integer(int8)` array. A socket has no
+finalizer, and copying a `socket_type` copies the OS handle, so close each
+socket exactly once (`close` is idempotent).
+
+### Errors
+
+Every procedure that can fail takes an optional `err` argument. Pass it to
+handle errors yourself; leave it out and an error stops the program with a
+message such as
+`socket-fortran: connect to 127.0.0.1:7000: Connection refused (ECONNREFUSED)`.
+
+```fortran
+call s%connect("localhost", 7000, err=err)
+if (err%code == SF_ECONNREFUSED) then
+    print "(a)", "nobody is listening"
+else if (err%is_timeout()) then
+    print "(a)", "timed out"
+else if (.not. err%ok()) then
+    error stop err%message
+end if
+```
+
+`err%code` is the same on every OS; `err%sys_code` is the raw `errno` or
+Winsock code.
+
+### Timeouts and non-blocking sockets
+
+As in Python, a socket blocks by default; `call s%settimeout(2.5_dp)` gives
+it a timeout (`err%is_timeout()` when it expires), and
+`call s%setblocking(.false.)` makes it non-blocking (`err%is_would_block()`).
+`setdefaulttimeout` applies to every socket created afterwards.
+
+To serve many sockets from one thread, register them with a
+`selector_type` and wait for the ones that are ready:
+
+```fortran
+call sel%register(server, EVENT_READ, data=0)
+do
+    call sel%select(ready, timeout=1.0_dp) ! ready is a selector_key_type array
+    do i = 1, size(ready)
+        ! ready(i)%sock is ready for ready(i)%ready; ready(i)%data is your value
+    end do
+end do
+```
+
+### Buffered streams and binary data
+
+`socket_stream_type` (Python's `socket.makefile`) buffers a connected socket.
+It reads lines, delimited records and exact byte counts, however the data was
+split in transit. `pack_network` and `unpack_network` (Python's `struct` with
+`"!"`) convert `int16` … `int64`, `real32` and `real64` values and arrays to
+and from big-endian bytes:
 
 ```fortran
 call create_connection(s, "localhost", 7003)
-call socket_stream(stream, s)             ! the stream now owns the socket
+call socket_stream(stream, s)               ! the stream now owns the socket
 call stream%write(pack_network(int(size(x), int32)))
-call stream%write(pack_network(x))        ! x is a real(real64) array
+call stream%write(pack_network(x))          ! x is a real(real64) array
 call stream%flush()
-call stream%read_line(line, eof=eof)      ! or read_exact(bytes, n), read_until(data, delim)
+call stream%read_exact(bytes, 24)
+call unpack_network(bytes, stats)           ! stats is a real(real64) array of size 3
+call stream%read_line(line, eof=eof)        ! or read_until(data, delim)
 call stream%close()
 ```
 
-See [example/](example/) for TCP and UDP echo servers and clients, an HTTP
-client, a `getaddrinfo` tool, a single-threaded chat server built on the
-selector, a tour of the timeout modes, a port checker, a multicast sender and
-receiver, Unix-socket IPC, UDP broadcast discovery and a binary protocol for
-arrays of reals:
+### Options, multicast and Unix sockets
+
+```fortran
+call s%setsockopt(IPPROTO_TCP, TCP_NODELAY, .true.)
+call s%setsockopt(SOL_SOCKET, SO_RCVBUF, 1048576)
+call s%setsockopt(SOL_SOCKET, SO_LINGER, linger_type(enabled=.true., seconds=5))
+call udp%join_group("239.255.43.21")        ! IPv4 or IPv6 multicast group
+
+call socket(u, AF_UNIX, SOCK_STREAM)
+call remove_socket_file("/tmp/app.sock")    ! a missing file is not an error
+call u%bind("/tmp/app.sock")
+```
+
+[docs/options.md](docs/options.md) lists every option and whether each OS
+supports it. Unix sockets are stream and datagram on POSIX, stream only on
+Windows; Linux also has abstract names (`achar(0)//name`), which create no
+file.
+
+## Examples
+
+[example/](example/) has a runnable program for each feature:
+
+| Example | Shows |
+|---|---|
+| `tcp_echo_server`, `tcp_echo_client` | `create_server`, `accept`, `create_connection` |
+| `udp_echo_server`, `udp_echo_client` | `sendto`, `recvfrom` |
+| `http_get` | an HTTP/1.1 client on `socket_stream_type`, with chunked bodies |
+| `resolve` | `getaddrinfo`, like `getent ahosts` |
+| `selector_chat_server` | many clients on one thread with `selector_type` |
+| `timeout_demo` | blocking, timeout and non-blocking modes side by side |
+| `port_check` | `create_connection` with a timeout over a list of ports |
+| `multicast_sender`, `multicast_receiver` | IPv4 and IPv6 multicast |
+| `udp_broadcast_discovery` | finding servers on the local network by broadcast |
+| `unix_socket_ipc` | an echo server and client over a Unix socket |
+| `binary_protocol` | length-prefixed records of `real64` arrays |
 
 ```sh
 fpm run --example tcp_echo_server -- 127.0.0.1 7000
@@ -73,20 +222,13 @@ fpm run --example timeout_demo
 fpm run --example port_check -- localhost 22 80 443 -t 1
 fpm run --example multicast_receiver -- 239.255.43.21 7002
 fpm run --example multicast_sender -- 239.255.43.21 7002 3
-fpm run --example unix_socket_ipc -- server /tmp/demo.sock
-fpm run --example unix_socket_ipc -- client /tmp/demo.sock "hello"
 fpm run --example udp_broadcast_discovery -- server 7002
 fpm run --example udp_broadcast_discovery -- client 7002 1
+fpm run --example unix_socket_ipc -- server /tmp/demo.sock
+fpm run --example unix_socket_ipc -- client /tmp/demo.sock "hello"
 fpm run --example binary_protocol -- server 127.0.0.1 7003
 fpm run --example binary_protocol -- client 127.0.0.1 7003 5 1000
 ```
-
-A socket can block (the default), be non-blocking (`call s%setblocking(.false.)`)
-or have a timeout (`call s%settimeout(2.5_dp)`); a timed-out call reports
-`err%is_timeout()`.
-
-Every procedure that can fail takes an optional `err` argument. If you leave it
-out, an error stops the program with a message.
 
 ## Platforms and compilers
 
@@ -97,20 +239,15 @@ out, an error stops the program with a message.
 | Windows 10 1803+ (x64) | gfortran, ifx |
 
 The library is standard Fortran 2018, so other compilers (LLVM flang,
-LFortran) and FreeBSD should work too, but they are not tested.
+LFortran) should work, but they are not tested. FreeBSD has a platform table
+but is not tested in CI.
 
-## Using it in your project
+## Documentation
 
-Add it to your `fpm.toml`:
-
-```toml
-[dependencies]
-socket-fortran = { git = "https://github.com/jacobwilliams/socket-fortran" }
-```
-
-fpm selects the right platform layer and, on Windows, links `ws2_32` and
-`iphlpapi` automatically. On POSIX the build also needs a C compiler for one ~25-line file
-(`src/sf_shim.c`; see [plan.md §3](plan.md) for why).
+- API reference: `pixi run docs` builds it with FORD into `build/docs`. Every
+  procedure and argument is documented in the source.
+- [docs/options.md](docs/options.md): socket options on each OS.
+- [plan.md](plan.md): design, cross-platform findings and roadmap.
 
 ## Development
 
@@ -120,11 +257,14 @@ All tools come from [pixi](https://pixi.sh):
 pixi run test            # build and run the tests with gfortran
 pixi run -e ifx test     # ... with Intel ifx   (Linux, Windows)
 pixi run interop         # the examples against Python's socket module
+pixi run abi-check       # the platform constants against the C headers
 pixi run ci              # everything CI runs for the default environment
 pixi run docs            # API documentation in build/docs
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the coding and documentation rules.
+Tests use loopback only and need no network. The interop suite runs each
+example against Python's own `socket` module, in both directions. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the coding and documentation rules.
 
 ## License
 

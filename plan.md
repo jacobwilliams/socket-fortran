@@ -753,7 +753,6 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
   - porting to a new OS (ABI tool workflow)
 - Hardening: the sanitizer job, fuzz-style tests of the address parsers, and a review of every `c_f_pointer` and buffer length.
 - A documentation pass: read the generated FORD output end to end and fix unclear docstrings. Completeness is already enforced by `doc-lint`.
-- Submit to the fpm registry; tag 1.0.0 with a CHANGELOG.
 
 ### After 1.0 (candidates)
 
