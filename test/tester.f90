@@ -19,6 +19,7 @@ program tester
     use test_multicast, only: collect_multicast
     use test_stream, only: collect_stream
     use test_http, only: collect_http
+    use test_edges, only: collect_edges
 
     implicit none
 
@@ -45,7 +46,8 @@ program tester
                  new_testsuite("unix", collect_unix), &
                  new_testsuite("multicast", collect_multicast), &
                  new_testsuite("stream", collect_stream), &
-                 new_testsuite("http", collect_http) &
+                 new_testsuite("http", collect_http), &
+                 new_testsuite("edges", collect_edges) &
                  ]
 
     do is = 1, size(testsuites)

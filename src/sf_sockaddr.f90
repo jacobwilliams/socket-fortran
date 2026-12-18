@@ -226,6 +226,8 @@ contains
         !! The path of a Unix-domain address (Python's `AF_UNIX` address
         !! string). A Linux abstract name starts with `achar(0)`. Empty for
         !! an unnamed socket (e.g. an unbound client) or another family.
+        !! Elsewhere the path ends at the first NUL: macOS reports an unnamed
+        !! socket (from `socketpair`) with a path of NULs.
         class(sockaddr_type), intent(in) :: me !! the address
         character(len=:), allocatable :: path !! the path
 
@@ -236,7 +238,7 @@ contains
         if (me%family() /= AF_UNIX) return
         n = min(int(me%len), SOCKADDR_UN_SIZE) - OFFSET_SUN_PATH
         if (n <= 0) return
-        if (me%raw(OFFSET_SUN_PATH + 1) /= 0_int8) then
+        if (me%raw(OFFSET_SUN_PATH + 1) /= 0_int8 .or. .not. SF_HAS_ABSTRACT_UNIX) then
             ! a file name: up to the first NUL
             do i = 1, n
                 if (me%raw(OFFSET_SUN_PATH + i) == 0_int8) then

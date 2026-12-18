@@ -42,7 +42,12 @@ contains
                     new_unittest("events", test_events), &
                     new_unittest("slow_subscriber", test_slow_subscriber), &
                     new_unittest("max_connections", test_max_connections), &
-                    new_unittest("serve_and_close", test_serve_and_close) &
+                    new_unittest("serve_and_close", test_serve_and_close), &
+                    new_unittest("server_errors", test_server_errors), &
+                    new_unittest("targets_and_tokens", test_targets_and_tokens), &
+                    new_unittest("many_connections", test_many_connections), &
+                    new_unittest("reason_phrases", test_reason_phrases), &
+                    new_unittest("body_cut_short", test_body_cut_short) &
                     ]
     end subroutine collect_http
 
@@ -688,6 +693,10 @@ contains
         if (allocated(error)) return
         call bad_request(error, http, "G(T / HTTP/1.1"//CRLF//CRLF, 400)
         if (allocated(error)) return
+        call bad_request(error, http, "GET / FOO/1.1"//CRLF//CRLF, 400)
+        if (allocated(error)) return
+        call bad_request(error, http, "GET / HTTP/1.1"//CRLF//"Bad Name: x"//CRLF//CRLF, 400)
+        if (allocated(error)) return
         call bad_request(error, http, "GET / HTTP/1.1"//CRLF//" folded"//CRLF//CRLF, 400)
         if (allocated(error)) return
         call bad_request(error, http, "GET / HTTP/1.1"//CRLF//"NoColon"//CRLF//CRLF, 400)
@@ -1049,5 +1058,231 @@ contains
         call check(error, http%port() > 0, "a port after listening again")
         call http%close()
     end subroutine test_serve_and_close
+
+    subroutine test_server_errors(error)
+        !! `listen` refuses a server that listens already and a port in use;
+        !! `start_events` refuses a negative `retry`; a `HEAD` request for
+        !! an event stream gets the header only, and the connection closes.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        type(http_server_type) :: http
+        type(http_server_type) :: other
+        type(socket_type) :: client
+        type(http_request_type) :: req
+        type(socket_error_type) :: err
+        character(len=:), allocatable :: text
+
+        call check(error, http%subscribers(), 0, "subscribers before listen")
+        if (allocated(error)) return
+        call start(error, http)
+        if (allocated(error)) return
+        call http%listen("127.0.0.1", 0, err=err)
+        call check(error, err%code, SF_EINVAL, "listen twice: "//error_text(err))
+        if (allocated(error)) return
+        call other%listen("127.0.0.1", http%port(), err=err)
+        call check(error, .not. err%ok(), "listen on a port in use should fail")
+        if (allocated(error)) return
+        call check(error, other%port(), 0, "the failed server is not listening")
+        if (allocated(error)) return
+
+        call connect(error, http, client)
+        if (allocated(error)) return
+        call ask(error, http, client, "GET /events HTTP/1.1"//CRLF//CRLF, req)
+        if (allocated(error)) return
+        call http%start_events(req, retry=-1, err=err)
+        call check(error, err%code, SF_EINVAL, "start_events(retry=-1): "//error_text(err))
+        if (allocated(error)) return
+        call http%reply(req, "no stream")
+        call response(error, http, client, text)
+        if (allocated(error)) return
+        call check(error, body_of(text), "no stream")
+        if (allocated(error)) return
+
+        call ask(error, http, client, "HEAD /events HTTP/1.1"//CRLF//CRLF, req)
+        if (allocated(error)) return
+        call http%start_events(req)
+        call response(error, http, client, text, head_only=.true.)
+        if (allocated(error)) return
+        call check(error, header_of(text, "Content-Type"), "text/event-stream")
+        if (allocated(error)) return
+        call check(error, http%subscribers(), 0, "a HEAD request does not subscribe")
+        if (allocated(error)) return
+        call expect_closed(error, http, client)
+        call client%close()
+        call http%close()
+    end subroutine test_server_errors
+
+    subroutine test_targets_and_tokens(error)
+        !! Absolute-form targets and `*`, a query parameter without a value,
+        !! a logical parameter set to `off`, and a `Connection` header that
+        !! lists several tokens.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        type(http_server_type) :: http
+        type(socket_type) :: client
+        type(http_request_type) :: req
+        character(len=:), allocatable :: text
+        logical :: flag
+        logical :: found
+
+        call start(error, http)
+        if (allocated(error)) return
+        call connect(error, http, client)
+        if (allocated(error)) return
+
+        call ask(error, http, client, "GET http://example.com/a%20b?x=1 HTTP/1.1"//CRLF//CRLF, req)
+        if (allocated(error)) return
+        call check(error, req%path, "/a b")
+        if (allocated(error)) return
+        call check(error, req%query, "x=1")
+        if (allocated(error)) return
+        call http%reply(req, "")
+        call response(error, http, client, text)
+        if (allocated(error)) return
+
+        call ask(error, http, client, "GET http://example.com HTTP/1.1"//CRLF//CRLF, req)
+        if (allocated(error)) return
+        call check(error, req%path, "/")
+        if (allocated(error)) return
+        call http%reply(req, "")
+        call response(error, http, client, text)
+        if (allocated(error)) return
+
+        call ask(error, http, client, "OPTIONS * HTTP/1.1"//CRLF//CRLF, req)
+        if (allocated(error)) return
+        call check(error, req%path, "*")
+        if (allocated(error)) return
+        call http%reply(req, "", status=204, headers=["Allow: GET, OPTIONS"])
+        call response(error, http, client, text)
+        if (allocated(error)) return
+
+        call ask(error, http, client, "GET /p?verbose&flag=off HTTP/1.1"//CRLF//"Connection: ,close"//CRLF//CRLF, req)
+        if (allocated(error)) return
+        call check(error, req%param("verbose", "absent"), "", "a parameter without a value")
+        if (allocated(error)) return
+        flag = .true.
+        call req%get_param("flag", flag, found)
+        call check(error, found, "flag was found")
+        if (allocated(error)) return
+        call check(error, .not. flag, "flag=off is false")
+        if (allocated(error)) return
+        call http%reply(req, "bye")
+        call response(error, http, client, text)
+        if (allocated(error)) return
+        call check(error, header_of(text, "Connection"), "close")
+        if (allocated(error)) return
+        call expect_closed(error, http, client)
+        call client%close()
+        call http%close()
+    end subroutine test_targets_and_tokens
+
+    subroutine test_many_connections(error)
+        !! More open connections than the server's first table holds (8):
+        !! the table grows, and every client gets its own answer.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        integer, parameter :: N = 12
+        type(http_server_type) :: http
+        type(socket_type) :: clients(N)
+        type(http_request_type) :: req
+        character(len=:), allocatable :: text
+        character(len=8) :: name
+        integer :: i
+
+        call start(error, http)
+        if (allocated(error)) return
+        do i = 1, N
+            call connect(error, http, clients(i))
+            if (allocated(error)) return
+        end do
+        do i = 1, N
+            write (name, "(a, i0)") "/c", i
+            call ask(error, http, clients(i), "GET "//trim(name)//" HTTP/1.1"//CRLF//CRLF, req)
+            if (allocated(error)) return
+            call http%reply(req, req%path)
+        end do
+        do i = 1, N
+            write (name, "(a, i0)") "/c", i
+            call response(error, http, clients(i), text)
+            if (allocated(error)) return
+            call check(error, body_of(text), trim(name))
+            if (allocated(error)) return
+            call clients(i)%close()
+        end do
+        call http%close()
+    end subroutine test_many_connections
+
+    subroutine test_reason_phrases(error)
+        !! Each status code goes out with its standard reason phrase.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        integer, parameter :: CODES(*) = [201, 202, 301, 302, 303, 304, 307, 308, 401, 403, 404, 405, 406, &
+                                          408, 409, 410, 411, 415, 422, 429, 500, 503, 599]
+        character(len=*), parameter :: PHRASES(*) = [character(len=22) :: "Created", "Accepted", &
+                                                                        "Moved Permanently", "Found", "See Other", "Not Modified", &
+                                                                       "Temporary Redirect", "Permanent Redirect", "Unauthorized", &
+                                                                                   "Forbidden", "Not Found", "Method Not Allowed", &
+                                                                          "Not Acceptable", "Request Timeout", "Conflict", "Gone", &
+                                                                                      "Length Required", "Unsupported Media Type", &
+                                                                                     "Unprocessable Content", "Too Many Requests", &
+                                                                          "Internal Server Error", "Service Unavailable", "Unknown"]
+        type(http_server_type) :: http
+        type(socket_type) :: client
+        type(http_request_type) :: req
+        character(len=:), allocatable :: text
+        character(len=3) :: number
+        integer :: i
+
+        call start(error, http)
+        if (allocated(error)) return
+        call connect(error, http, client)
+        if (allocated(error)) return
+        do i = 1, size(CODES)
+            call ask(error, http, client, "GET / HTTP/1.1"//CRLF//CRLF, req)
+            if (allocated(error)) return
+            call http%reply(req, "r", status=CODES(i))
+            call response(error, http, client, text)
+            if (allocated(error)) return
+            write (number, "(i3)") CODES(i)
+            call check(error, text(1:index(text, CRLF) - 1), "HTTP/1.1 "//number//" "//trim(PHRASES(i)))
+            if (allocated(error)) return
+        end do
+        call client%close()
+        call http%close()
+    end subroutine test_reason_phrases
+
+    subroutine test_body_cut_short(error)
+        !! A client that leaves before sending its whole body is dropped
+        !! without a request; the server goes on serving others.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        type(http_server_type) :: http
+        type(socket_type) :: client
+        type(http_request_type) :: req
+        character(len=:), allocatable :: text
+
+        call start(error, http)
+        if (allocated(error)) return
+        call connect(error, http, client)
+        if (allocated(error)) return
+        call send_text(error, client, "POST /upload HTTP/1.1"//CRLF//"Content-Length: 10"//CRLF//CRLF//"abc")
+        if (allocated(error)) return
+        call no_request(error, http)
+        if (allocated(error)) return
+        call client%close()
+        call no_request(error, http)
+        if (allocated(error)) return
+
+        call connect(error, http, client)
+        if (allocated(error)) return
+        call ask(error, http, client, "GET /next HTTP/1.1"//CRLF//CRLF, req)
+        if (allocated(error)) return
+        call http%reply(req, "still here")
+        call response(error, http, client, text)
+        if (allocated(error)) return
+        call check(error, body_of(text), "still here")
+        call client%close()
+        call http%close()
+    end subroutine test_body_cut_short
 
 end module test_http
