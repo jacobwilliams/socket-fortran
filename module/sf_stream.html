@@ -1,0 +1,2612 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>sf_stream &ndash; socket-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>sf_stream
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 7.9% of total for modules and submodules.">490 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/sf_stream.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/sf_stream.f90.html'>sf_stream.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">sf_stream</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_stream.html#variable-stream_buffer_size">STREAM_BUFFER_SIZE</a>
+            <a class="list-group-item" href="../module/sf_stream.html#variable-lf">LF</a>
+            <a class="list-group-item" href="../module/sf_stream.html#variable-cr">CR</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_stream.html#type-socket_stream_type">socket_stream_type</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_is_open">stream_is_open</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_buffered">stream_buffered</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-to_bytes">to_bytes</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-to_text">to_text</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_stream.html#proc-socket_stream">socket_stream</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-ensure_buffers">ensure_buffers</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-fill">fill</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-read_delimited">read_delimited</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-end_of_stream">end_of_stream</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_line">stream_read_line</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_until">stream_read_until</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_exact_char">stream_read_exact_char</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_exact_int32">stream_read_exact_int32</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_exact_int64">stream_read_exact_int64</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_exact_real32">stream_read_exact_real32</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_exact_real64">stream_read_exact_real64</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-read_memory">read_memory</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-put_back">put_back</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_exact_bytes">stream_read_exact_bytes</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_available_char">stream_read_available_char</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_read_available_bytes">stream_read_available_bytes</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_write_char">stream_write_char</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_write_bytes">stream_write_bytes</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_flush">stream_flush</a>
+            <a class="list-group-item" href="../module/sf_stream.html#proc-stream_close">stream_close</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Buffered I/O over a stream socket (Python <code>socket.makefile</code>):
+<code>socket_stream_type</code> reads lines, delimited records and exact byte
+counts, and collects small writes into one <code>send</code>.</p>
+<p><code>call socket_stream(stream, s)</code> moves the socket <code>s</code> into the stream:
+afterwards <code>s</code> is closed (its handle is invalid) and the socket is
+<code>stream%sock</code>. This avoids two copies of one OS handle, which would let
+a second <code>close</code> hit a handle the OS has since reused. Set options
+and timeouts through <code>stream%sock</code>; close with <code>stream%close()</code>.</p>
+<p>Each read takes the bytes it needs from the read buffer and calls
+<code>recv</code> only when the buffer runs short, so data the peer sent in one
+piece may be read in many calls and the other way round. The socket's
+timeout applies to each <code>recv</code> and <code>send</code>, not to a whole call. After a
+timeout or any other error during a read, no data is lost: the bytes
+received so far stay in the buffer for the next read.</p>
+<p><strong>End of stream.</strong> <code>read_line</code>, <code>read_until</code> and <code>read_exact</code> take an
+optional <code>eof</code> argument. If the peer closed the connection before any
+byte of the item arrived, <code>eof</code> is set to true (and the call returns no
+data); without <code>eof</code> this is an error with code <code>SF_EOF</code>. A connection
+that ends in the middle of <code>read_exact</code> is always an <code>SF_EOF</code> error;
+<code>read_line</code> and <code>read_until</code> return a last line that has no separator.</p>
+<p>A selector reports a socket readable only when the OS has data for it,
+not when the stream's buffer has; check <code>stream%buffered()</code> first.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='sf_errors.html'>sf_errors</a></li>
+                  <li class="list-inline-item"><a href='sf_platform.html'>sf_platform</a></li>
+                  <li class="list-inline-item"><a href='sf_socket.html'>sf_socket</a></li>
+                  <li class="list-inline-item"><a href='sf_kinds.html'>sf_kinds</a></li>
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_c_binding'>iso_c_binding</a></li>
+              </ul>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      
+      <br>
+
+
+        <section>
+          <h2>Variables</h2>
+            <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stream_buffer_size"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>STREAM_BUFFER_SIZE</strong></td>
+<td> =</td>
+                <td>8192</td>
+            <td>
+                <p>default size of the read and write buffers, in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lf"></span>
+              character(len=*),
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>LF</strong></td>
+<td> =</td>
+                <td>char(10)</td>
+            <td>
+                <p>line feed: the line separator</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr"></span>
+              character(len=*),
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>CR</strong></td>
+<td> =</td>
+                <td>char(13)</td>
+            <td>
+                <p>carriage return: removed before a line feed</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+        </section>
+        <br>
+
+
+
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-socket_stream_type"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/socket_stream_type.html'>socket_stream_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>Buffered reader and writer over a <code>SOCK_STREAM</code> socket (Python
+<code>socket.makefile</code>). Create it with <code>socket_stream</code>. Like
+<code>socket_type</code>, a copy shares the OS socket (but not the buffers):
+use only one copy.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sock~8"></span>
+              type(<a href='../type/socket_type.html'>socket_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sock</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the socket, owned by the stream (use it for options and timeouts)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rbuf"></span>
+              character(len=:),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>rbuf</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>read buffer; unread data is <code>rbuf(rstart:rend)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rstart"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rstart</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+<p>position of the first unread byte in <code>rbuf</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rend"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rend</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>position of the last received byte in <code>rbuf</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-at_end"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>at_end</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>true once <code>recv</code> reported the end of the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wbuf"></span>
+              character(len=:),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>wbuf</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>write buffer; pending data is <code>wbuf(1:wlen)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-wlen"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>wlen</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>number of bytes waiting in <code>wbuf</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bufsize"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bufsize</strong></td>
+<td> =</td>
+                <td>STREAM_BUFFER_SIZE</td>
+            <td>
+<p>size of each buffer</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_line'>read_line</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_line.html'>stream_read_line</a></td>
+                  <td><p>read one line, without its line ending</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_until'>read_until</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_until.html'>stream_read_until</a></td>
+                  <td><p>read up to a delimiter, without the delimiter</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_exact_char'>read_exact_char</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_exact_char.html'>stream_read_exact_char</a></td>
+                  <td><p><code>read_exact</code> into a string</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_exact_bytes'>read_exact_bytes</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_exact_bytes.html'>stream_read_exact_bytes</a></td>
+                  <td><p><code>read_exact</code> into a byte array</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_exact_int32'>read_exact_int32</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_exact_int32.html'>stream_read_exact_int32</a></td>
+                  <td><p><code>read_exact</code> filling an <code>int32</code> array</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_exact_int64'>read_exact_int64</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_exact_int64.html'>stream_read_exact_int64</a></td>
+                  <td><p><code>read_exact</code> filling an <code>int64</code> array</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_exact_real32'>read_exact_real32</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_exact_real32.html'>stream_read_exact_real32</a></td>
+                  <td><p><code>read_exact</code> filling a <code>real32</code> array</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_exact_real64'>read_exact_real64</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_exact_real64.html'>stream_read_exact_real64</a></td>
+                  <td><p><code>read_exact</code> filling a <code>real64</code> array</p></td>
+              </tr>
+              <tr>
+                <td>  generic, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_exact'>read_exact</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_exact_char'>read_exact_char</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_exact_bytes'>read_exact_bytes</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_exact_int32'>read_exact_int32</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_exact_int64'>read_exact_int64</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_exact_real32'>read_exact_real32</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_exact_real64'>read_exact_real64</a></td>
+                  <td><p>read exactly <code>n</code> bytes, or fill an array</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_available_char'>read_available_char</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_available_char.html'>stream_read_available_char</a></td>
+                  <td><p><code>read_available</code> into a string</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_available_bytes'>read_available_bytes</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_read_available_bytes.html'>stream_read_available_bytes</a></td>
+                  <td><p><code>read_available</code> into bytes</p></td>
+              </tr>
+              <tr>
+                <td>  generic, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-read_available'>read_available</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_available_char'>read_available_char</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-read_available_bytes'>read_available_bytes</a></td>
+                  <td><p>read what is there (one <code>recv</code> at most)</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-write_char'>write_char</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_write_char.html'>stream_write_char</a></td>
+                  <td><p><code>write</code> of a string</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-write_bytes'>write_bytes</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_write_bytes.html'>stream_write_bytes</a></td>
+                  <td><p><code>write</code> of a byte array</p></td>
+              </tr>
+              <tr>
+                <td>  generic, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-write'>write</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-write_char'>write_char</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/socket_stream_type.html#boundprocedure-write_bytes'>write_bytes</a></td>
+                  <td><p>buffer data for sending</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-flush'>flush</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_flush.html'>stream_flush</a></td>
+                  <td><p>send all buffered data</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-close~2'>close</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_close.html'>stream_close</a></td>
+                  <td><p>flush, then close the socket</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-is_open'>is_open</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_is_open.html'>stream_is_open</a></td>
+                  <td><p>true if the socket is open</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/socket_stream_type.html#boundprocedure-buffered'>buffered</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/stream_buffered.html'>stream_buffered</a></td>
+                  <td><p>number of received bytes not yet read</p></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_is_open"></span> <h3>private pure function <a href='../proc/stream_is_open.html'>stream_is_open</a>(me) result(is_open)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>True if the stream's socket is open.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~30"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true until <code>close</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_buffered"></span> <h3>private pure function <a href='../proc/stream_buffered.html'>stream_buffered</a>(me) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Number of received bytes waiting in the read buffer. A selector
+does not see them: read them before waiting for more.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~31"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>bytes that can be read without calling <code>recv</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-to_bytes"></span> <h3>private pure function <a href='../proc/to_bytes.html'>to_bytes</a>(text) result(bytes)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The bytes of a string (one at a time: no stack temporary).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~4"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the string</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int8), allocatable, (:)</small>
+    </h4>
+    <p>its bytes</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-to_text"></span> <h3>private pure function <a href='../proc/to_text.html'>to_text</a>(bytes) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A string with the given bytes (one at a time: no stack temporary).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bytes~4"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(:)</td>
+            <td>
+<p>the bytes</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the string</p>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-socket_stream"></span> <h3>public  subroutine <a href='../proc/socket_stream.html'>socket_stream</a>(stream, sock, bufsize, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Create a buffered stream over a connected <code>SOCK_STREAM</code> socket
+(Python <code>socket.makefile("rwb")</code>). The socket moves into the stream:
+on success <code>sock</code> is left closed and the socket is <code>stream%sock</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stream"></span>
+              type(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stream</strong></td>
+            <td>
+<p>the new stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sock~9"></span>
+              type(<a href='../type/socket_type.html'>socket_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sock</strong></td>
+            <td>
+<p>the socket; closed (moved) on success</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bufsize~2"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bufsize</strong></td>
+            <td>
+<p>size of each buffer in bytes (default <code>STREAM_BUFFER_SIZE</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~16"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-ensure_buffers"></span> <h3>private  subroutine <a href='../proc/ensure_buffers.html'>ensure_buffers</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Allocate the buffers if they are not (a stream that was never
+passed to <code>socket_stream</code> has none).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~11"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-fill"></span> <h3>private  subroutine <a href='../proc/fill.html'>fill</a>(me, ok, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Receive once into the free end of the read buffer, first moving
+the unread data to the front or growing the buffer if needed.
+Sets <code>at_end</code> when the peer has closed the connection.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~12"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ok~8"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ok</strong></td>
+            <td>
+<p>true if <code>recv</code> succeeded (possibly at end of stream)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~17"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-read_delimited"></span> <h3>private  subroutine <a href='../proc/read_delimited.html'>read_delimited</a>(me, delim, context, data, found, eof, max_len, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Shared body of <code>read_line</code> and <code>read_until</code>: take the unread data
+up to the first <code>delim</code> (removing <code>delim</code>), receiving as needed.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~13"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-delim"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>delim</strong></td>
+            <td>
+<p>the delimiter (not empty)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-context~6"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>context</strong></td>
+            <td>
+<p>name of the calling procedure, for messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~4"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>data</strong></td>
+            <td>
+<p>the data before <code>delim</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>true if <code>delim</code> was found (false for a last line or on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>set to true at end of stream with no data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_len"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_len</strong></td>
+            <td>
+<p>longest allowed <code>data</code>; longer gives <code>SF_EMSGSIZE</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~18"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-end_of_stream"></span> <h3>private  subroutine <a href='../proc/end_of_stream.html'>end_of_stream</a>(context, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Report the end of the stream before any data: set <code>eof</code> if the
+caller passed it, otherwise raise <code>SF_EOF</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-context~7"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>context</strong></td>
+            <td>
+<p>name of the calling procedure, for the message</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~2"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>set to true, if present</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~19"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_line"></span> <h3>private  subroutine <a href='../proc/stream_read_line.html'>stream_read_line</a>(me, line, eof, max_len, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read one line (Python <code>file.readline()</code>), without its line ending:
+a line feed, or a carriage return and a line feed. At the end of the
+stream, a last line without a line ending is returned as it is; the
+next call reports the end (see <code>eof</code>).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~14"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-line"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>line</strong></td>
+            <td>
+<p>the line (empty on error or at end of stream)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~3"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no line); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_len~2"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_len</strong></td>
+            <td>
+<p>longest allowed line, counting a CR; longer gives <code>SF_EMSGSIZE</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~20"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_until"></span> <h3>private  subroutine <a href='../proc/stream_read_until.html'>stream_read_until</a>(me, data, delim, eof, max_len, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read up to the next <code>delim</code> (Python <code>asyncio.StreamReader.readuntil</code>),
+and return the data before it; the delimiter is consumed but not
+returned. At the end of the stream, data without a delimiter is
+returned as it is; the next call reports the end (see <code>eof</code>).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~15"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~5"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>data</strong></td>
+            <td>
+<p>the data before <code>delim</code> (empty on error or at end)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-delim~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>delim</strong></td>
+            <td>
+<p>the delimiter; at least one character</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~4"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_len~3"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_len</strong></td>
+            <td>
+<p>longest allowed <code>data</code>; longer gives <code>SF_EMSGSIZE</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~21"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_exact_char"></span> <h3>private  subroutine <a href='../proc/stream_read_exact_char.html'>stream_read_exact_char</a>(me, data, n, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read exactly <code>n</code> bytes into a string (Python
+<code>asyncio.StreamReader.readexactly</code>). If the stream ends after some
+but not all of them, the error is <code>SF_EOF</code> and <code>data</code> holds the
+bytes that did arrive.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~16"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~6"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>data</strong></td>
+            <td>
+<p>the <code>n</code> bytes (fewer only with an <code>SF_EOF</code> error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+<p>number of bytes to read, 0 or more</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~5"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~22"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_exact_int32"></span> <h3>private  subroutine <a href='../proc/stream_read_exact_int32.html'>stream_read_exact_int32</a>(me, data, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Fill an <code>int32</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. On a timeout or other error nothing is lost:
+the bytes received so far stay in the stream for the next read. If
+the stream ends partway, the error is <code>SF_EOF</code> and the leading bytes
+of <code>data</code> are those that arrived. The array must be contiguous
+(<code>SF_EINVAL</code> otherwise).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~17"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~7"></span>
+              integer(kind=int32),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              target
+            </td>
+            <td>::</td>
+            <td><strong>data</strong>(..)</td>
+            <td>
+<p>the array to fill (contiguous)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~6"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~23"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_exact_int64"></span> <h3>private  subroutine <a href='../proc/stream_read_exact_int64.html'>stream_read_exact_int64</a>(me, data, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Fill an <code>int64</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. See the <code>int32</code> form.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~18"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~8"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              target
+            </td>
+            <td>::</td>
+            <td><strong>data</strong>(..)</td>
+            <td>
+<p>the array to fill (contiguous)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~7"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~24"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_exact_real32"></span> <h3>private  subroutine <a href='../proc/stream_read_exact_real32.html'>stream_read_exact_real32</a>(me, data, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Fill a <code>real32</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. See the <code>int32</code> form.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~19"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~9"></span>
+              real(kind=real32),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              target
+            </td>
+            <td>::</td>
+            <td><strong>data</strong>(..)</td>
+            <td>
+<p>the array to fill (contiguous)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~8"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~25"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_exact_real64"></span> <h3>private  subroutine <a href='../proc/stream_read_exact_real64.html'>stream_read_exact_real64</a>(me, data, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Fill a <code>real64</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. See the <code>int32</code> form.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~20"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~10"></span>
+              real(kind=real64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              target
+            </td>
+            <td>::</td>
+            <td><strong>data</strong>(..)</td>
+            <td>
+<p>the array to fill (contiguous)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~9"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~26"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-read_memory"></span> <h3>private  subroutine <a href='../proc/read_memory.html'>read_memory</a>(me, address, nbytes, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Fill <code>nbytes</code> bytes of memory at <code>address</code>: first from the read
+buffer, then straight from the socket (no copy through the buffer).
+On an error other than the end of the stream, the bytes received
+are put back into the buffer, so the stream is as it was.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~21"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-address~2"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>address</strong></td>
+            <td>
+<p>the first byte</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nbytes~2"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nbytes</strong></td>
+            <td>
+<p>number of bytes, 1 or more</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~10"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~27"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-put_back"></span> <h3>private  subroutine <a href='../proc/put_back.html'>put_back</a>(me, bytes)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Return received bytes to the (empty) read buffer, as if they had
+not been read: <code>read_memory</code> does this when a receive fails partway.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~22"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bytes~2"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(:)</td>
+            <td>
+<p>the bytes, in the order received</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_exact_bytes"></span> <h3>private  subroutine <a href='../proc/stream_read_exact_bytes.html'>stream_read_exact_bytes</a>(me, data, n, eof, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read exactly <code>n</code> bytes into a byte array (Python
+<code>asyncio.StreamReader.readexactly</code>). If the stream ends after some
+but not all of them, the error is <code>SF_EOF</code> and <code>data</code> holds the
+bytes that did arrive.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~23"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~11"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>data</strong>(:)</td>
+            <td>
+<p>the <code>n</code> bytes (fewer only with an <code>SF_EOF</code> error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~5"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+<p>number of bytes to read, 0 or more</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-eof~11"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>eof</strong></td>
+            <td>
+<p>true at end of stream (no data); if absent, that is an <code>SF_EOF</code> error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~28"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_available_char"></span> <h3>private  subroutine <a href='../proc/stream_read_available_char.html'>stream_read_available_char</a>(me, data, max_bytes, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Return the buffered data, or, if there is none, the data of one
+<code>recv</code> (Python <code>io.BufferedReader.read1</code>). Empty data means the
+end of the stream, as with <code>recv</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~24"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~12"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>data</strong></td>
+            <td>
+<p>the data (empty at end of stream or on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_bytes"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_bytes</strong></td>
+            <td>
+<p>return at most this many bytes (default: all available)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~29"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_read_available_bytes"></span> <h3>private  subroutine <a href='../proc/stream_read_available_bytes.html'>stream_read_available_bytes</a>(me, data, max_bytes, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Return the buffered data as bytes, or, if there is none, the data
+of one <code>recv</code> (Python <code>io.BufferedReader.read1</code>). Empty data means
+the end of the stream, as with <code>recv</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~25"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~13"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>data</strong>(:)</td>
+            <td>
+<p>the data (empty at end of stream or on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_bytes~2"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_bytes</strong></td>
+            <td>
+<p>return at most this many bytes (default: all available)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~30"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_write_char"></span> <h3>private  subroutine <a href='../proc/stream_write_char.html'>stream_write_char</a>(me, data, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Add a string to the write buffer (Python <code>file.write</code>). The buffer
+is sent when it is full and by <code>flush</code> and <code>close</code>; data at least as
+large as the buffer is sent at once. Errors come from those sends.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~26"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~14"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>data</strong></td>
+            <td>
+<p>the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~31"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_write_bytes"></span> <h3>private  subroutine <a href='../proc/stream_write_bytes.html'>stream_write_bytes</a>(me, data, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Add a byte array to the write buffer (Python <code>file.write</code>). The
+buffer is sent when it is full and by <code>flush</code> and <code>close</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~27"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~15"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>data</strong>(:)</td>
+            <td>
+<p>the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~32"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_flush"></span> <h3>private  subroutine <a href='../proc/stream_flush.html'>stream_flush</a>(me, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Send all buffered data (Python <code>file.flush</code>). On error the buffer is
+emptied anyway: an unknown part of it was sent, so resending it
+could duplicate data.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~28"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~33"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-stream_close"></span> <h3>private  subroutine <a href='../proc/stream_close.html'>stream_close</a>(me, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Send any buffered data, then close the socket and drop the buffers
+(idempotent). The socket is closed even if the flush fails; that
+error is reported.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~29"></span>
+              class(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~34"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

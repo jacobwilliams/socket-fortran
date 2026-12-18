@@ -1,0 +1,4912 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>sf_http &ndash; socket-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>sf_http
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="19.1% of total for modules and submodules.">1188 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/sf_http.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/sf_http.f90.html'>sf_http.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">sf_http</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_http.html#variable-crlf">CRLF</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-lf~2">LF</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-cr~2">CR</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-tab">TAB</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-listener">LISTENER</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-free">FREE</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-headers">HEADERS</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-body">BODY</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-waiting">WAITING</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-sending">SENDING</a>
+            <a class="list-group-item" href="../module/sf_http.html#variable-streaming">STREAMING</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_http.html#type-http_header_type">http_header_type</a>
+            <a class="list-group-item" href="../module/sf_http.html#type-http_request_type">http_request_type</a>
+            <a class="list-group-item" href="../module/sf_http.html#type-connection_type">connection_type</a>
+            <a class="list-group-item" href="../module/sf_http.html#type-http_server_type">http_server_type</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_port">server_port</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_next_request">server_next_request</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_subscribers">server_subscribers</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-free_slot">free_slot</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-pending">pending</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-request_header">request_header</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-request_param">request_param</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-url_decode">url_decode</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-is_token">is_token</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-is_number">is_number</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-has_token">has_token</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-strip">strip</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-lower">lower</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-one_line">one_line</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-without_cr">without_cr</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-itoa">itoa</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-reason">reason</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-http_date">http_date</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-days_from_civil">days_from_civil</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_listen">server_listen</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_serve">server_serve</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_reply">server_reply</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_start_events">server_start_events</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_send_event">server_send_event</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-server_close">server_close</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-accept_all">accept_all</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-new_request">new_request</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-on_readable">on_readable</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-read_buffered">read_buffered</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-read_request">read_request</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-parse_request_line">parse_request_line</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-add_header">add_header</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-end_of_headers">end_of_headers</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-complete">complete</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-take_request">take_request</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-send_response">send_response</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-fail">fail</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-queue_output">queue_output</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-append_output">append_output</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-clear_output">clear_output</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-flush_output">flush_output</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-update_watch">update_watch</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-drop">drop</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-request_get_param_char">request_get_param_char</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-request_get_param_int">request_get_param_int</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-request_get_param_real">request_get_param_real</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-request_get_param_logical">request_get_param_logical</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-find_param">find_param</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-lookup">lookup</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-split_target">split_target</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-join_headers">join_headers</a>
+            <a class="list-group-item" href="../module/sf_http.html#proc-civil_from_days">civil_from_days</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>A small HTTP/1.1 server for a program that serves a browser or
+ scripts on the same machine: dashboards, controls and job APIs
+ (plan.md §6.7). Programs use it through <code>socket_fortran_http</code>.</p>
+<p><strong>A polling API.</strong> The server never calls back into the program. The
+ program calls <code>serve</code> from its own loop, which accepts connections,
+ reads requests and sends replies without blocking. Complete requests
+ wait in a queue; the program takes each with <code>next_request</code> and
+ answers it with <code>reply</code> (or <code>start_events</code>), at once or later:</p>
+<div class="codehilite"><pre><span></span><code><span class="w"> </span><span class="k">call </span><span class="n">http</span><span class="p">%</span><span class="n">listen</span><span class="p">(</span><span class="s2">&quot;127.0.0.1&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">8080</span><span class="p">)</span><span class="w"></span>
+<span class="w"> </span><span class="k">do</span>
+<span class="k">     call </span><span class="n">advance</span><span class="p">()</span><span class="w">                    </span><span class="c">! the program&#39;s own work</span>
+<span class="w">     </span><span class="k">call </span><span class="n">http</span><span class="p">%</span><span class="n">serve</span><span class="p">(</span><span class="mf">0.0_dp</span><span class="p">)</span><span class="w">           </span><span class="c">! network I/O; never waits</span>
+<span class="w">     </span><span class="k">do while</span><span class="w"> </span><span class="p">(</span><span class="n">http</span><span class="p">%</span><span class="n">next_request</span><span class="p">(</span><span class="n">req</span><span class="p">))</span><span class="w"></span>
+<span class="w">         </span><span class="k">select case</span><span class="w"> </span><span class="p">(</span><span class="n">req</span><span class="p">%</span><span class="n">path</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="s2">&quot;/status&quot;</span><span class="p">)</span><span class="w"></span>
+<span class="w">             </span><span class="k">call </span><span class="n">http</span><span class="p">%</span><span class="n">reply</span><span class="p">(</span><span class="n">req</span><span class="p">,</span><span class="w"> </span><span class="n">status_json</span><span class="p">(),</span><span class="w"> </span><span class="n">content_type</span><span class="o">=</span><span class="s2">&quot;application/json&quot;</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="k">case </span><span class="n">default</span><span class="w"></span>
+<span class="w">             </span><span class="k">call </span><span class="n">http</span><span class="p">%</span><span class="n">reply</span><span class="p">(</span><span class="n">req</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;not found&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="o">=</span><span class="mi">404</span><span class="p">)</span><span class="w"></span>
+<span class="w">         </span><span class="k">end select</span>
+<span class="k">     end do</span>
+<span class="k"> end do</span><span class="w"></span>
+</code></pre></div>
+
+<p><strong>Replies</strong> are queued for each connection and sent as the socket
+ takes them, so a large reply or a slow client never blocks the
+ program. A reply to a client that has gone is dropped without an
+ error: a browser closing a tab must not stop the program. While a
+ request waits for its reply, its connection is not read.</p>
+<p><strong>HTTP handled here:</strong> the request line and headers (bounded by
+ <code>max_line</code> and <code>max_headers</code>), bodies with <code>Content-Length</code> (bounded by
+ <code>max_body</code>), keep-alive and pipelining for HTTP/1.1, HTTP/1.0 (closed
+ after the reply), <code>Expect: 100-continue</code>, <code>HEAD</code>, no body for 204 and
+ 304, and a <code>Date</code> header. A request the server cannot accept gets an
+ error reply (400, 413, 414, 431, 501 or 505) and its connection is
+ closed; the program never sees it. There is no TLS, no chunked request
+ body and no JSON parser.</p>
+<p><strong>Server-Sent Events:</strong> <code>start_events</code> answers a request with an event
+ stream that stays open, and <code>send_event</code> sends an event to all such
+ streams, to those of one path, or to one.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='sf_errors.html'>sf_errors</a></li>
+                  <li class="list-inline-item"><a href='sf_stream.html'>sf_stream</a></li>
+                  <li class="list-inline-item"><a href='sf_platform.html'>sf_platform</a></li>
+                  <li class="list-inline-item"><a href='sf_selector.html'>sf_selector</a></li>
+                  <li class="list-inline-item"><a href='sf_sockaddr.html'>sf_sockaddr</a></li>
+                  <li class="list-inline-item"><a href='sf_socket.html'>sf_socket</a></li>
+                  <li class="list-inline-item"><a href='sf_kinds.html'>sf_kinds</a></li>
+                  <li class="list-inline-item"><a href='sf_helpers.html'>sf_helpers</a></li>
+              </ul>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      
+      <br>
+
+
+        <section>
+          <h2>Variables</h2>
+            <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-crlf"></span>
+              character(len=*),
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>CRLF</strong></td>
+<td> =</td>
+                <td>char(13)//char(10)</td>
+            <td>
+                <p>HTTP line ending</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-lf~2"></span>
+              character(len=*),
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>LF</strong></td>
+<td> =</td>
+                <td>char(10)</td>
+            <td>
+                <p>line feed</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cr~2"></span>
+              character(len=*),
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>CR</strong></td>
+<td> =</td>
+                <td>char(13)</td>
+            <td>
+                <p>carriage return</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tab"></span>
+              character(len=*),
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>TAB</strong></td>
+<td> =</td>
+                <td>char(9)</td>
+            <td>
+                <p>horizontal tab</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-listener"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>LISTENER</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>selector data value of the listening socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-free"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>FREE</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>unused slot</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-headers"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>HEADERS</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>reading a request line and headers</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-body"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>BODY</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>reading a request body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-waiting"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>WAITING</strong></td>
+<td> =</td>
+                <td>3</td>
+            <td>
+                <p>the request is complete and waits for the program's reply</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sending"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SENDING</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p>sending a reply; then <code>HEADERS</code> again (keep-alive) or closed</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-streaming"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>STREAMING</strong></td>
+<td> =</td>
+                <td>5</td>
+            <td>
+                <p>an open event stream (Server-Sent Events)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+        </section>
+        <br>
+
+
+
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-http_header_type"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/http_header_type.html'>http_header_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>One request header.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~6"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the name as received, e.g. <code>Content-Type</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~23"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the value, without surrounding spaces</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-http_request_type"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/http_request_type.html'>http_request_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>A complete HTTP request, from <code>http_server_type%next_request</code>.
+Answer it with <code>reply</code> or <code>start_events</code> on the same server.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-method"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>method</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>e.g. <code>GET</code> or <code>POST</code> (case-sensitive, as sent)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-target"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>target</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the request target as sent, e.g. <code>/run?n=10</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-path~9"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>path</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the target's path, percent-decoded, e.g. <code>/run</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-query"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>query</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the target's query string, not decoded (<code>""</code> if none)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-version"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>version</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p><code>HTTP/1.1</code> or <code>HTTP/1.0</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-body"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>body</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the request body (<code>""</code> if none)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-headers"></span>
+              type(<a href='../type/http_header_type.html'>http_header_type</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>headers</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the headers, in the order received</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-peer~2"></span>
+              type(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>peer</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the client's address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot"></span>
+              integer,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>the connection's slot in the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-serial"></span>
+              integer(kind=int64),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>serial</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>unique number of the request (0: not from <code>next_request</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-answered"></span>
+              logical,
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>answered</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>true once <code>reply</code> or <code>start_events</code> was called with it</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_request_type.html#boundprocedure-header'>header</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/request_header.html'>request_header</a></td>
+                  <td><p>the value of a header (case-insensitive name)</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_request_type.html#boundprocedure-param'>param</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/request_param.html'>request_param</a></td>
+                  <td><p>a query or form parameter as text</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/http_request_type.html#boundprocedure-get_param_char'>get_param_char</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/request_get_param_char.html'>request_get_param_char</a></td>
+                  <td><p><code>get_param</code> into a string</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/http_request_type.html#boundprocedure-get_param_int'>get_param_int</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/request_get_param_int.html'>request_get_param_int</a></td>
+                  <td><p><code>get_param</code> into an integer</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/http_request_type.html#boundprocedure-get_param_real'>get_param_real</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/request_get_param_real.html'>request_get_param_real</a></td>
+                  <td><p><code>get_param</code> into a <code>real(dp)</code></p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/http_request_type.html#boundprocedure-get_param_logical'>get_param_logical</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/request_get_param_logical.html'>request_get_param_logical</a></td>
+                  <td><p><code>get_param</code> into a logical</p></td>
+              </tr>
+              <tr>
+                <td>  generic, public ::
+  <strong><a href='../type/http_request_type.html#boundprocedure-get_param'>get_param</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/http_request_type.html#boundprocedure-get_param_char'>get_param_char</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/http_request_type.html#boundprocedure-get_param_int'>get_param_int</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/http_request_type.html#boundprocedure-get_param_real'>get_param_real</a>, <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/http_request_type.html#boundprocedure-get_param_logical'>get_param_logical</a></td>
+                  <td><p>a typed parameter</p></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-connection_type"></span>
+      <h3>
+        type, private&nbsp;::&nbsp;
+        <a href='../type/connection_type.html'>connection_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>One client connection (private to the server).</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stream~2"></span>
+              type(<a href='../type/socket_stream_type.html'>socket_stream_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stream</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the connection; requests are read through the stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-state"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>state</strong></td>
+<td> =</td>
+                <td>FREE</td>
+            <td>
+<p><code>FREE</code>, <code>HEADERS</code>, <code>BODY</code>, <code>WAITING</code>, <code>SENDING</code> or <code>STREAMING</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-watched"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>watched</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>events registered with the selector (0: not registered)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-keep_alive"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>keep_alive</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>keep the connection open after the reply</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-close_after"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>close_after</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>close once the queued output is sent</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-body_length"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>body_length</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>length of the request body being read</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-peer~3"></span>
+              type(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>peer</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the client's address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-req"></span>
+              type(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>req</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the request being read, waiting or answered</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>output buffer; what the socket has not taken is <code>out(first:last)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-first~4"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>first</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+<p>position of the first byte not yet sent in <code>out</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last~4"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>last</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>position of the last byte queued in <code>out</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-events_path"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>events_path</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>path of an event stream</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-http_server_type"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/http_server_type.html'>http_server_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>An HTTP/1.1 server driven by the program's own loop (see the
+module documentation). The limits can be changed at any time.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_body"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_body</strong></td>
+<td> =</td>
+                <td>1048576</td>
+            <td>
+<p>largest request body accepted, in bytes (larger: 413)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_line"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_line</strong></td>
+<td> =</td>
+                <td>8192</td>
+            <td>
+<p>longest request line or header line, in bytes (longer: 414 or 431)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_headers"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_headers</strong></td>
+<td> =</td>
+                <td>100</td>
+            <td>
+<p>most headers in one request (more: 431)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_connections"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_connections</strong></td>
+<td> =</td>
+                <td>256</td>
+            <td>
+<p>most open connections; more are closed at once</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_backlog"></span>
+              integer,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>max_backlog</strong></td>
+<td> =</td>
+                <td>4194304</td>
+            <td>
+<p>an event stream with more output waiting than this is closed</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-listener~2"></span>
+              type(<a href='../type/socket_type.html'>socket_type</a>),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>listener</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the listening socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sel"></span>
+              type(<a href='../type/selector_type.html'>selector_type</a>),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>sel</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>watches the listener and the connections</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-conns"></span>
+              type(<a href='../type/connection_type.html'>connection_type</a>),
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>conns</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>the connections, by slot</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-queue~2"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>queue</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>slots whose requests wait for <code>next_request</code>, oldest first</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last_serial"></span>
+              integer(kind=int64),
+            </td>
+              <td>private</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>last_serial</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>serial number of the last complete request</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-listen~2'>listen</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_listen.html'>server_listen</a></td>
+                  <td><p>start listening</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-port~15'>port</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_port.html'>server_port</a></td>
+                  <td><p>the port the server listens on</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-serve'>serve</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_serve.html'>server_serve</a></td>
+                  <td><p>accept, read and send for a while</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-next_request'>next_request</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_next_request.html'>server_next_request</a></td>
+                  <td><p>take the next complete request</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-reply'>reply</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_reply.html'>server_reply</a></td>
+                  <td><p>answer a request</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-start_events'>start_events</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_start_events.html'>server_start_events</a></td>
+                  <td><p>answer a request with an event stream</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-send_event'>send_event</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_send_event.html'>server_send_event</a></td>
+                  <td><p>send an event to event streams</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-subscribers'>subscribers</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_subscribers.html'>server_subscribers</a></td>
+                  <td><p>number of open event streams</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/http_server_type.html#boundprocedure-close~4'>close</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/server_close.html'>server_close</a></td>
+                  <td><p>close every connection and stop listening</p></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_port"></span> <h3>private  function <a href='../proc/server_port.html'>server_port</a>(me) result(port)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The port the server listens on (useful after listening on port 0).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~109"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the port number; 0 if the server is not listening</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_next_request"></span> <h3>private  function <a href='../proc/server_next_request.html'>server_next_request</a>(me, req) result(found)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Take the oldest complete request, if any. Answer it with <code>reply</code>
+or <code>start_events</code>, at once or later; until then its connection is
+not read.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~111"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-req~2"></span>
+              type(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>req</strong></td>
+            <td>
+<p>the request (unchanged default if none)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true if there was a request</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_subscribers"></span> <h3>private  function <a href='../proc/server_subscribers.html'>server_subscribers</a>(me, path) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Number of open event streams, or of those started for <code>path</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~115"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-path~11"></span>
+              character(len=*),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>path</strong></td>
+            <td>
+<p>count only streams started for this path</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the number of streams</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-free_slot"></span> <h3>private  function <a href='../proc/free_slot.html'>free_slot</a>(me) result(slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A free connection slot, growing the table if every slot is in use.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~118"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>index into <code>conns</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pending"></span> <h3>private pure function <a href='../proc/pending.html'>pending</a>(conn) result(n)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Number of queued bytes the socket has not taken yet.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-conn~3"></span>
+              type(<a href='../type/connection_type.html'>connection_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>conn</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the number of bytes</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-request_header"></span> <h3>private  function <a href='../proc/request_header.html'>request_header</a>(me, name) result(value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The value of the first header called <code>name</code> (any case), or <code>""</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~134"></span>
+              class(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~7"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the header name, e.g. <code>"Content-Type"</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>its value</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-request_param"></span> <h3>private  function <a href='../proc/request_param.html'>request_param</a>(me, name, default) result(value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A parameter from the query string or, for a form <code>POST</code>
+(<code>application/x-www-form-urlencoded</code>), the body, percent-decoded.
+The query string is searched first.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~135"></span>
+              class(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~8"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the parameter name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-default"></span>
+              character(len=*),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>default</strong></td>
+            <td>
+<p>returned if there is no such parameter (default <code>""</code>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the value</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-url_decode"></span> <h3>private  function <a href='../proc/url_decode.html'>url_decode</a>(text, plus_is_space) result(decoded)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Decode <code>%XX</code> escapes (and <code>+</code> as a space in query strings). A <code>%</code>
+not followed by two hex digits is kept as it is.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~26"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the encoded text</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-plus_is_space"></span>
+              logical,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>plus_is_space</strong></td>
+            <td>
+<p>decode <code>+</code> as a space</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the decoded text</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-is_token"></span> <h3>private pure function <a href='../proc/is_token.html'>is_token</a>(text) result(ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>True if <code>text</code> is an HTTP token (a method or header name): one or
+more letters, digits or <code>!#$%&amp;'*+-.^_`|~</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~27"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true if it is a token</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-is_number"></span> <h3>private pure function <a href='../proc/is_number.html'>is_number</a>(text, allowed) result(ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>True if <code>text</code> is not empty and has only <code>allowed</code> characters
+(list-directed <code>read</code> alone would accept <code>1,2</code> or <code>3 apples</code>).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~28"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-allowed"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>allowed</strong></td>
+            <td>
+<p>the characters a number may have</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true if it may be a number</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-has_token"></span> <h3>private  function <a href='../proc/has_token.html'>has_token</a>(list, token) result(found)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>True if a comma-separated header value contains <code>token</code> (any case).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-list~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>list</strong></td>
+            <td>
+<p>the header value, e.g. <code>keep-alive, Upgrade</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-token"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>token</strong></td>
+            <td>
+<p>the token, in lower case</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true if it is there</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-strip"></span> <h3>private pure function <a href='../proc/strip.html'>strip</a>(text) result(stripped)  
+</h3></div>
+    <div class="card-body">
+          
+  <p><code>text</code> without leading and trailing spaces and tabs.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~29"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the text, stripped</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-lower"></span> <h3>private pure function <a href='../proc/lower.html'>lower</a>(text) result(lowered)  
+</h3></div>
+    <div class="card-body">
+          
+  <p><code>text</code> with ASCII letters in lower case.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~30"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=len)</small>
+    </h4>
+    <p>the text in lower case</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-one_line"></span> <h3>private pure function <a href='../proc/one_line.html'>one_line</a>(text) result(line)  
+</h3></div>
+    <div class="card-body">
+          
+  <p><code>text</code> with any line breaks replaced by spaces (for event fields).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~31"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=len)</small>
+    </h4>
+    <p>the text on one line</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-without_cr"></span> <h3>private pure function <a href='../proc/without_cr.html'>without_cr</a>(text) result(cleaned)  
+</h3></div>
+    <div class="card-body">
+          
+  <p><code>text</code> with any carriage returns removed (for event data lines).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~32"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the text without CR</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-itoa"></span> <h3>private pure function <a href='../proc/itoa.html'>itoa</a>(value) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>An integer as decimal text.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~33"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the integer</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>its digits</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-reason"></span> <h3>private pure function <a href='../proc/reason.html'>reason</a>(status) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The standard reason phrase of a status code (<code>"Unknown"</code> for
+codes without one here; clients ignore the phrase).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status</strong></td>
+            <td>
+<p>the status code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>e.g. <code>"Not Found"</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-http_date"></span> <h3>private  function <a href='../proc/http_date.html'>http_date</a>() result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The current time as an HTTP date in UTC, e.g.
+<code>Fri, 18 Dec 2026 08:55:00 GMT</code> (RFC 9110 <code>IMF-fixdate</code>).</p>
+
+  <h4>Arguments</h4>
+    <em>None</em>
+    <h4>
+    Return Value
+    <small>character(len=29)</small>
+    </h4>
+    <p>the date</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-days_from_civil"></span> <h3>private pure function <a href='../proc/days_from_civil.html'>days_from_civil</a>(year, month, day) result(days)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Days from 1970-01-01 to a date of the proleptic Gregorian
+calendar (H. Hinnant's algorithm), for years after 1970.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-year~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>year</strong></td>
+            <td>
+<p>the year</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-month~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>month</strong></td>
+            <td>
+<p>the month, 1 to 12</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-day~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>day</strong></td>
+            <td>
+<p>the day of the month</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int64)</small>
+    </h4>
+    <p>days since 1970-01-01</p>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_listen"></span> <h3>private  subroutine <a href='../proc/server_listen.html'>server_listen</a>(me, host, port, backlog, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Listen for connections on <code>host</code>:<code>port</code> (TCP; IPv6 if <code>host</code> is a
+numeric IPv6 address). Use <code>"127.0.0.1"</code> unless the program checks
+who is asking: anyone who can reach the port can send requests.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~108"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server (not already listening)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-host~16"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>host</strong></td>
+            <td>
+<p>local address, e.g. <code>"127.0.0.1"</code>; <code>""</code> for any</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-port~16"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>port</strong></td>
+            <td>
+<p>port number; 0 lets the OS choose (see <code>port</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-backlog~3"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>backlog</strong></td>
+            <td>
+<p>length of the queue of connections not yet accepted</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~113"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_serve"></span> <h3>private  subroutine <a href='../proc/server_serve.html'>server_serve</a>(me, timeout, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Accept connections, read requests and send replies for up to
+<code>timeout</code> seconds, returning as soon as a complete request waits
+for <code>next_request</code>. With <code>timeout</code> 0 it does what can be done now
+and returns: the call to make between the steps of a computation.
+Without <code>timeout</code> it waits until a request is complete.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~110"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-timeout~9"></span>
+              real(kind=dp),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>timeout</strong></td>
+            <td>
+<p>seconds to serve at most; absent: until a request is complete</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~115"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_reply"></span> <h3>private  subroutine <a href='../proc/server_reply.html'>server_reply</a>(me, req, body, status, content_type, headers, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Answer a request from <code>next_request</code>: queue the response and send
+what the socket takes now. The rest is sent by later <code>serve</code> calls.
+If the client has gone, the reply is dropped without an error.
+Answering a request twice is an error.</p><a href="../proc/server_reply.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~112"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server the request came from</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-req~3"></span>
+              type(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>req</strong></td>
+            <td>
+<p>the request; marked as answered</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-body~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>body</strong></td>
+            <td>
+<p>the body (any bytes)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status</strong></td>
+            <td>
+<p>status code, 200 to 999 (default 200)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-content_type"></span>
+              character(len=*),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>content_type</strong></td>
+            <td>
+<p>default <code>text/plain; charset=utf-8</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-headers~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>headers</strong>(:)</td>
+            <td>
+<p>more headers, each <code>Name: value</code> (blank ones are skipped)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~116"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_start_events"></span> <h3>private  subroutine <a href='../proc/server_start_events.html'>server_start_events</a>(me, req, retry, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Answer a request with a Server-Sent Events stream (<code>text/event-stream</code>)
+that stays open: events from <code>send_event</code> go to it until the
+client leaves or the server closes. If the client has gone, this
+does nothing. A browser reads the stream with <code>EventSource</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~113"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server the request came from</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-req~4"></span>
+              type(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>req</strong></td>
+            <td>
+<p>the request; marked as answered</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-retry"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>retry</strong></td>
+            <td>
+<p>milliseconds a browser waits before reconnecting</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~117"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_send_event"></span> <h3>private  subroutine <a href='../proc/server_send_event.html'>server_send_event</a>(me, data, event, id, path, to)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Send one event to the open event streams: all of them, those
+started for <code>path</code>, or the one started for the request <code>to</code>. Each
+line of <code>data</code> becomes a <code>data:</code> line. A stream whose client
+reads too slowly (more than <code>max_backlog</code> bytes waiting) is closed;
+browsers reconnect by themselves.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~114"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-data~32"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>data</strong></td>
+            <td>
+<p>the event data; may have several lines</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-event~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>event</strong></td>
+            <td>
+<p>the event type (<code>EventSource</code> listeners by name)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-id"></span>
+              character(len=*),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>id</strong></td>
+            <td>
+<p>the event id (a reconnecting browser sends the last one)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-path~10"></span>
+              character(len=*),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>path</strong></td>
+            <td>
+<p>only streams started for this path</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-to"></span>
+              type(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>to</strong></td>
+            <td>
+<p>only the stream started for this request</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-server_close"></span> <h3>private  subroutine <a href='../proc/server_close.html'>server_close</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Close every connection (output not yet sent is lost) and stop
+listening. The server can listen again afterwards.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~116"></span>
+              class(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-accept_all"></span> <h3>private  subroutine <a href='../proc/accept_all.html'>accept_all</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Accept every waiting connection (the listener is non-blocking). A
+connection beyond <code>max_connections</code>, or one that fails to set up,
+is closed at once.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~117"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-new_request"></span> <h3>private  subroutine <a href='../proc/new_request.html'>new_request</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Start reading a new request on a connection.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~119"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~9"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-on_readable"></span> <h3>private  subroutine <a href='../proc/on_readable.html'>on_readable</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Handle a connection the selector reports readable.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~120"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~10"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-read_buffered"></span> <h3>private  subroutine <a href='../proc/read_buffered.html'>read_buffered</a>(me)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read the requests already in a stream's buffer: a request
+pipelined behind one that has now been answered. The selector does
+not see buffered data.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~121"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-read_request"></span> <h3>private  subroutine <a href='../proc/read_request.html'>read_request</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read as much of a request as has arrived: the request line and
+headers line by line, then the body. A complete request goes into
+the queue for <code>next_request</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~122"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~12"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-parse_request_line"></span> <h3>private  subroutine <a href='../proc/parse_request_line.html'>parse_request_line</a>(me, slot, line)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Parse <code>METHOD target HTTP/1.x</code> into the connection's request, or
+answer 400 or 505.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~123"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~13"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-line~3"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>line</strong></td>
+            <td>
+<p>the request line, without its line ending</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-add_header"></span> <h3>private  subroutine <a href='../proc/add_header.html'>add_header</a>(me, slot, line)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Add one header line to the connection's request, or answer 400
+or 431.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~124"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~14"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-line~4"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>line</strong></td>
+            <td>
+<p>the header line, without its line ending</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-end_of_headers"></span> <h3>private  subroutine <a href='../proc/end_of_headers.html'>end_of_headers</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The headers are complete: work out the body length and whether
+the connection stays open, then read the body or finish.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~125"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~15"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-complete"></span> <h3>private  subroutine <a href='../proc/complete.html'>complete</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A request is complete: give it a serial number and queue it for
+<code>next_request</code>. The connection is not read until it is answered.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~126"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~16"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-take_request"></span> <h3>private  subroutine <a href='../proc/take_request.html'>take_request</a>(me, req, context, live, ok, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Check that <code>req</code> can be answered and mark it answered. <code>live</code> is
+false if its client has gone (or the server was closed).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~127"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-req~5"></span>
+              type(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>req</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-context~13"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>context</strong></td>
+            <td>
+<p>the caller, for error messages</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-live~3"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>live</strong></td>
+            <td>
+<p>true if the connection still waits for this reply</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ok~53"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ok</strong></td>
+            <td>
+<p>false if <code>req</code> cannot be answered (error raised)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~121"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-send_response"></span> <h3>private  subroutine <a href='../proc/send_response.html'>send_response</a>(me, slot, status, content_type, body, extra)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Queue a complete response on a connection that waits for one.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~128"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~17"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status</strong></td>
+            <td>
+<p>status code</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-content_type~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>content_type</strong></td>
+            <td>
+<p>the body's media type</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-body~3"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>body</strong></td>
+            <td>
+<p>the body</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-extra~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>extra</strong></td>
+            <td>
+<p>more header lines, each ending in CRLF</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-fail"></span> <h3>private  subroutine <a href='../proc/fail.html'>fail</a>(me, slot, status, message)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Answer a request the server cannot accept with an error, then
+close the connection.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~129"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~18"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-status~3"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>status</strong></td>
+            <td>
+<p>status code, e.g. 400</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-message~2"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>message</strong></td>
+            <td>
+<p>the body</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-queue_output"></span> <h3>private  subroutine <a href='../proc/queue_output.html'>queue_output</a>(me, slot, text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Add text to a connection's output and send what the socket takes now.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~130"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~19"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~19"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text to send</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-append_output"></span> <h3>private  subroutine <a href='../proc/append_output.html'>append_output</a>(conn, text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Add text to a connection's output buffer, growing it if needed.
+Data is only ever copied by substring assignment between distinct
+buffers: no large temporary, which ifx would put on the stack
+(plan.md F26).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-conn~2"></span>
+              type(<a href='../type/connection_type.html'>connection_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>conn</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~20"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the text to queue</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-clear_output"></span> <h3>private  subroutine <a href='../proc/clear_output.html'>clear_output</a>(conn)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Empty a connection's output buffer, freeing it if it grew large.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-conn~4"></span>
+              type(<a href='../type/connection_type.html'>connection_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>conn</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-flush_output"></span> <h3>private  subroutine <a href='../proc/flush_output.html'>flush_output</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Send as much queued output as the socket takes. A reply that is
+sent completely ends with the connection closed, or ready for the
+next request (keep-alive).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~131"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~20"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-update_watch"></span> <h3>private  subroutine <a href='../proc/update_watch.html'>update_watch</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Register, change or remove a connection's selector events to
+match its state: read while reading a request or streaming, write
+while output is queued, nothing while the program has its request.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~132"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~21"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-drop"></span> <h3>private  subroutine <a href='../proc/drop.html'>drop</a>(me, slot)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Close a connection and free its slot.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~133"></span>
+              type(<a href='../type/http_server_type.html'>http_server_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the server</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-slot~22"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>slot</strong></td>
+            <td>
+<p>the connection</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-request_get_param_char"></span> <h3>private  subroutine <a href='../proc/request_get_param_char.html'>request_get_param_char</a>(me, name, value, found, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A parameter (see <code>param</code>) as text. <code>value</code> is unchanged if there
+is no such parameter.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~136"></span>
+              class(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~9"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the parameter name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~27"></span>
+              character(len=:),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found~9"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>true if the parameter was there</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~125"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status (always success: text always converts)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-request_get_param_int"></span> <h3>private  subroutine <a href='../proc/request_get_param_int.html'>request_get_param_int</a>(me, name, value, found, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A parameter (see <code>param</code>) as an integer. <code>value</code> is unchanged if
+there is no such parameter; a value that is not an integer is an
+<code>SF_EINVAL</code> error (pass <code>err</code> and answer 400).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~137"></span>
+              class(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~10"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the parameter name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~28"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found~10"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>true if the parameter was there</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~126"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-request_get_param_real"></span> <h3>private  subroutine <a href='../proc/request_get_param_real.html'>request_get_param_real</a>(me, name, value, found, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A parameter (see <code>param</code>) as a <code>real(dp)</code>. <code>value</code> is unchanged if
+there is no such parameter; a value that is not a number is an
+<code>SF_EINVAL</code> error (pass <code>err</code> and answer 400).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~138"></span>
+              class(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~11"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the parameter name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~29"></span>
+              real(kind=dp),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found~11"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>true if the parameter was there</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~127"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-request_get_param_logical"></span> <h3>private  subroutine <a href='../proc/request_get_param_logical.html'>request_get_param_logical</a>(me, name, value, found, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A parameter (see <code>param</code>) as a logical: <code>true</code>, <code>yes</code>, <code>on</code> or <code>1</code>,
+or <code>false</code>, <code>no</code>, <code>off</code> or <code>0</code>, in any case (an HTML checkbox sends
+<code>on</code>). <code>value</code> is unchanged if there is no such parameter; any
+other value is an <code>SF_EINVAL</code> error.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~139"></span>
+              class(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~12"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the parameter name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~30"></span>
+              logical,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found~12"></span>
+              logical,
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>true if the parameter was there</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~128"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-find_param"></span> <h3>private  subroutine <a href='../proc/find_param.html'>find_param</a>(req, name, value, found)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Look up a parameter in the query string, then in a form body.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-req~6"></span>
+              type(<a href='../type/http_request_type.html'>http_request_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>req</strong></td>
+            <td>
+<p>the request</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~13"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the parameter name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~31"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the decoded value (<code>""</code> if not found)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found~13"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>true if the parameter was there</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-lookup"></span> <h3>private  subroutine <a href='../proc/lookup.html'>lookup</a>(text, name, value, found)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Find <code>name</code> in <code>name=value&amp;name=value</code> text (<code>+</code> is a space, <code>%XX</code>
+a byte). A name without <code>=</code> has the value <code>""</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~25"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the encoded pairs</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~14"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the decoded name to find</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~32"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the decoded value of the first match</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found~14"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>true if <code>name</code> was there</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-split_target"></span> <h3>private  subroutine <a href='../proc/split_target.html'>split_target</a>(target, raw, path, query)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Split a request target into its decoded path and its query string.
+An absolute target (<code>http://host/path</code>) keeps only the path.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-target~3"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>target</strong></td>
+            <td>
+<p>the target as sent</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raw~7"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>raw</strong></td>
+            <td>
+<p>the target as sent</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-path~12"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>path</strong></td>
+            <td>
+<p>the decoded path (<code>""</code> if the target is malformed)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-query~2"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>query</strong></td>
+            <td>
+<p>the query string (<code>""</code> if none)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-join_headers"></span> <h3>private  subroutine <a href='../proc/join_headers.html'>join_headers</a>(headers, joined, ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Check extra response headers and join them, each with a CRLF.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-headers~3"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>headers</strong>(:)</td>
+            <td>
+<p>the headers, <code>Name: value</code>; blank ones are skipped</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-joined"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>joined</strong></td>
+            <td>
+<p>the header lines</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ok~54"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ok</strong></td>
+            <td>
+<p>false if one has a line break or no <code>Name:</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-civil_from_days"></span> <h3>private pure subroutine <a href='../proc/civil_from_days.html'>civil_from_days</a>(days, year, month, day)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The date of a day counted from 1970-01-01 (the inverse of
+<code>days_from_civil</code>), for days after 1970.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-days~2"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>days</strong></td>
+            <td>
+<p>days since 1970-01-01</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-year~3"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>year</strong></td>
+            <td>
+<p>the year</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-month~3"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>month</strong></td>
+            <td>
+<p>the month, 1 to 12</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-day~3"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>day</strong></td>
+            <td>
+<p>the day of the month</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,2662 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>sf_sockaddr &ndash; socket-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>sf_sockaddr
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="10.8% of total for modules and submodules.">674 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/sf_sockaddr.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/sf_sockaddr.f90.html'>sf_sockaddr.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">sf_sockaddr</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-sockaddr_storage_size">SOCKADDR_STORAGE_SIZE</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-sockaddr_in_size">SOCKADDR_IN_SIZE</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-sockaddr_in6_size">SOCKADDR_IN6_SIZE</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-offset_sin_port">OFFSET_SIN_PORT</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-offset_sin_addr">OFFSET_SIN_ADDR</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-offset_sin6_port">OFFSET_SIN6_PORT</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-offset_sin6_flowinfo">OFFSET_SIN6_FLOWINFO</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-offset_sin6_addr">OFFSET_SIN6_ADDR</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-offset_sin6_scope_id">OFFSET_SIN6_SCOPE_ID</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-offset_sun_path">OFFSET_SUN_PATH</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-sockaddr_un_size">SOCKADDR_UN_SIZE</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-max_flowinfo">MAX_FLOWINFO</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#variable-host_is_little_endian">HOST_IS_LITTLE_ENDIAN</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_sockaddr.html#type-sockaddr_type">sockaddr_type</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-to_byte">to_byte</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-ubyte">ubyte</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-get_be">get_be</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-get_native32">get_native32</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_family">sockaddr_family</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_port">sockaddr_port</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_flowinfo">sockaddr_flowinfo</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_scope_id">sockaddr_scope_id</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_path">sockaddr_path</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_host">sockaddr_host</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_to_string">sockaddr_to_string</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sockaddr_equals">sockaddr_equals</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-int_text">int_text</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-is_digit">is_digit</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-hex_value">hex_value</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-format_ipv4">format_ipv4</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-format_ipv6">format_ipv6</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-to_lower">to_lower</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-htons">htons</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-ntohs">ntohs</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-htonl">htonl</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-ntohl">ntohl</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-put_be">put_be</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-put_native32">put_native32</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-sf_sockaddr_set_family">sf_sockaddr_set_family</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-make_sockaddr">make_sockaddr</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-make_unix_sockaddr">make_unix_sockaddr</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-parse_unsigned">parse_unsigned</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-parse_ipv4">parse_ipv4</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-parse_groups">parse_groups</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-parse_ipv6">parse_ipv6</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-inet_pton">inet_pton</a>
+            <a class="list-group-item" href="../module/sf_sockaddr.html#proc-inet_ntop">inet_ntop</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Socket addresses (<code>sockaddr_type</code>), numeric IPv4/IPv6 text conversion
+(<code>inet_pton</code>, <code>inet_ntop</code>) and byte-order helpers (<code>htons</code> and friends).</p>
+<p>A <code>sockaddr_type</code> holds the bytes of an OS <code>sockaddr_in</code>,
+<code>sockaddr_in6</code> or <code>sockaddr_un</code>, encoded field by field in Fortran. Ports and IPv4
+addresses are written byte by byte in network order, so no C helper or
+endianness check is needed for them. The only layout difference between
+the supported OSes is the header: BSD systems start with a length byte
+(<code>SOCKADDR_HAS_LEN</code>), the others with a 16-bit family.</p>
+<p>Host names are not resolved here: only numeric addresses are accepted.
+Name resolution (<code>getaddrinfo</code>) is in <code>sf_resolver</code>.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='sf_kinds.html'>sf_kinds</a></li>
+                  <li class="list-inline-item"><a href='sf_errors.html'>sf_errors</a></li>
+                  <li class="list-inline-item"><a href='sf_platform.html'>sf_platform</a></li>
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_c_binding'>iso_c_binding</a></li>
+              </ul>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      
+      <br>
+
+
+        <section>
+          <h2>Variables</h2>
+            <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sockaddr_storage_size"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCKADDR_STORAGE_SIZE</strong></td>
+<td> =</td>
+                <td>128</td>
+            <td>
+                <p><code>sizeof(struct sockaddr_storage)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sockaddr_in_size"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCKADDR_IN_SIZE</strong></td>
+<td> =</td>
+                <td>16</td>
+            <td>
+                <p><code>sizeof(struct sockaddr_in)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sockaddr_in6_size"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCKADDR_IN6_SIZE</strong></td>
+<td> =</td>
+                <td>28</td>
+            <td>
+                <p><code>sizeof(struct sockaddr_in6)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset_sin_port"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OFFSET_SIN_PORT</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>offsetof(struct sockaddr_in, sin_port)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset_sin_addr"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OFFSET_SIN_ADDR</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>offsetof(struct sockaddr_in, sin_addr)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset_sin6_port"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OFFSET_SIN6_PORT</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>offsetof(struct sockaddr_in6, sin6_port)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset_sin6_flowinfo"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OFFSET_SIN6_FLOWINFO</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>offsetof(struct sockaddr_in6, sin6_flowinfo)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset_sin6_addr"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OFFSET_SIN6_ADDR</strong></td>
+<td> =</td>
+                <td>8</td>
+            <td>
+                <p><code>offsetof(struct sockaddr_in6, sin6_addr)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset_sin6_scope_id"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OFFSET_SIN6_SCOPE_ID</strong></td>
+<td> =</td>
+                <td>24</td>
+            <td>
+                <p><code>offsetof(struct sockaddr_in6, sin6_scope_id)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset_sun_path"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OFFSET_SUN_PATH</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>offsetof(struct sockaddr_un, sun_path)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sockaddr_un_size"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCKADDR_UN_SIZE</strong></td>
+<td> =</td>
+                <td>OFFSET_SUN_PATH+SUN_PATH_SIZE</td>
+            <td>
+                <p><code>sizeof(struct sockaddr_un)</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_flowinfo"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>MAX_FLOWINFO</strong></td>
+<td> =</td>
+                <td>1048575</td>
+            <td>
+                <p>largest IPv6 flow label (20 bits)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-host_is_little_endian"></span>
+              logical,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>HOST_IS_LITTLE_ENDIAN</strong></td>
+<td> =</td>
+                <td>transfer(1_int32, 0_int8)</td>
+            <td>
+                <p>byte order of this machine</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+        </section>
+        <br>
+
+
+
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-sockaddr_type"></span>
+      <h3>
+        type, public&nbsp;::&nbsp;
+        <a href='../type/sockaddr_type.html'>sockaddr_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>A socket address (IPv4, IPv6 or Unix-domain), stored as the
+encoded OS <code>sockaddr</code> bytes. A plain value type: safe to copy and
+compare with <code>==</code>. An unset address has <code>len == 0</code>.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raw"></span>
+              integer(kind=int8),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raw</strong>(SOCKADDR_STORAGE_SIZE)</td>
+<td> =</td>
+                <td>0_int8</td>
+            <td>
+<p>encoded OS <code>sockaddr</code> (sized like <code>sockaddr_storage</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-len"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>len</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>number of meaningful bytes in <code>raw</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-family~5'>family</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_family.html'>sockaddr_family</a></td>
+                  <td><p>address family, e.g. <code>AF_INET</code></p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-port~3'>port</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_port.html'>sockaddr_port</a></td>
+                  <td><p>port number</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-host~5'>host</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_host.html'>sockaddr_host</a></td>
+                  <td><p>numeric host address as text</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-flowinfo'>flowinfo</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_flowinfo.html'>sockaddr_flowinfo</a></td>
+                  <td><p>IPv6 flow information</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-scope_id'>scope_id</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_scope_id.html'>sockaddr_scope_id</a></td>
+                  <td><p>IPv6 scope (interface) id</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-path'>path</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_path.html'>sockaddr_path</a></td>
+                  <td><p>Unix-domain socket path</p></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-to_string'>to_string</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_to_string.html'>sockaddr_to_string</a></td>
+                  <td><p><code>host:port</code> or <code>[host]:port</code></p></td>
+              </tr>
+              <tr>
+                <td>  procedure, private ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-equals'>equals</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_equals.html'>sockaddr_equals</a></td>
+                  <td><p>true if both addresses are the same</p></td>
+              </tr>
+              <tr>
+                <td>  generic, public ::
+  <strong><a href='../type/sockaddr_type.html#boundprocedure-operator%28%3D%3D%29'>operator(==)</a></strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/sockaddr_type.html#boundprocedure-equals'>equals</a></td>
+                  <td><p>compare two addresses</p></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-to_byte"></span> <h3>private elemental function <a href='../proc/to_byte.html'>to_byte</a>(value) result(byte)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The byte with unsigned value <code>value</code> (0-255), as a signed <code>int8</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>unsigned byte value, 0-255</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int8)</small>
+    </h4>
+    <p>the same bits as an <code>int8</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-ubyte"></span> <h3>private elemental function <a href='../proc/ubyte.html'>ubyte</a>(byte) result(value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The unsigned value (0-255) of a byte stored as a signed <code>int8</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-byte~2"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>byte</strong></td>
+            <td>
+<p>the byte</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>its unsigned value, 0-255</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_be"></span> <h3>private pure function <a href='../proc/get_be.html'>get_be</a>(raw, offset, nbytes) result(value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read an unsigned big-endian (network order) integer of <code>nbytes</code>
+bytes at the 0-based byte <code>offset</code> of <code>raw</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raw~3"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raw</strong>(:)</td>
+            <td>
+<p>the buffer</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>offset</strong></td>
+            <td>
+<p>0-based byte offset, as in C <code>offsetof</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nbytes~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nbytes</strong></td>
+            <td>
+<p>field size in bytes (2 or 4)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int64)</small>
+    </h4>
+    <p>the unsigned value</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-get_native32"></span> <h3>private pure function <a href='../proc/get_native32.html'>get_native32</a>(raw, offset) result(value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read an unsigned 32-bit integer in host byte order at the 0-based
+byte <code>offset</code> of <code>raw</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raw~5"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raw</strong>(:)</td>
+            <td>
+<p>the buffer</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset~4"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>offset</strong></td>
+            <td>
+<p>0-based byte offset</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int64)</small>
+    </h4>
+    <p>the unsigned value</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_family"></span> <h3>private pure function <a href='../proc/sockaddr_family.html'>sockaddr_family</a>(me) result(family)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The address family (<code>AF_INET</code>, <code>AF_INET6</code>, ...), or <code>AF_UNSPEC</code>
+for an unset address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~32"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the address family</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_port"></span> <h3>private pure function <a href='../proc/sockaddr_port.html'>sockaddr_port</a>(me) result(port)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The port number, or 0 if the address is not IPv4 or IPv6.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~33"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the port, 0-65535</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_flowinfo"></span> <h3>private pure function <a href='../proc/sockaddr_flowinfo.html'>sockaddr_flowinfo</a>(me) result(flowinfo)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The IPv6 flow information (0 for other families).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~34"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the flow label, 0 to 2**20-1</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_scope_id"></span> <h3>private pure function <a href='../proc/sockaddr_scope_id.html'>sockaddr_scope_id</a>(me) result(scope_id)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The IPv6 scope id, i.e. the interface index of a link-local
+address (0 for other families or when unset).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~35"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int64)</small>
+    </h4>
+    <p>the scope id, 0 to 2**32-1</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_path"></span> <h3>private pure function <a href='../proc/sockaddr_path.html'>sockaddr_path</a>(me) result(path)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The path of a Unix-domain address (Python's <code>AF_UNIX</code> address
+string). A Linux abstract name starts with <code>achar(0)</code>. Empty for
+an unnamed socket (e.g. an unbound client) or another family.
+Elsewhere the path ends at the first NUL: macOS reports an unnamed
+socket (from <code>socketpair</code>) with a path of NULs.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~36"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the path</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_host"></span> <h3>private pure function <a href='../proc/sockaddr_host.html'>sockaddr_host</a>(me) result(host)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The numeric host address as text: <code>"127.0.0.1"</code>, <code>"::1"</code>, or
+<code>"fe80::1%3"</code> for an IPv6 address with a scope id. Empty for an
+unset address or another family (see <code>path</code> for Unix addresses).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~37"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the address text</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_to_string"></span> <h3>private pure function <a href='../proc/sockaddr_to_string.html'>sockaddr_to_string</a>(me) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The address as <code>host:port</code> (IPv4) or <code>[host]:port</code> (IPv6), e.g.
+<code>"127.0.0.1:80"</code> or <code>"[::1]:80"</code>; a Unix address gives its path,
+<code>@name</code> for a Linux abstract name, or <code>"(unnamed)"</code>. An unset
+address gives <code>"(unset)"</code>; another family gives <code>"(family N)"</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~38"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the formatted address</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sockaddr_equals"></span> <h3>private pure function <a href='../proc/sockaddr_equals.html'>sockaddr_equals</a>(me, other) result(same)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>True if both addresses have the same family, host, port and (for
+IPv6) scope id. Bytes the OS may leave undefined are ignored.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-me~39"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the first address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-other"></span>
+              class(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>other</strong></td>
+            <td>
+<p>the second address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true if the addresses are equal</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-int_text"></span> <h3>private pure function <a href='../proc/int_text.html'>int_text</a>(value) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>An integer as text.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~7"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the integer</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=12)</small>
+    </h4>
+    <p>its decimal digits, left-adjusted</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-is_digit"></span> <h3>private pure function <a href='../proc/is_digit.html'>is_digit</a>(ch) result(yes)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>True if <code>ch</code> is a decimal digit.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ch"></span>
+              character(len=1),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ch</strong></td>
+            <td>
+<p>the character</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true for <code>0</code>-<code>9</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-hex_value"></span> <h3>private pure function <a href='../proc/hex_value.html'>hex_value</a>(ch) result(value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The value of a hexadecimal digit, or -1 if <code>ch</code> is not one.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ch~2"></span>
+              character(len=1),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ch</strong></td>
+            <td>
+<p>the character</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>0-15, or -1</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-format_ipv4"></span> <h3>private pure function <a href='../proc/format_ipv4.html'>format_ipv4</a>(bytes) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Dotted-decimal text of an IPv4 address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bytes~8"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(4)</td>
+            <td>
+<p>the address in network order</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>e.g. <code>"192.0.2.1"</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-format_ipv6"></span> <h3>private pure function <a href='../proc/format_ipv6.html'>format_ipv6</a>(bytes) result(text)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Text of an IPv6 address in the RFC 5952 canonical form: lowercase
+hex without leading zeros, the longest run of two or more zero
+groups (the first, on a tie) written as <code>::</code>, and IPv4-mapped
+addresses as <code>::ffff:a.b.c.d</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bytes~9"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(16)</td>
+            <td>
+<p>the address in network order</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>e.g. <code>"2001:db8::1"</code></p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-to_lower"></span> <h3>private pure function <a href='../proc/to_lower.html'>to_lower</a>(text) result(lower)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Lowercase version of an ASCII string.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~15"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the input</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=len)</small>
+    </h4>
+    <p>the input with A-Z mapped to a-z</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-htons"></span> <h3>public elemental function <a href='../proc/htons.html'>htons</a>(x) result(y)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Convert a 16-bit unsigned value from host to network byte order
+(Python <code>socket.htons</code>). Only the low 16 bits of <code>x</code> are used.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+<p>value in host byte order, 0-65535</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the value with its bytes in network order</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-ntohs"></span> <h3>public elemental function <a href='../proc/ntohs.html'>ntohs</a>(x) result(y)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Convert a 16-bit unsigned value from network to host byte order
+(Python <code>socket.ntohs</code>). Only the low 16 bits of <code>x</code> are used.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x~2"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+<p>value in network byte order, 0-65535</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the value in host byte order</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-htonl"></span> <h3>public elemental function <a href='../proc/htonl.html'>htonl</a>(x) result(y)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Convert a 32-bit unsigned value from host to network byte order
+(Python <code>socket.htonl</code>). Only the low 32 bits of <code>x</code> are used.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x~3"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+<p>value in host byte order, 0 to 2**32-1</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int64)</small>
+    </h4>
+    <p>the value with its bytes in network order</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-ntohl"></span> <h3>public elemental function <a href='../proc/ntohl.html'>ntohl</a>(x) result(y)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Convert a 32-bit unsigned value from network to host byte order
+(Python <code>socket.ntohl</code>). Only the low 32 bits of <code>x</code> are used.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-x~4"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>x</strong></td>
+            <td>
+<p>value in network byte order, 0 to 2**32-1</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int64)</small>
+    </h4>
+    <p>the value in host byte order</p>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-put_be"></span> <h3>private pure subroutine <a href='../proc/put_be.html'>put_be</a>(raw, offset, nbytes, value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Store <code>value</code> as an unsigned big-endian (network order) integer of
+<code>nbytes</code> bytes at the 0-based byte <code>offset</code> of <code>raw</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raw~2"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raw</strong>(:)</td>
+            <td>
+<p>the buffer</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>offset</strong></td>
+            <td>
+<p>0-based byte offset, as in C <code>offsetof</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nbytes~3"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nbytes</strong></td>
+            <td>
+<p>field size in bytes (2 or 4)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~3"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the unsigned value to store</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-put_native32"></span> <h3>private pure subroutine <a href='../proc/put_native32.html'>put_native32</a>(raw, offset, value)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Store <code>value</code> as an unsigned 32-bit integer in host byte order at
+the 0-based byte <code>offset</code> of <code>raw</code> (used for <code>sin6_scope_id</code>).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raw~4"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raw</strong>(:)</td>
+            <td>
+<p>the buffer</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-offset~3"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>offset</strong></td>
+            <td>
+<p>0-based byte offset</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~5"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the unsigned value to store (0 to 2**32-1)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_sockaddr_set_family"></span> <h3>public pure subroutine <a href='../proc/sf_sockaddr_set_family.html'>sf_sockaddr_set_family</a>(addr, family, length)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Write the header (length byte on BSD, then family) of an encoded
+address and set <code>addr%len</code>. The rest of <code>raw</code> is not touched.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~5"></span>
+              type(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>the address to modify</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-family~6"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>family</strong></td>
+            <td>
+<p>address family, e.g. <code>AF_INET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-length"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>length</strong></td>
+            <td>
+<p>size of the encoded structure in bytes</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-make_sockaddr"></span> <h3>public  subroutine <a href='../proc/make_sockaddr.html'>make_sockaddr</a>(addr, host, port, family, flowinfo, scope_id, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Build a socket address from a numeric host and a port (Python's
+<code>(host, port)</code> and <code>(host, port, flowinfo, scope_id)</code> tuples).</p><a href="../proc/make_sockaddr.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~6"></span>
+              type(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>the new address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-host~7"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>host</strong></td>
+            <td>
+<p>numeric host address, or <code>""</code> for any address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-port~5"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>port</strong></td>
+            <td>
+<p>port number, 0-65535</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-family~8"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>family</strong></td>
+            <td>
+<p><code>AF_INET</code>, <code>AF_INET6</code> or <code>AF_UNSPEC</code> (default: from <code>host</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flowinfo~3"></span>
+              integer,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flowinfo</strong></td>
+            <td>
+<p>IPv6 flow information, 0 to 2**20-1 (default 0)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-scope_id~3"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>scope_id</strong></td>
+            <td>
+<p>IPv6 scope id; overrides a <code>%scope</code> in <code>host</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~35"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-make_unix_sockaddr"></span> <h3>public  subroutine <a href='../proc/make_unix_sockaddr.html'>make_unix_sockaddr</a>(addr, path, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Build a Unix-domain socket address (Python's <code>AF_UNIX</code> address
+string). <code>path</code> is a file system path, used as given (no blanks
+are trimmed). On Linux, a name starting with <code>achar(0)</code> is in the
+abstract namespace: no file is created.</p><a href="../proc/make_unix_sockaddr.html" class="pull-right"><emph>Read more&hellip;</emph></a>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~7"></span>
+              type(<a href='../type/sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>the new address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-path~3"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>path</strong></td>
+            <td>
+<p>socket path, or <code>achar(0)//name</code> for an abstract name (Linux)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~36"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-parse_unsigned"></span> <h3>private pure subroutine <a href='../proc/parse_unsigned.html'>parse_unsigned</a>(text, value, ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Parse a non-empty string of decimal digits (at most 10).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~9"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the digits</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~9"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ok~13"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ok</strong></td>
+            <td>
+<p>false if <code>text</code> is not a valid number</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-parse_ipv4"></span> <h3>private pure subroutine <a href='../proc/parse_ipv4.html'>parse_ipv4</a>(text, bytes, ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Parse dotted-decimal IPv4 text (<code>"192.0.2.1"</code>) like <code>inet_pton</code>:
+exactly four decimal parts of 0-255, without leading zeros.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~10"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the address text</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bytes~6"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(4)</td>
+            <td>
+<p>the address in network order</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ok~14"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ok</strong></td>
+            <td>
+<p>false if <code>text</code> is not a valid IPv4 address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-parse_groups"></span> <h3>private pure subroutine <a href='../proc/parse_groups.html'>parse_groups</a>(text, words, count, allow_ipv4, ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Parse colon-separated groups of 1-4 hex digits (one side of an
+IPv6 <code>::</code>). If <code>allow_ipv4</code>, the last group may be a dotted IPv4
+address, which counts as two groups. An empty <code>text</code> has no groups.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~11"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the groups</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-words"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>words</strong>(8)</td>
+            <td>
+<p>the 16-bit values, in order</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-count~3"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>count</strong></td>
+            <td>
+<p>number of 16-bit words parsed</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-allow_ipv4"></span>
+              logical,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>allow_ipv4</strong></td>
+            <td>
+<p>true if the last group may be IPv4</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ok~15"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ok</strong></td>
+            <td>
+<p>false if <code>text</code> is malformed</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-parse_ipv6"></span> <h3>private pure subroutine <a href='../proc/parse_ipv6.html'>parse_ipv6</a>(text, bytes, ok)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Parse IPv6 text like <code>inet_pton</code> (RFC 4291 section 2.2): eight
+groups of hex digits, at most one <code>::</code>, and an optional dotted IPv4
+tail. A <code>%scope</code> suffix is not accepted here.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-text~12"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>text</strong></td>
+            <td>
+<p>the address text</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-bytes~7"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(16)</td>
+            <td>
+<p>the address in network order</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ok~16"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ok</strong></td>
+            <td>
+<p>false if <code>text</code> is not a valid IPv6 address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-inet_pton"></span> <h3>public  subroutine <a href='../proc/inet_pton.html'>inet_pton</a>(family, ip_string, packed, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Convert a numeric IP address from text to its packed bytes
+(Python <code>socket.inet_pton</code>). The bytes are in network order: 4 for
+<code>AF_INET</code>, 16 for <code>AF_INET6</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-family~9"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>family</strong></td>
+            <td>
+<p><code>AF_INET</code> or <code>AF_INET6</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_string"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ip_string</strong></td>
+            <td>
+<p>the address text, e.g. <code>"192.0.2.1"</code> or <code>"2001:db8::1"</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-packed"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>packed</strong>(:)</td>
+            <td>
+<p>the address bytes in network order</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~37"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-inet_ntop"></span> <h3>public  subroutine <a href='../proc/inet_ntop.html'>inet_ntop</a>(family, packed, ip_string, err)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Convert packed address bytes to text (Python <code>socket.inet_ntop</code>).
+IPv6 text is in the RFC 5952 canonical form.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-family~10"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>family</strong></td>
+            <td>
+<p><code>AF_INET</code> or <code>AF_INET6</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-packed~2"></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>packed</strong>(:)</td>
+            <td>
+<p>the address bytes in network order (4 or 16)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_string~2"></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>ip_string</strong></td>
+            <td>
+<p>the address text</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-err~38"></span>
+              type(<a href='../type/socket_error_type.html'>socket_error_type</a>),
+            </td>
+<td>intent(out),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>err</strong></td>
+            <td>
+<p>error status; if absent, an error calls <code>error stop</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

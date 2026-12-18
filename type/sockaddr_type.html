@@ -1,0 +1,913 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>sockaddr_type &ndash; socket-fortran </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>sockaddr_type
+      <small>Derived Type</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="<p> 5.8% of total for derived types.</p>Including implementation: 136 statements,  7.1% of total for derived types.">14 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/sf_sockaddr.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/sf_sockaddr.f90.html'>sf_sockaddr.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></li>
+            <li class="breadcrumb-item active" aria-current="page">sockaddr_type</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/sockaddr_type.html#variable-raw">raw</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#variable-len">len</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#boundprocs-0"
+         aria-expanded="false" aria-controls="boundprocs-0">
+         <h4 class="card-header bg-primary text-white">Type-Bound Procedures</h4>
+      </a>
+      <div id="boundprocs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-family~5">family</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-port~3">port</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-host~5">host</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-flowinfo">flowinfo</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-scope_id">scope_id</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-path">path</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-to_string">to_string</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-equals">equals</a>
+            <a class="list-group-item" href="../type/sockaddr_type.html#boundprocedure-operator%28%3D%3D%29">operator(==)</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../type/sockaddr_type.html#src">sockaddr_type</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+      <h2 id="type-def-statement">
+        type, public :: sockaddr_type</h2>
+    <p>A socket address (IPv4, IPv6 or Unix-domain), stored as the
+encoded OS <code>sockaddr</code> bytes. A plain value type: safe to copy and
+compare with <code>==</code>. An unset address has <code>len == 0</code>.</p>
+    <br>
+
+    <section>
+    <h2>Components</h2>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-raw"></span>
+              integer(kind=int8),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>raw</strong>(SOCKADDR_STORAGE_SIZE)</td>
+<td> =</td>
+                <td>0_int8</td>
+            <td>
+                <p>encoded OS <code>sockaddr</code> (sized like <code>sockaddr_storage</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-len"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>len</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>number of meaningful bytes in <code>raw</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    </section>
+    <br>
+    
+
+
+      <section>
+        <h2>Type-Bound Procedures</h2>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-family~5"></span>
+      <h3>
+          procedure, public ::
+  <strong>family</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_family.html'>sockaddr_family</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>address family, e.g. <code>AF_INET</code></p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_family.html'>sockaddr_family</a>(me) result(family)  
+</h3>
+    
+
+  <p>The address family (<code>AF_INET</code>, <code>AF_INET6</code>, ...), or <code>AF_UNSPEC</code>
+for an unset address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the address family</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-port~3"></span>
+      <h3>
+          procedure, public ::
+  <strong>port</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_port.html'>sockaddr_port</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>port number</p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_port.html'>sockaddr_port</a>(me) result(port)  
+</h3>
+    
+
+  <p>The port number, or 0 if the address is not IPv4 or IPv6.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the port, 0-65535</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-host~5"></span>
+      <h3>
+          procedure, public ::
+  <strong>host</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_host.html'>sockaddr_host</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>numeric host address as text</p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_host.html'>sockaddr_host</a>(me) result(host)  
+</h3>
+    
+
+  <p>The numeric host address as text: <code>"127.0.0.1"</code>, <code>"::1"</code>, or
+<code>"fe80::1%3"</code> for an IPv6 address with a scope id. Empty for an
+unset address or another family (see <code>path</code> for Unix addresses).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the address text</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-flowinfo"></span>
+      <h3>
+          procedure, public ::
+  <strong>flowinfo</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_flowinfo.html'>sockaddr_flowinfo</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>IPv6 flow information</p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_flowinfo.html'>sockaddr_flowinfo</a>(me) result(flowinfo)  
+</h3>
+    
+
+  <p>The IPv6 flow information (0 for other families).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    <p>the flow label, 0 to 2**20-1</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-scope_id"></span>
+      <h3>
+          procedure, public ::
+  <strong>scope_id</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_scope_id.html'>sockaddr_scope_id</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>IPv6 scope (interface) id</p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_scope_id.html'>sockaddr_scope_id</a>(me) result(scope_id)  
+</h3>
+    
+
+  <p>The IPv6 scope id, i.e. the interface index of a link-local
+address (0 for other families or when unset).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int64)</small>
+    </h4>
+    <p>the scope id, 0 to 2**32-1</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-path"></span>
+      <h3>
+          procedure, public ::
+  <strong>path</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_path.html'>sockaddr_path</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>Unix-domain socket path</p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_path.html'>sockaddr_path</a>(me) result(path)  
+</h3>
+    
+
+  <p>The path of a Unix-domain address (Python's <code>AF_UNIX</code> address
+string). A Linux abstract name starts with <code>achar(0)</code>. Empty for
+an unnamed socket (e.g. an unbound client) or another family.
+Elsewhere the path ends at the first NUL: macOS reports an unnamed
+socket (from <code>socketpair</code>) with a path of NULs.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the path</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-to_string"></span>
+      <h3>
+          procedure, public ::
+  <strong>to_string</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_to_string.html'>sockaddr_to_string</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p><code>host:port</code> or <code>[host]:port</code></p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_to_string.html'>sockaddr_to_string</a>(me) result(text)  
+</h3>
+    
+
+  <p>The address as <code>host:port</code> (IPv4) or <code>[host]:port</code> (IPv6), e.g.
+<code>"127.0.0.1:80"</code> or <code>"[::1]:80"</code>; a Unix address gives its path,
+<code>@name</code> for a Linux abstract name, or <code>"(unnamed)"</code>. An unset
+address gives <code>"(unset)"</code>; another family gives <code>"(family N)"</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>character(len=:), allocatable</small>
+    </h4>
+    <p>the formatted address</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-equals"></span>
+      <h3>
+          procedure, private ::
+  <strong>equals</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/proc/sockaddr_equals.html'>sockaddr_equals</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>true if both addresses are the same</p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_equals.html'>sockaddr_equals</a>(me, other) result(same)  
+</h3>
+    
+
+  <p>True if both addresses have the same family, host, port and (for
+IPv6) scope id. Bytes the OS may leave undefined are ignored.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the first address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>other</strong></td>
+            <td>
+<p>the second address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true if the addresses are equal</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-operator%28%3D%3D%29"></span>
+      <h3>
+          generic, public ::
+  <strong>operator(==)</strong> => <a href='/home/runner/work/socket-fortran/socket-fortran/build/docs/type/sockaddr_type.html#boundprocedure-equals'>equals</a>
+        
+      </h3>
+    </div>
+        <div class="card-body">
+          
+          <p>compare two addresses</p>
+        </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private pure function <a href='../proc/sockaddr_equals.html'>sockaddr_equals</a>(me, other) result(same)  
+</h3>
+    
+
+  <p>True if both addresses have the same family, host, port and (for
+IPv6) scope id. Bytes the OS may leave undefined are ignored.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>me</strong></td>
+            <td>
+<p>the first address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='sockaddr_type.html'>sockaddr_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>other</strong></td>
+            <td>
+<p>the second address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    <p>true if the addresses are equal</p>
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+      </section>
+
+    <section>
+    <h3><span class="anchor" id="src"></span>Source Code</h3>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">sockaddr_type</span><span class="w"></span>
+<span class="w">        </span><span class="c">!! A socket address (IPv4, IPv6 or Unix-domain), stored as the</span>
+<span class="w">        </span><span class="c">!! encoded OS `sockaddr` bytes. A plain value type: safe to copy and</span>
+<span class="w">        </span><span class="c">!! compare with `==`. An unset address has `len == 0`.</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">(</span><span class="n">int8</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">raw</span><span class="p">(</span><span class="n">SOCKADDR_STORAGE_SIZE</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0_int8</span><span class="w"> </span><span class="c">!! encoded OS `sockaddr` (sized like `sockaddr_storage`)</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">(</span><span class="kt">c_int</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="nb">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="c">!! number of meaningful bytes in `raw`</span>
+<span class="w">    </span><span class="k">contains</span>
+<span class="k">        procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">family</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_family</span><span class="w"> </span><span class="c">!! address family, e.g. `AF_INET`</span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">port</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_port</span><span class="w"> </span><span class="c">!! port number</span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">host</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_host</span><span class="w"> </span><span class="c">!! numeric host address as text</span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">flowinfo</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_flowinfo</span><span class="w"> </span><span class="c">!! IPv6 flow information</span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">scope_id</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_scope_id</span><span class="w"> </span><span class="c">!! IPv6 scope (interface) id</span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_path</span><span class="w"> </span><span class="c">!! Unix-domain socket path</span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">to_string</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_to_string</span><span class="w"> </span><span class="c">!! `host:port` or `[host]:port`</span>
+<span class="w">        </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">private</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">equals</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sockaddr_equals</span><span class="w"> </span><span class="c">!! true if both addresses are the same</span>
+<span class="w">        </span><span class="k">generic</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">operator</span><span class="p">(</span><span class="o">==</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">equals</span><span class="w"> </span><span class="c">!! compare two addresses</span>
+<span class="w">    </span><span class="k">end type </span><span class="n">sockaddr_type</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

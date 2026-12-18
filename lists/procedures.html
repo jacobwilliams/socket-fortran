@@ -1,0 +1,2493 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>All Procedures &ndash; socket-fortran
+</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12" id='text'>
+			 <h1>Procedures</h1>
+			 <table class="table table-striped">
+			 <thead><tr><th>Procedure</th><th>Location</th><th>Procedure Type</th><th>Description</th></tr></thead>
+			 <tbody>
+			   <tr>
+                 <td><a href='../proc/accept_all.html'>accept_all</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Accept every waiting connection (the listener is non-blocking). A
+connection beyond <code>max_connections</code>, or one that fails to set up,
+is closed at once.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/add_header.html'>add_header</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Add one header line to the connection's request, or answer 400
+or 431.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/append_output.html'>append_output</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Add text to a connection's output buffer, growing it if needed.
+Data is only ever copied by substring assignment between distinct
+buffers: no large temporary, which ifx would put on the stack
+(plan.md F26).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/apply_default_timeout.html'>apply_default_timeout</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Give a new socket the default timeout and set its OS blocking mode
+to match. Always set explicitly: macOS, FreeBSD and Windows copy
+the listening socket's mode to accepted sockets. On failure the
+socket is closed.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/bind_source.html'>bind_source</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Bind <code>sock</code> to the optional source address of <code>create_connection</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_accept.html'>c_accept</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_bind.html'>c_bind</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_close.html'>c_close</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_connect.html'>c_connect</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_errno.html'>c_errno</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_fcntl_int.html'>c_fcntl_int</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_freeaddrinfo.html'>c_freeaddrinfo</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_getaddrinfo.html'>c_getaddrinfo</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_gethostname.html'>c_gethostname</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_getnameinfo.html'>c_getnameinfo</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_getpeername.html'>c_getpeername</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_getsockname.html'>c_getsockname</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_getsockopt.html'>c_getsockopt</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_if_indextoname.html'>c_if_indextoname</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>Interface names (libc on POSIX, <code>iphlpapi</code> on Windows) and file
+removal (libc <code>unlink</code>; <code>DeleteFileA</code> on Windows).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_if_nametoindex.html'>c_if_nametoindex</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>Interface names (libc on POSIX, <code>iphlpapi</code> on Windows) and file
+removal (libc <code>unlink</code>; <code>DeleteFileA</code> on Windows).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_listen.html'>c_listen</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_poll.html'>c_poll</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_recv.html'>c_recv</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_recvfrom.html'>c_recvfrom</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_send.html'>c_send</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_sendto.html'>c_sendto</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_setsockopt.html'>c_setsockopt</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_shutdown.html'>c_shutdown</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_socket.html'>c_socket</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_socketpair.html'>c_socketpair</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/c_unlink.html'>c_unlink</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Interface</td>
+                 <td><p>Interface names (libc on POSIX, <code>iphlpapi</code> on Windows) and file
+removal (libc <code>unlink</code>; <code>DeleteFileA</code> on Windows).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/change_membership.html'>change_membership</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Join or leave a multicast group: the shared body of <code>join_group</code>
+and <code>leave_group</code>. The family comes from the group address.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/check_events.html'>check_events</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Raise an error unless <code>events</code> is a non-empty set of
+<code>EVENT_READ</code> and <code>EVENT_WRITE</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/check_linger.html'>check_linger</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Check that a <code>linger_type</code> value is used with <code>SO_LINGER</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/check_option.html'>check_option</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Check that the socket is open and the option exists on this OS
+(an option the OS lacks is <code>SF_UNSUPPORTED</code>: <code>SF_ENOTSUP</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/check_socket.html'>check_socket</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Raise an error if the socket is closed.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/civil_from_days.html'>civil_from_days</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The date of a day counted from 1970-01-01 (the inverse of
+<code>days_from_civil</code>), for days after 1970.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/clear_output.html'>clear_output</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Empty a connection's output buffer, freeing it if it grew large.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/close_pair.html'>close_pair</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Close both sockets of a failed <code>socketpair</code>, ignoring errors.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/complete.html'>complete</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A request is complete: give it a serial number and queue it for
+<code>next_request</code>. The connection is not read until it is answered.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/copy_result.html'>copy_result</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Copy one C <code>addrinfo</code> node into a Fortran <code>addrinfo_type</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/create_connection.html'>create_connection</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Connect a TCP socket to <code>host</code>:<code>port</code> (Python
+<code>socket.create_connection((host, port), timeout, source_address)</code>).</p><a href="../proc/create_connection.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/create_server.html'>create_server</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A TCP socket bound to <code>host</code>:<code>port</code> and listening (Python
+<code>socket.create_server((host, port), family=..., backlog=...,
+reuse_port=..., dualstack_ipv6=...)</code>).</p><a href="../proc/create_server.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/days_from_civil.html'>days_from_civil</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>Days from 1970-01-01 to a date of the proleptic Gregorian
+calendar (H. Hinnant's algorithm), for years after 1970.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/drop.html'>drop</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Close a connection and free its slot.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/emulated_socketpair.html'>emulated_socketpair</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Python's <code>_fallback_socketpair</code>: connect two sockets through a
+temporary loopback listener, then check they are each other's peers
+(so no other process slipped in a connection).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/end_of_headers.html'>end_of_headers</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The headers are complete: work out the body length and whether
+the connection stays open, then read the body or finish.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/end_of_stream.html'>end_of_stream</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Report the end of the stream before any data: set <code>eof</code> if the
+caller passed it, otherwise raise <code>SF_EOF</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/ensure_buffers.html'>ensure_buffers</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Allocate the buffers if they are not (a stream that was never
+passed to <code>socket_stream</code> has none).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/error_is_closed.html'>error_is_closed</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>True if the operation was attempted on a socket that is not open.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/error_is_eof.html'>error_is_eof</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>True if the peer closed the connection before the expected data
+arrived, e.g. in the middle of <code>read_exact</code> on a <code>socket_stream_type</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/error_is_timeout.html'>error_is_timeout</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>True if the operation timed out: either the socket's own timeout
+expired (<code>SF_KIND_TIMEOUT</code>) or the OS reported <code>ETIMEDOUT</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/error_is_would_block.html'>error_is_would_block</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>True if a non-blocking operation could not complete immediately.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/error_ok.html'>error_ok</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>True if no error occurred.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/fail.html'>fail</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Answer a request the server cannot accept with an error, then
+close the connection.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/fill.html'>fill</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive once into the free end of the read buffer, first moving
+the unread data to the front or growing the buffer if needed.
+Sets <code>at_end</code> when the peer has closed the connection.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/find_key.html'>find_key</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Function</td>
+                 <td><p>The index of the key with OS handle <code>fd</code>, or 0 if none.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/find_param.html'>find_param</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Look up a parameter in the query string, then in a form body.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/find_registered.html'>find_registered</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Find the key of a registered socket, or raise an error.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/flush_output.html'>flush_output</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send as much queued output as the socket takes. A reply that is
+sent completely ends with the connection closed, or ready for the
+next request (keep-alive).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/format_ipv4.html'>format_ipv4</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Dotted-decimal text of an IPv4 address.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/format_ipv6.html'>format_ipv6</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Text of an IPv6 address in the RFC 5952 canonical form: lowercase
+hex without leading zeros, the longest run of two or more zero
+groups (the first, on a tie) written as <code>::</code>, and IPv4-mapped
+addresses as <code>::ffff:a.b.c.d</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/free_slot.html'>free_slot</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>A free connection slot, growing the table if every slot is in use.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/get_be.html'>get_be</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Read an unsigned big-endian (network order) integer of <code>nbytes</code>
+bytes at the 0-based byte <code>offset</code> of <code>raw</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/get_native32.html'>get_native32</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Read an unsigned 32-bit integer in host byte order at the 0-based
+byte <code>offset</code> of <code>raw</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/getaddrinfo.html'>getaddrinfo</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Interface</td>
+                 <td><p>Resolve a host and a service or port to socket addresses (Python
+<code>socket.getaddrinfo</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/getaddrinfo_port.html'>getaddrinfo_port</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Resolve <code>host</code> and a numeric <code>port</code> to socket addresses (Python
+<code>socket.getaddrinfo(host, port, ...)</code> with an integer port). See
+the <code>service</code> form for the details.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/getaddrinfo_service.html'>getaddrinfo_service</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Resolve <code>host</code> and <code>service</code> to socket addresses (Python
+<code>socket.getaddrinfo(host, port, family, type, proto, flags)</code>).</p><a href="../proc/getaddrinfo_service.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/getdefaulttimeout.html'>getdefaulttimeout</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>The timeout given to new sockets (Python <code>socket.getdefaulttimeout()</code>):
+<code>SF_BLOCKING</code> (the initial value), 0, or seconds.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/getfqdn.html'>getfqdn</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Function</td>
+                 <td><p>A fully qualified domain name for <code>name</code> (Python
+<code>socket.getfqdn(name)</code>). An empty or absent name, <code>0.0.0.0</code> or
+<code>::</code> means this machine. The first name found by a reverse lookup
+of <code>name</code>'s addresses that contains a dot is returned; failing
+that, the canonical name, any reverse name, or <code>name</code> itself.
+Never fails. May be slow: it can wait for DNS.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/gethostbyname.html'>gethostbyname</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Function</td>
+                 <td><p>The IPv4 address of a host, as text (Python
+<code>socket.gethostbyname(name)</code>). IPv4 only; use <code>getaddrinfo</code> for
+IPv6. <code>""</code> gives <code>0.0.0.0</code> and <code>"&lt;broadcast&gt;"</code> gives
+<code>255.255.255.255</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/gethostname.html'>gethostname</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Function</td>
+                 <td><p>The standard host name of this machine (Python <code>socket.gethostname()</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/getnameinfo.html'>getnameinfo</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The host and service names of a socket address (Python
+<code>socket.getnameinfo(sockaddr, flags)</code>). With <code>NI_NUMERICHOST</code> and
+<code>NI_NUMERICSERV</code> no lookup is done; with <code>NI_NAMEREQD</code> an address
+without a name is an error instead of giving the numeric form.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/has_dualstack_ipv6.html'>has_dualstack_ipv6</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Function</td>
+                 <td><p>True if one <code>AF_INET6</code> TCP socket can accept both IPv4 and IPv6
+connections (Python <code>socket.has_dualstack_ipv6()</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/has_ipv6.html'>has_ipv6</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Function</td>
+                 <td><p>True if this machine can create IPv6 sockets (Python
+<code>socket.has_ipv6</code>, but checked at run time).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/has_token.html'>has_token</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>True if a comma-separated header value contains <code>token</code> (any case).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/hex_value.html'>hex_value</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The value of a hexadecimal digit, or -1 if <code>ch</code> is not one.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/host_address.html'>host_address</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Build the address for <code>host</code>:<code>port</code> in the socket's own family,
+resolving a host name (see <code>sf_resolve_address</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/host_is_little_endian.html'>host_is_little_endian</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>True if this machine stores numbers least significant byte first.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/htonl.html'>htonl</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Convert a 32-bit unsigned value from host to network byte order
+(Python <code>socket.htonl</code>). Only the low 32 bits of <code>x</code> are used.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/htons.html'>htons</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Convert a 16-bit unsigned value from host to network byte order
+(Python <code>socket.htons</code>). Only the low 16 bits of <code>x</code> are used.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/http_date.html'>http_date</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>The current time as an HTTP date in UTC, e.g.
+<code>Fri, 18 Dec 2026 08:55:00 GMT</code> (RFC 9110 <code>IMF-fixdate</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/if_indextoname.html'>if_indextoname</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Function</td>
+                 <td><p>The name of the network interface with index <code>index</code> (Python
+<code>socket.if_indextoname</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/if_nametoindex.html'>if_nametoindex</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Function</td>
+                 <td><p>The index of the network interface called <code>name</code> (Python
+<code>socket.if_nametoindex</code>), e.g. <code>"lo"</code> on Linux, <code>"lo0"</code> on macOS,
+<code>"loopback_0"</code> on Windows. Interface indexes are what IPv6 uses as
+scope ids and multicast interfaces.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/index_of_colon.html'>index_of_colon</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>True if <code>text</code> contains a colon (an IPv6 address).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/inet_ntop.html'>inet_ntop</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Convert packed address bytes to text (Python <code>socket.inet_ntop</code>).
+IPv6 text is in the RFC 5952 canonical form.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/inet_pton.html'>inet_pton</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Convert a numeric IP address from text to its packed bytes
+(Python <code>socket.inet_pton</code>). The bytes are in network order: 4 for
+<code>AF_INET</code>, 16 for <code>AF_INET6</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/int_text.html'>int_text</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>An integer as text.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/int_text~2.html'>int_text</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Function</td>
+                 <td><p>An integer as text.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/is_digit.html'>is_digit</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>True if <code>ch</code> is a decimal digit.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/is_number.html'>is_number</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>True if <code>text</code> is not empty and has only <code>allowed</code> characters
+(list-directed <code>read</code> alone would accept <code>1,2</code> or <code>3 apples</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/is_token.html'>is_token</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>True if <code>text</code> is an HTTP token (a method or header name): one or
+more letters, digits or <code>!#$%&amp;'*+-.^_`|~</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/itoa.html'>itoa</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>An integer as decimal text.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/join_headers.html'>join_headers</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Check extra response headers and join them, each with a CRLF.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/lookup.html'>lookup</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Find <code>name</code> in <code>name=value&amp;name=value</code> text (<code>+</code> is a space, <code>%XX</code>
+a byte). A name without <code>=</code> has the value <code>""</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/lower.html'>lower</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p><code>text</code> with ASCII letters in lower case.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/make_ip_mreq.html'>make_ip_mreq</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The bytes of a <code>struct ip_mreq</code>, the value of <code>IP_ADD_MEMBERSHIP</code>
+and <code>IP_DROP_MEMBERSHIP</code> (Python
+<code>struct.pack("4s4s", inet_aton(group), inet_aton(interface))</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/make_ipv6_mreq.html'>make_ipv6_mreq</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The bytes of a <code>struct ipv6_mreq</code>, the value of <code>IPV6_JOIN_GROUP</code>
+and <code>IPV6_LEAVE_GROUP</code> (Python
+<code>struct.pack("16sI", inet_pton(AF_INET6, group), index)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/make_sockaddr.html'>make_sockaddr</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Build a socket address from a numeric host and a port (Python's
+<code>(host, port)</code> and <code>(host, port, flowinfo, scope_id)</code> tuples).</p><a href="../proc/make_sockaddr.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/make_unix_sockaddr.html'>make_unix_sockaddr</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Build a Unix-domain socket address (Python's <code>AF_UNIX</code> address
+string). <code>path</code> is a file system path, used as given (no blanks
+are trimmed). On Linux, a name starting with <code>achar(0)</code> is in the
+abstract namespace: no file is created.</p><a href="../proc/make_unix_sockaddr.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/milliseconds.html'>milliseconds</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Function</td>
+                 <td><p>Seconds left, as whole milliseconds for <code>sf_os_wait</code>, rounded up
+(so a wait never ends just before the deadline) and capped.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/must_wait.html'>must_wait</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>True if a failed operation should wait and be tried again: the
+socket has a timeout and the OS said the operation would block.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/new_request.html'>new_request</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Start reading a new request on a connection.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/ntohl.html'>ntohl</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Convert a 32-bit unsigned value from network to host byte order
+(Python <code>socket.ntohl</code>). Only the low 32 bits of <code>x</code> are used.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/ntohs.html'>ntohs</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Convert a 16-bit unsigned value from network to host byte order
+(Python <code>socket.ntohs</code>). Only the low 16 bits of <code>x</code> are used.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/on_readable.html'>on_readable</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Handle a connection the selector reports readable.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/one_line.html'>one_line</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p><code>text</code> with any line breaks replaced by spaces (for event fields).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_int16.html'>pack_int16</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The 2 bytes of an <code>int16</code> in network byte order.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_int16_array.html'>pack_int16_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The bytes of an <code>int16</code> array in network byte order, 2 per value.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_int32.html'>pack_int32</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The 4 bytes of an <code>int32</code> in network byte order.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_int32_array.html'>pack_int32_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The bytes of an <code>int32</code> array in network byte order, 4 per value.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_int64.html'>pack_int64</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The 8 bytes of an <code>int64</code> in network byte order.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_int64_array.html'>pack_int64_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The bytes of an <code>int64</code> array in network byte order, 8 per value.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/pack_network.html'>pack_network</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Interface</td>
+                 <td><p>The bytes of a number or an array of numbers in network byte
+order (big-endian).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_real32.html'>pack_real32</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The 4 bytes of a <code>real32</code> (IEEE single) in network byte order.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_real32_array.html'>pack_real32_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The bytes of a <code>real32</code> array in network byte order, 4 per value.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_real64.html'>pack_real64</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The 8 bytes of a <code>real64</code> (IEEE double) in network byte order.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pack_real64_array.html'>pack_real64_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Function</td>
+                 <td><p>The bytes of a <code>real64</code> array in network byte order, 8 per value.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/parse_groups.html'>parse_groups</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Parse colon-separated groups of 1-4 hex digits (one side of an
+IPv6 <code>::</code>). If <code>allow_ipv4</code>, the last group may be a dotted IPv4
+address, which counts as two groups. An empty <code>text</code> has no groups.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/parse_ipv4.html'>parse_ipv4</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Parse dotted-decimal IPv4 text (<code>"192.0.2.1"</code>) like <code>inet_pton</code>:
+exactly four decimal parts of 0-255, without leading zeros.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/parse_ipv6.html'>parse_ipv6</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Parse IPv6 text like <code>inet_pton</code> (RFC 4291 section 2.2): eight
+groups of hex digits, at most one <code>::</code>, and an optional dotted IPv4
+tail. A <code>%scope</code> suffix is not accepted here.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/parse_request_line.html'>parse_request_line</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Parse <code>METHOD target HTTP/1.x</code> into the connection's request, or
+answer 400 or 505.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/parse_unsigned.html'>parse_unsigned</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Parse a non-empty string of decimal digits (at most 10).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/pending.html'>pending</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>Number of queued bytes the socket has not taken yet.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/prepare_new_socket.html'>prepare_new_socket</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Apply the library's policies to a socket just returned by the OS:
+make it non-inheritable and, where the OS needs it, set
+<code>SO_NOSIGPIPE</code>. On failure the socket is closed and <code>handle</code> is
+set to <code>INVALID_HANDLE</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/put_back.html'>put_back</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Return received bytes to the (empty) read buffer, as if they had
+not been read: <code>read_memory</code> does this when a receive fails partway.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/put_be.html'>put_be</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Store <code>value</code> as an unsigned big-endian (network order) integer of
+<code>nbytes</code> bytes at the 0-based byte <code>offset</code> of <code>raw</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/put_native32.html'>put_native32</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Store <code>value</code> as an unsigned 32-bit integer in host byte order at
+the 0-based byte <code>offset</code> of <code>raw</code> (used for <code>sin6_scope_id</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/queue_output.html'>queue_output</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Add text to a connection's output and send what the socket takes now.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/raise_resolver_error.html'>raise_resolver_error</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Report a failed <code>getaddrinfo</code>/<code>getnameinfo</code>. <code>EAI_SYSTEM</code> (and a
+<code>SOCKET_ERROR</code> return on Windows) carries the real cause in the OS
+error code, which is reported as an OS error, as Python does.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/read_buffered.html'>read_buffered</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read the requests already in a stream's buffer: a request
+pipelined behind one that has now been answered. The selector does
+not see buffered data.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/read_delimited.html'>read_delimited</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Shared body of <code>read_line</code> and <code>read_until</code>: take the unread data
+up to the first <code>delim</code> (removing <code>delim</code>), receiving as needed.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/read_memory.html'>read_memory</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Fill <code>nbytes</code> bytes of memory at <code>address</code>: first from the read
+buffer, then straight from the socket (no copy through the buffer).
+On an error other than the end of the stream, the bytes received
+are put back into the buffer, so the stream is as it was.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/read_request.html'>read_request</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read as much of a request as has arrived: the request line and
+headers line by line, then the body. A complete request goes into
+the queue for <code>next_request</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/reason.html'>reason</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>The standard reason phrase of a status code (<code>"Unknown"</code> for
+codes without one here; clients ignore the phrase).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/recv_ptr.html'>recv_ptr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive once into a C pointer: the shared body of every <code>recv</code>.
+With a timeout, waits until the socket is readable.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/recvfrom_ptr.html'>recvfrom_ptr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive a datagram into a C pointer: the shared body of every
+<code>recvfrom</code>. With a timeout, waits until the socket is readable.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/remove_socket_file.html'>remove_socket_file</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Remove the file of a Unix socket bound to <code>path</code> (Python
+<code>os.unlink(path)</code>). Closing the socket does not remove it, and
+<code>bind</code> fails while it exists, so servers usually call this before
+<code>bind</code> and after <code>close</code>. A missing file is not an error. A Linux
+abstract name (starting with <code>achar(0)</code>) has no file: nothing is
+done.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/request_get_param_char.html'>request_get_param_char</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A parameter (see <code>param</code>) as text. <code>value</code> is unchanged if there
+is no such parameter.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/request_get_param_int.html'>request_get_param_int</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A parameter (see <code>param</code>) as an integer. <code>value</code> is unchanged if
+there is no such parameter; a value that is not an integer is an
+<code>SF_EINVAL</code> error (pass <code>err</code> and answer 400).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/request_get_param_logical.html'>request_get_param_logical</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A parameter (see <code>param</code>) as a logical: <code>true</code>, <code>yes</code>, <code>on</code> or <code>1</code>,
+or <code>false</code>, <code>no</code>, <code>off</code> or <code>0</code>, in any case (an HTML checkbox sends
+<code>on</code>). <code>value</code> is unchanged if there is no such parameter; any
+other value is an <code>SF_EINVAL</code> error.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/request_get_param_real.html'>request_get_param_real</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A parameter (see <code>param</code>) as a <code>real(dp)</code>. <code>value</code> is unchanged if
+there is no such parameter; a value that is not a number is an
+<code>SF_EINVAL</code> error (pass <code>err</code> and answer 400).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/request_header.html'>request_header</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>The value of the first header called <code>name</code> (any case), or <code>""</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/request_param.html'>request_param</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>A parameter from the query string or, for a form <code>POST</code>
+(<code>application/x-www-form-urlencoded</code>), the body, percent-decoded.
+The query string is searched first.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/require_open.html'>require_open</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Check that the socket is open. If not, report <code>SF_ECLOSED</code> and
+return <code>ok = .false.</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_close.html'>selector_close</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Unregister every socket (Python <code>selector.close()</code>). The sockets
+themselves are not closed. The selector can be used again.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_count.html'>selector_count</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Function</td>
+                 <td><p>The number of registered sockets (Python <code>len(selector.get_map())</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_get_key.html'>selector_get_key</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The key of a registered socket (Python <code>selector.get_key(fileobj)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_get_keys.html'>selector_get_keys</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Function</td>
+                 <td><p>The keys of all registered sockets, in registration order (Python
+<code>selector.get_map().values()</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_modify.html'>selector_modify</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Change the events of interest of a registered socket, and its data
+if <code>data</code> is given (Python <code>selector.modify(fileobj, events, data)</code>,
+except that an absent <code>data</code> keeps the old value).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_register.html'>selector_register</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Start watching <code>sock</code> for <code>events</code> (Python
+<code>selector.register(fileobj, events, data)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_select.html'>selector_select</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Wait until at least one registered socket is ready, or the timeout
+expires (Python <code>selector.select(timeout)</code>). Each returned key has
+<code>ready</code> set to the events found ready; an error or hang-up on a
+socket counts as both, so the next operation on it reports it.
+A signal does not end the wait early.</p><a href="../proc/selector_select.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/selector_unregister.html'>selector_unregister</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Stop watching <code>sock</code> (Python <code>selector.unregister(fileobj)</code>). Call
+this before closing the socket.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/send_ptr.html'>send_ptr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send once from a C pointer: the shared body of every <code>send</code>.
+With a timeout, waits until the socket is writable.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/send_response.html'>send_response</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Queue a complete response on a connection that waits for one.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sendall_memory.html'>sendall_memory</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p><code>sendall</code> of <code>nbytes</code> bytes of memory at <code>address</code>, through a byte
+view of it (no copy).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sendto_ptr.html'>sendto_ptr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a datagram from a C pointer: the shared body of every <code>sendto</code>.
+With a timeout, waits until the socket is writable.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_close.html'>server_close</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Close every connection (output not yet sent is lost) and stop
+listening. The server can listen again afterwards.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_listen.html'>server_listen</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Listen for connections on <code>host</code>:<code>port</code> (TCP; IPv6 if <code>host</code> is a
+numeric IPv6 address). Use <code>"127.0.0.1"</code> unless the program checks
+who is asking: anyone who can reach the port can send requests.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_next_request.html'>server_next_request</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>Take the oldest complete request, if any. Answer it with <code>reply</code>
+or <code>start_events</code>, at once or later; until then its connection is
+not read.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_port.html'>server_port</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>The port the server listens on (useful after listening on port 0).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_reply.html'>server_reply</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Answer a request from <code>next_request</code>: queue the response and send
+what the socket takes now. The rest is sent by later <code>serve</code> calls.
+If the client has gone, the reply is dropped without an error.
+Answering a request twice is an error.</p><a href="../proc/server_reply.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_send_event.html'>server_send_event</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send one event to the open event streams: all of them, those
+started for <code>path</code>, or the one started for the request <code>to</code>. Each
+line of <code>data</code> becomes a <code>data:</code> line. A stream whose client
+reads too slowly (more than <code>max_backlog</code> bytes waiting) is closed;
+browsers reconnect by themselves.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_serve.html'>server_serve</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Accept connections, read requests and send replies for up to
+<code>timeout</code> seconds, returning as soon as a complete request waits
+for <code>next_request</code>. With <code>timeout</code> 0 it does what can be done now
+and returns: the call to make between the steps of a computation.
+Without <code>timeout</code> it waits until a request is complete.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_start_events.html'>server_start_events</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Answer a request with a Server-Sent Events stream (<code>text/event-stream</code>)
+that stays open: events from <code>send_event</code> go to it until the
+client leaves or the server closes. If the client has gone, this
+does nothing. A browser reads the stream with <code>EventSource</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/server_subscribers.html'>server_subscribers</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>Number of open event streams, or of those started for <code>path</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/setdefaulttimeout.html'>setdefaulttimeout</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set the timeout given to sockets created from now on, by <code>socket</code>,
+<code>accept</code>, <code>create_connection</code> and the others (Python
+<code>socket.setdefaulttimeout()</code>). A process-wide setting: set it
+before starting threads.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_c_string.html'>sf_c_string</a></td>
+                 <td><a href='../module/sf_cstrings.html'>sf_cstrings</a></td>
+                 <td>Function</td>
+                 <td><p><code>text</code> as a NUL-terminated C string, ready to pass with <code>c_loc</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_forward.html'>sf_forward</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Pass on an error that a lower-level call stored in a local
+variable: copy it into <code>err</code> if present, otherwise stop the program.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_from_c_buffer.html'>sf_from_c_buffer</a></td>
+                 <td><a href='../module/sf_cstrings.html'>sf_cstrings</a></td>
+                 <td>Function</td>
+                 <td><p>The text in a C character buffer filled by a C function: everything
+before the first NUL, or the whole buffer if it has no NUL.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_from_c_ptr.html'>sf_from_c_ptr</a></td>
+                 <td><a href='../module/sf_cstrings.html'>sf_cstrings</a></td>
+                 <td>Function</td>
+                 <td><p>The NUL-terminated C string at <code>ptr</code>, read up to <code>max_len</code>
+characters. A null pointer gives an empty string.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_gai_code_table.html'>sf_gai_code_table</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The <code>getaddrinfo</code>-to-portable error table, for tests. Entries equal
+to <code>SF_UNSUPPORTED</code> do not exist on this OS (except <code>EAI_BADFLAGS</code>
+on Linux, which really is -1).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_interface_index.html'>sf_interface_index</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Subroutine</td>
+                 <td><p>An interface given as text: <code>""</code> (0: let the OS choose), a number,
+or a name looked up with <code>if_nametoindex</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_map_gai_error.html'>sf_map_gai_error</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>Map a raw <code>getaddrinfo</code> error code to the portable <code>SF_EAI_*</code> code.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_map_os_error.html'>sf_map_os_error</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>Map a raw OS error code to the portable <code>SF_E*</code> code.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_accept.html'>sf_os_accept</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Accept a connection, retrying after <code>EINTR</code>. The new socket is
+non-inheritable and never raises <code>SIGPIPE</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_bind.html'>sf_os_bind</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Bind a socket to a local address.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_cleanup.html'>sf_os_cleanup</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Release the OS socket layer. Calls <code>WSACleanup</code> on Windows if
+<code>sf_os_init</code> succeeded; does nothing on POSIX.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_close.html'>sf_os_close</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Close a socket handle: <code>close()</code> on POSIX, <code>closesocket()</code> on Windows.
+The handle is released even when an error is reported, so this is
+never retried (retrying <code>close</code> after <code>EINTR</code> is unsafe on Linux).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_code_table.html'>sf_os_code_table</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The OS-to-portable error table, for tests. Entries whose OS code is
+<code>SF_UNSUPPORTED</code> do not exist on this OS.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_connect.html'>sf_os_connect</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>One <code>connect</code> attempt. It is not retried here: after <code>EINTR</code>, and
+for a non-blocking socket (<code>EINPROGRESS</code>, or <code>WSAEWOULDBLOCK</code> on
+Windows), the OS goes on connecting in the background, and the
+caller waits for the result with <code>sf_os_wait</code> and <code>SO_ERROR</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_freeaddrinfo.html'>sf_os_freeaddrinfo</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Free a list returned by <code>sf_os_getaddrinfo</code> (a null list is ignored).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_get_inheritable.html'>sf_os_get_inheritable</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Ask whether child processes would inherit a socket.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_getaddrinfo.html'>sf_os_getaddrinfo</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Resolve a host and a service (<code>getaddrinfo</code>), initializing the OS
+socket layer first if needed. On success <code>res</code> is the head of a C
+list that must be freed with <code>sf_os_freeaddrinfo</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_gethostname.html'>sf_os_gethostname</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The standard host name of this machine (<code>gethostname</code>),
+initializing the OS socket layer first if needed.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_getnameinfo.html'>sf_os_getnameinfo</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The host and service names of a socket address (<code>getnameinfo</code>),
+initializing the OS socket layer first if needed.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_getpeername.html'>sf_os_getpeername</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The remote address of a connected socket.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_getsockname.html'>sf_os_getsockname</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The local address of a socket.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_getsockopt_bytes.html'>sf_os_getsockopt_bytes</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read a socket option into a byte buffer (structures such as
+<code>struct linger</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_getsockopt_int.html'>sf_os_getsockopt_int</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read an integer-valued socket option.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_if_indextoname.html'>sf_os_if_indextoname</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The name of the network interface with index <code>index</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_if_nametoindex.html'>sf_os_if_nametoindex</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The index of the network interface called <code>name</code> (0 if none).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_init.html'>sf_os_init</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Initialize the OS socket layer once per process.
+Calls <code>WSAStartup(2.2)</code> on Windows; does nothing on POSIX.
+Called automatically before the first socket is created.
+Not thread-safe: call it (or create a socket) before starting threads.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_last_error.html'>sf_os_last_error</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Function</td>
+                 <td><p>The OS error code of the last failed call on this thread:
+<code>errno</code> on POSIX, <code>WSAGetLastError()</code> on Windows. Call it
+immediately after the failing call.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_listen.html'>sf_os_listen</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Start listening for connections.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_monotonic.html'>sf_os_monotonic</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Function</td>
+                 <td><p>A monotonic clock, in seconds from an arbitrary start, for timeouts.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_query_nonblocking.html'>sf_os_query_nonblocking</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Ask the OS whether a socket is in non-blocking mode. Windows cannot
+report this, so there <code>supported</code> is false and <code>nonblocking</code> is false.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_recv.html'>sf_os_recv</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive data, retrying after <code>EINTR</code>. <code>nread</code> is 0 at the end of
+a stream.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_recvfrom.html'>sf_os_recvfrom</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive a datagram and the sender's address, retrying after <code>EINTR</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_send.html'>sf_os_send</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send data on a connected socket, retrying after <code>EINTR</code>. At most
+<code>MAX_IO_BYTES</code> are passed to the OS; <code>nsent</code> may be less than
+<code>nbytes</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_sendto.html'>sf_os_sendto</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a datagram to an address, retrying after <code>EINTR</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_set_inheritable.html'>sf_os_set_inheritable</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Make a socket inheritable by child processes or not:
+<code>FD_CLOEXEC</code> on POSIX, <code>HANDLE_FLAG_INHERIT</code> on Windows.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_set_nonblocking.html'>sf_os_set_nonblocking</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Put the OS socket into non-blocking or blocking mode:
+<code>fcntl(O_NONBLOCK)</code> on POSIX, <code>ioctlsocket(FIONBIO)</code> on Windows.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_setsockopt_bytes.html'>sf_os_setsockopt_bytes</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set a socket option from a byte buffer (structures such as
+<code>struct ip_mreq</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_setsockopt_int.html'>sf_os_setsockopt_int</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set an integer-valued socket option.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_shutdown.html'>sf_os_shutdown</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Shut down the receiving and/or sending side of a connection.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_socket.html'>sf_os_socket</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Create a socket, initializing the OS socket layer first if needed.
+The new socket is non-inheritable and never raises <code>SIGPIPE</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_socketpair.html'>sf_os_socketpair</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A pair of connected sockets (<code>socketpair</code>, POSIX only), both
+non-inheritable and never raising <code>SIGPIPE</code>. On Windows this
+reports <code>EAFNOSUPPORT</code>; <code>socketpair</code> in <code>sf_helpers</code> emulates it.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_unlink.html'>sf_os_unlink</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Remove a file, such as a Unix socket's path.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_os_wait.html'>sf_os_wait</a></td>
+                 <td><a href='../module/sf_c_api.html'>sf_c_api</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Wait until at least one socket is ready, or the timeout expires:
+<code>poll</code> on POSIX, <code>select</code> on Windows (where <code>WSAPoll</code> does not
+report failed connects before Windows 10 2004). As in Python's
+<code>selectors</code>, an error or hang-up counts as both readable and
+writable, so the next operation reports it. With no events at all
+this just sleeps for <code>timeout_ms</code>. <code>EINTR</code> is returned, so the
+caller can recompute the time left.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_pack_linger.html'>sf_pack_linger</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The bytes of the OS <code>struct linger</code> for <code>value</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_raise.html'>sf_raise</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Report an error. If the caller passed <code>err</code>, fill it in and return.
+Otherwise stop the program with <code>error stop</code> and the message.
+This is the single place where <code>present(err)</code> is checked for errors.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_raise_gai.html'>sf_raise_gai</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Report an error returned by <code>getaddrinfo</code> or <code>getnameinfo</code>
+(<code>SF_KIND_GAI</code>, Python <code>socket.gaierror</code>), with a message such as
+<code>"getaddrinfo example.invalid: Name or service not known (EAI_NONAME)"</code>.
+A code that is not an <code>EAI_*</code> value (Windows may return any Winsock
+error) is mapped like an OS error.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_raise_os.html'>sf_raise_os</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Report an error returned by the OS socket API. Maps the raw code to
+a portable one and builds a message such as
+<code>"connect to 127.0.0.1:9: Connection refused (ECONNREFUSED)"</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_resolve_address.html'>sf_resolve_address</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The address for <code>host</code>:<code>port</code> in <code>family</code>, as <code>socket.bind</code>,
+<code>connect</code> and <code>sendto</code> use it (CPython's <code>setipaddr</code>): <code>""</code> is the
+wildcard address, <code>"&lt;broadcast&gt;"</code> is <code>255.255.255.255</code>, a numeric
+address is used as is, and a name is resolved with <code>getaddrinfo</code>;
+the first result is used.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_sockaddr_set_family.html'>sf_sockaddr_set_family</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Write the header (length byte on BSD, then family) of an encoded
+address and set <code>addr%len</code>. The rest of <code>raw</code> is not touched.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sf_unpack_linger.html'>sf_unpack_linger</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Function</td>
+                 <td><p>The linger setting held in the bytes of an OS <code>struct linger</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_equals.html'>sockaddr_equals</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>True if both addresses have the same family, host, port and (for
+IPv6) scope id. Bytes the OS may leave undefined are ignored.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_family.html'>sockaddr_family</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The address family (<code>AF_INET</code>, <code>AF_INET6</code>, ...), or <code>AF_UNSPEC</code>
+for an unset address.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_flowinfo.html'>sockaddr_flowinfo</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The IPv6 flow information (0 for other families).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_host.html'>sockaddr_host</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The numeric host address as text: <code>"127.0.0.1"</code>, <code>"::1"</code>, or
+<code>"fe80::1%3"</code> for an IPv6 address with a scope id. Empty for an
+unset address or another family (see <code>path</code> for Unix addresses).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_path.html'>sockaddr_path</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The path of a Unix-domain address (Python's <code>AF_UNIX</code> address
+string). A Linux abstract name starts with <code>achar(0)</code>. Empty for
+an unnamed socket (e.g. an unbound client) or another family.
+Elsewhere the path ends at the first NUL: macOS reports an unnamed
+socket (from <code>socketpair</code>) with a path of NULs.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_port.html'>sockaddr_port</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The port number, or 0 if the address is not IPv4 or IPv6.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_scope_id.html'>sockaddr_scope_id</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The IPv6 scope id, i.e. the interface index of a link-local
+address (0 for other families or when unset).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/sockaddr_to_string.html'>sockaddr_to_string</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The address as <code>host:port</code> (IPv4) or <code>[host]:port</code> (IPv6), e.g.
+<code>"127.0.0.1:80"</code> or <code>"[::1]:80"</code>; a Unix address gives its path,
+<code>@name</code> for a Linux abstract name, or <code>"(unnamed)"</code>. An unset
+address gives <code>"(unset)"</code>; another family gives <code>"(family N)"</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket.html'>socket</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Create a new socket (Python <code>socket.socket(family, type, proto)</code>).
+It gets the default timeout (<code>setdefaulttimeout</code>; blocking unless
+changed) and is not inherited by child processes.</p><a href="../proc/socket.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_accept.html'>socket_accept</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Accept a connection (Python <code>socket.accept()</code>). Waits for a client
+according to the listening socket's timeout. As in Python, the new
+socket gets the default timeout (<code>setdefaulttimeout</code>), not the
+listening socket's, and is not inherited by child processes.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_bind_addr.html'>socket_bind_addr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Bind the socket to a local address (Python <code>socket.bind(address)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_bind_host.html'>socket_bind_host</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Bind the socket to a host and a port (Python
+<code>socket.bind((host, port))</code>). <code>host = ""</code> means any address and
+<code>"&lt;broadcast&gt;"</code> the IPv4 broadcast address; a name is resolved.
+Port 0 lets the OS choose a free port (see <code>getsockname</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_bind_path.html'>socket_bind_path</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Bind an <code>AF_UNIX</code> socket to a path (Python <code>socket.bind(path)</code>).
+This creates the socket file (except for a Linux abstract name,
+starting with <code>achar(0)</code>); it must not exist yet. Remove it with
+<code>remove_socket_file</code> when done.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_cleanup.html'>socket_cleanup</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Release the OS socket layer (<code>WSACleanup</code> on Windows; nothing on
+POSIX). Optional: call it at the end of a program after closing
+every socket.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_close.html'>socket_close</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Close the socket (Python <code>socket.close()</code>). Closing a socket that
+is already closed does nothing. The handle is released even if the
+OS reports an error.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_connect_addr.html'>socket_connect_addr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Connect to a remote address (Python <code>socket.connect(address)</code>).
+Waits for the result according to the socket's timeout. A
+non-blocking socket (timeout 0) reports <code>SF_EINPROGRESS</code> on every
+OS: wait for <code>EVENT_WRITE</code> with a selector, then read <code>SO_ERROR</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_connect_ex_addr.html'>socket_connect_ex_addr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>Connect like <code>connect</code>, but return the portable error code instead
+of reporting an error (Python <code>socket.connect_ex(address)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_connect_ex_host.html'>socket_connect_ex_host</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>Connect like <code>connect</code>, but return the portable error code instead
+of reporting an error (Python <code>socket.connect_ex((host, port))</code>).
+A failed name lookup also returns its code (<code>SF_EAI_*</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_connect_ex_path.html'>socket_connect_ex_path</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>Connect an <code>AF_UNIX</code> socket like <code>connect</code>, but return the portable
+error code instead of reporting an error (Python
+<code>socket.connect_ex(path)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_connect_host.html'>socket_connect_host</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Connect to a host and a port (Python <code>socket.connect((host, port))</code>).
+A host name is resolved in the socket's family and the first
+address is used; <code>create_connection</code> tries every address instead.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_connect_path.html'>socket_connect_path</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Connect an <code>AF_UNIX</code> socket to a path (Python
+<code>socket.connect(path)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_detach.html'>socket_detach</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>Give up ownership of the OS handle without closing it (Python
+<code>socket.detach()</code>). The socket object is marked closed; the caller
+becomes responsible for the returned handle.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_error_name.html'>socket_error_name</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>The name of a portable error code, e.g. <code>"ECONNREFUSED"</code> for
+<code>SF_ECONNREFUSED</code>. Unknown codes give <code>"EUNKNOWN"</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_error_text.html'>socket_error_text</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>Function</td>
+                 <td><p>A short description of a portable error code, e.g.
+<code>"Connection refused"</code>. The text is the same on every OS.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_fileno.html'>socket_fileno</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>The OS handle as a 64-bit integer, or -1 if the socket is closed
+(Python <code>socket.fileno()</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_get_inheritable.html'>socket_get_inheritable</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>True if child processes would inherit the socket (Python
+<code>socket.get_inheritable()</code>). Sockets are created non-inheritable.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_getblocking.html'>socket_getblocking</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>False if the socket is non-blocking (timeout 0), true otherwise,
+including with a positive timeout (Python <code>socket.getblocking()</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_getpeername.html'>socket_getpeername</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The address of the connected peer (Python <code>socket.getpeername()</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_getsockname.html'>socket_getsockname</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>The socket's own address (Python <code>socket.getsockname()</code>), e.g. to
+find the port the OS chose after binding to port 0.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_getsockopt_bytes.html'>socket_getsockopt_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read a socket option as raw bytes (Python <code>socket.getsockopt(level,
+optname, buflen)</code>), for options whose value is a C structure.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_getsockopt_int.html'>socket_getsockopt_int</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read an integer socket option (Python <code>socket.getsockopt(level,
+optname)</code>), e.g. <code>SO_TYPE</code> or <code>SO_ERROR</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_getsockopt_linger.html'>socket_getsockopt_linger</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read the <code>SO_LINGER</code> option (<code>level</code> <code>SOL_SOCKET</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_getsockopt_logical.html'>socket_getsockopt_logical</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read an on/off socket option, e.g. <code>SO_REUSEADDR</code>, <code>SO_KEEPALIVE</code>,
+<code>TCP_NODELAY</code> or <code>IP_MULTICAST_LOOP</code> (Python <code>getsockopt</code> gives an
+integer; any nonzero value is true).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_gettimeout.html'>socket_gettimeout</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>The socket's timeout (Python <code>socket.gettimeout()</code>): <code>SF_BLOCKING</code>,
+0 (non-blocking), or seconds.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_init.html'>socket_init</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Initialize the OS socket layer (<code>WSAStartup</code> on Windows; nothing on
+POSIX). Optional: it happens automatically when the first socket
+is created. Not thread-safe: call it before starting threads.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_is_open.html'>socket_is_open</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>True if the socket holds an open OS handle.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_join_group.html'>socket_join_group</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Join a multicast group (<code>IP_ADD_MEMBERSHIP</code> or <code>IPV6_JOIN_GROUP</code>).
+Datagrams sent to the group and the socket's bound port are then
+received. For an IPv4 group, <code>iface</code> is the numeric IPv4
+address of the local interface; for an IPv6 group, its name or
+index. By default the OS chooses (the interface of the route to the
+group).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_leave_group.html'>socket_leave_group</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Leave a multicast group joined with <code>join_group</code>, on the same
+interface (<code>IP_DROP_MEMBERSHIP</code> or <code>IPV6_LEAVE_GROUP</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_listen.html'>socket_listen</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Start accepting connections (Python <code>socket.listen(backlog)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recv_bytes.html'>socket_recv_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive up to <code>bufsize</code> bytes into a new byte array (Python
+<code>socket.recv(bufsize)</code>). An empty result means the peer closed the
+connection (end of stream).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recv_char.html'>socket_recv_char</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive up to <code>bufsize</code> bytes into a new string (Python
+<code>socket.recv(bufsize)</code>). An empty result means the peer closed the
+connection (end of stream).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recv_into_bytes.html'>socket_recv_into_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive into an existing byte buffer, without allocating (Python
+<code>socket.recv_into(buffer)</code>). <code>nbytes = 0</code> means end of stream (for
+a non-empty buffer).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recv_into_char.html'>socket_recv_into_char</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive into an existing string buffer, without allocating
+(Python <code>socket.recv_into(buffer)</code>). <code>nbytes = 0</code> means end of
+stream (for a non-empty buffer).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recvfrom_bytes.html'>socket_recvfrom_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive a datagram of up to <code>bufsize</code> bytes into a new byte array,
+and the sender's address (Python <code>socket.recvfrom(bufsize)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recvfrom_char.html'>socket_recvfrom_char</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive a datagram of up to <code>bufsize</code> bytes into a new string,
+and the sender's address (Python <code>socket.recvfrom(bufsize)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recvfrom_into_bytes.html'>socket_recvfrom_into_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive a datagram into an existing byte buffer, and the sender's
+address (Python <code>socket.recvfrom_into(buffer)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_recvfrom_into_char.html'>socket_recvfrom_into_char</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Receive a datagram into an existing string buffer, and the
+sender's address (Python <code>socket.recvfrom_into(buffer)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_send_bytes.html'>socket_send_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a byte array once (Python <code>socket.send(data)</code>). May send only
+part of it: <code>nsent</code> says how much. Use <code>sendall</code> to send all.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_send_char.html'>socket_send_char</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a string once (Python <code>socket.send(data)</code>). May send only
+part of it: <code>nsent</code> says how much. Use <code>sendall</code> to send all.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendall_bytes.html'>socket_sendall_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send all of a byte array, calling <code>send</code> as often as needed (Python
+<code>socket.sendall(data)</code>). The socket's timeout limits the whole
+call, not each <code>send</code>. On error, an unknown amount was sent.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendall_char.html'>socket_sendall_char</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send all of a string, calling <code>send</code> as often as needed (Python
+<code>socket.sendall(data)</code>). The socket's timeout limits the whole
+call, not each <code>send</code>. On error, an unknown amount was sent.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendall_int32.html'>socket_sendall_int32</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send all of an <code>int32</code> array of any rank, or a scalar, as its bytes
+in memory (native byte order, no copy). The array must be
+contiguous (<code>SF_EINVAL</code> otherwise). See the <code>int8</code> form for the rest.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendall_int64.html'>socket_sendall_int64</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send all of an <code>int64</code> array of any rank, or a scalar, as its bytes
+in memory (native byte order, no copy). The array must be
+contiguous (<code>SF_EINVAL</code> otherwise). See the <code>int8</code> form for the rest.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendall_real32.html'>socket_sendall_real32</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send all of a <code>real32</code> array of any rank, or a scalar, as its bytes
+in memory (native byte order, no copy). The array must be
+contiguous (<code>SF_EINVAL</code> otherwise). See the <code>int8</code> form for the rest.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendall_real64.html'>socket_sendall_real64</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send all of a <code>real64</code> array of any rank, or a scalar, as its bytes
+in memory (native byte order, no copy). The array must be
+contiguous (<code>SF_EINVAL</code> otherwise). See the <code>int8</code> form for the rest.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendto_bytes_addr.html'>socket_sendto_bytes_addr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a byte array as one datagram to <code>addr</code> (Python
+<code>socket.sendto(data, address)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendto_bytes_host.html'>socket_sendto_bytes_host</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a byte array as one datagram to a host and a port (Python
+<code>socket.sendto(data, (host, port))</code>). A host name is resolved.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendto_char_addr.html'>socket_sendto_char_addr</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a string as one datagram to <code>addr</code> (Python
+<code>socket.sendto(data, address)</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_sendto_char_host.html'>socket_sendto_char_host</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send a string as one datagram to a host and a port (Python
+<code>socket.sendto(data, (host, port))</code>). A host name is resolved.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_set_inheritable.html'>socket_set_inheritable</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Let child processes inherit the socket or not (Python
+<code>socket.set_inheritable()</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_set_multicast_interface.html'>socket_set_multicast_interface</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Choose the interface for outgoing multicast datagrams
+(<code>IP_MULTICAST_IF</code> or <code>IPV6_MULTICAST_IF</code>, by the socket's family).
+For IPv4, <code>iface</code> is the numeric IPv4 address of a local
+interface (e.g. <code>"127.0.0.1"</code>); for IPv6, its name or index.
+<code>""</code> returns to the default (the route to the group).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_setblocking.html'>socket_setblocking</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Blocking or non-blocking mode (Python <code>socket.setblocking(flag)</code>):
+the same as <code>settimeout(SF_BLOCKING)</code> or <code>settimeout(0)</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_setsockopt_bytes.html'>socket_setsockopt_bytes</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set a socket option from raw bytes (Python <code>socket.setsockopt(level,
+optname, bytes)</code>), for options whose value is a C structure, e.g.
+<code>IP_ADD_MEMBERSHIP</code> with the bytes from <code>make_ip_mreq</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_setsockopt_int.html'>socket_setsockopt_int</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set an integer socket option (Python <code>socket.setsockopt(level,
+optname, value)</code>), e.g. <code>SO_REUSEADDR</code> to 1.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_setsockopt_linger.html'>socket_setsockopt_linger</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set the <code>SO_LINGER</code> option (<code>level</code> <code>SOL_SOCKET</code>), e.g.
+<code>call s%setsockopt(SOL_SOCKET, SO_LINGER, linger_type(.true., 5))</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_setsockopt_logical.html'>socket_setsockopt_logical</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Turn an on/off socket option on or off, e.g.
+<code>call s%setsockopt(SOL_SOCKET, SO_REUSEADDR, .true.)</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_settimeout.html'>socket_settimeout</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Set the socket's timeout (Python <code>socket.settimeout(value)</code>):
+<code>SF_BLOCKING</code> (any negative value; Python <code>None</code>) blocks forever, 0
+makes the socket non-blocking (operations that cannot complete at
+once fail with <code>SF_EWOULDBLOCK</code>), and a positive number of seconds
+makes each operation fail with a timeout error after that long.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_shutdown.html'>socket_shutdown</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Shut down one or both directions of a connection (Python
+<code>socket.shutdown(how)</code>). After <code>SHUT_WR</code> the peer reads end of
+stream; the socket must still be closed with <code>close</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socket_stream.html'>socket_stream</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Create a buffered stream over a connected <code>SOCK_STREAM</code> socket
+(Python <code>socket.makefile("rwb")</code>). The socket moves into the stream:
+on success <code>sock</code> is left closed and the socket is <code>stream%sock</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/socketpair.html'>socketpair</a></td>
+                 <td><a href='../module/sf_helpers.html'>sf_helpers</a></td>
+                 <td>Subroutine</td>
+                 <td><p>A pair of connected sockets (Python <code>socket.socketpair()</code>), e.g. to
+wake up a selector from elsewhere or to test protocol code.</p><a href="../proc/socketpair.html" class="pull-right"><emph>Read more&hellip;</emph></a></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/split_target.html'>split_target</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Split a request target into its decoded path and its query string.
+An absolute target (<code>http://host/path</code>) keeps only the path.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/start_deadline.html'>start_deadline</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>The deadline of an operation starting now: the monotonic time when
+the socket's timeout expires, or <code>NO_DEADLINE</code> if it has none.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_buffered.html'>stream_buffered</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Function</td>
+                 <td><p>Number of received bytes waiting in the read buffer. A selector
+does not see them: read them before waiting for more.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_close.html'>stream_close</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send any buffered data, then close the socket and drop the buffers
+(idempotent). The socket is closed even if the flush fails; that
+error is reported.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_flush.html'>stream_flush</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Send all buffered data (Python <code>file.flush</code>). On error the buffer is
+emptied anyway: an unknown part of it was sent, so resending it
+could duplicate data.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_is_open.html'>stream_is_open</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Function</td>
+                 <td><p>True if the stream's socket is open.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_available_bytes.html'>stream_read_available_bytes</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Return the buffered data as bytes, or, if there is none, the data
+of one <code>recv</code> (Python <code>io.BufferedReader.read1</code>). Empty data means
+the end of the stream, as with <code>recv</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_available_char.html'>stream_read_available_char</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Return the buffered data, or, if there is none, the data of one
+<code>recv</code> (Python <code>io.BufferedReader.read1</code>). Empty data means the
+end of the stream, as with <code>recv</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_exact_bytes.html'>stream_read_exact_bytes</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read exactly <code>n</code> bytes into a byte array (Python
+<code>asyncio.StreamReader.readexactly</code>). If the stream ends after some
+but not all of them, the error is <code>SF_EOF</code> and <code>data</code> holds the
+bytes that did arrive.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_exact_char.html'>stream_read_exact_char</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read exactly <code>n</code> bytes into a string (Python
+<code>asyncio.StreamReader.readexactly</code>). If the stream ends after some
+but not all of them, the error is <code>SF_EOF</code> and <code>data</code> holds the
+bytes that did arrive.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_exact_int32.html'>stream_read_exact_int32</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Fill an <code>int32</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. On a timeout or other error nothing is lost:
+the bytes received so far stay in the stream for the next read. If
+the stream ends partway, the error is <code>SF_EOF</code> and the leading bytes
+of <code>data</code> are those that arrived. The array must be contiguous
+(<code>SF_EINVAL</code> otherwise).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_exact_int64.html'>stream_read_exact_int64</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Fill an <code>int64</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. See the <code>int32</code> form.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_exact_real32.html'>stream_read_exact_real32</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Fill a <code>real32</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. See the <code>int32</code> form.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_exact_real64.html'>stream_read_exact_real64</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Fill a <code>real64</code> array of any rank, or a scalar, with exactly as many
+bytes as it holds. See the <code>int32</code> form.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_line.html'>stream_read_line</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read one line (Python <code>file.readline()</code>), without its line ending:
+a line feed, or a carriage return and a line feed. At the end of the
+stream, a last line without a line ending is returned as it is; the
+next call reports the end (see <code>eof</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_read_until.html'>stream_read_until</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read up to the next <code>delim</code> (Python <code>asyncio.StreamReader.readuntil</code>),
+and return the data before it; the delimiter is consumed but not
+returned. At the end of the stream, data without a delimiter is
+returned as it is; the next call reports the end (see <code>eof</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_write_bytes.html'>stream_write_bytes</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Add a byte array to the write buffer (Python <code>file.write</code>). The
+buffer is sent when it is full and by <code>flush</code> and <code>close</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/stream_write_char.html'>stream_write_char</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Add a string to the write buffer (Python <code>file.write</code>). The buffer
+is sent when it is full and by <code>flush</code> and <code>close</code>; data at least as
+large as the buffer is sent at once. Errors come from those sends.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/strip.html'>strip</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p><code>text</code> without leading and trailing spaces and tabs.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/swap_groups.html'>swap_groups</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Convert between host and network byte order in place: on a
+little-endian host, reverse each group of <code>width</code> bytes.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/take_bytes.html'>take_bytes</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Copy the first <code>nbytes</code> of <code>bytes</code> into <code>raw</code> in host byte order,
+or report <code>SF_EINVAL</code> if there are fewer.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/take_request.html'>take_request</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Check that <code>req</code> can be answered and mark it answered. <code>live</code> is
+false if its client has gone (or the server was closed).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/to_byte.html'>to_byte</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The byte with unsigned value <code>value</code> (0-255), as a signed <code>int8</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/to_bytes.html'>to_bytes</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Function</td>
+                 <td><p>The bytes of a string (one at a time: no stack temporary).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/to_lower.html'>to_lower</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>Lowercase version of an ASCII string.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/to_signed16.html'>to_signed16</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>Function</td>
+                 <td><p>The 16-bit word with the unsigned value <code>value</code> (0-65535).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/to_text.html'>to_text</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>Function</td>
+                 <td><p>A string with the given bytes (one at a time: no stack temporary).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/ubyte.html'>ubyte</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>Function</td>
+                 <td><p>The unsigned value (0-255) of a byte stored as a signed <code>int8</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unix_address.html'>unix_address</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Build the address for a Unix socket path, checking that the
+socket is an <code>AF_UNIX</code> socket.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_int16.html'>unpack_int16</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read an <code>int16</code> from the first 2 bytes of <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_int16_array.html'>unpack_int16_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read <code>size(values)</code> <code>int16</code> values from <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_int32.html'>unpack_int32</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read an <code>int32</code> from the first 4 bytes of <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_int32_array.html'>unpack_int32_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read <code>size(values)</code> <code>int32</code> values from <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_int64.html'>unpack_int64</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read an <code>int64</code> from the first 8 bytes of <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_int64_array.html'>unpack_int64_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read <code>size(values)</code> <code>int64</code> values from <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../interface/unpack_network.html'>unpack_network</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Interface</td>
+                 <td><p>Read a number, or an array of numbers, from bytes in network byte
+order (big-endian).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_real32.html'>unpack_real32</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read a <code>real32</code> from the first 4 bytes of <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_real32_array.html'>unpack_real32_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read <code>size(values)</code> <code>real32</code> values from <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_real64.html'>unpack_real64</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read a <code>real64</code> from the first 8 bytes of <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/unpack_real64_array.html'>unpack_real64_array</a></td>
+                 <td><a href='../module/sf_bytes.html'>sf_bytes</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Read <code>size(values)</code> <code>real64</code> values from <code>bytes</code> (network order).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/update_watch.html'>update_watch</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Register, change or remove a connection's selector events to
+match its state: read while reading a request or streaming, write
+while output is queued, nothing while the program has its request.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/url_decode.html'>url_decode</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p>Decode <code>%XX</code> escapes (and <code>+</code> as a space in query strings). A <code>%</code>
+not followed by two hex digits is kept as it is.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/wait_milliseconds.html'>wait_milliseconds</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Function</td>
+                 <td><p>Seconds left, as whole milliseconds for <code>sf_os_wait</code>, rounded up
+(so a wait never ends just before the deadline) and capped.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/wait_ready.html'>wait_ready</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>Subroutine</td>
+                 <td><p>Wait until the socket is ready for <code>event</code>, retrying after a
+signal with the time that is left. Reaching the deadline is a
+timeout error (<code>SF_KIND_TIMEOUT</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../proc/without_cr.html'>without_cr</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>Function</td>
+                 <td><p><code>text</code> with any carriage returns removed (for event data lines).</p></td>
+               </tr>
+			 </tbody></table>
+             
+        </div>
+      </div>
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

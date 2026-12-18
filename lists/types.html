@@ -1,0 +1,218 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>All Types &ndash; socket-fortran
+</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12" id='text'>
+			 <h1>Derived Types</h1>
+			 <table class="table table-striped nostretched">
+			 <thead>
+			 <tr><th>Type</th><th>Location</th><th>Extends</th><th>Description</th></tr>
+			 </thead><tbody>
+			   <tr>
+                 <td><a href='../type/addrinfo_type.html'>addrinfo_type</a></td>
+                 <td><a href='../module/sf_resolver.html'>sf_resolver</a></td>
+                 <td>None</td>
+                 <td><p>One <code>getaddrinfo</code> result (one element of Python's result list).
+A Fortran-owned copy: safe to keep after the call.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/c_addrinfo_type.html'>c_addrinfo_type</a></td>
+                 <td><a href='../module/sf_platform.html'>sf_platform</a></td>
+                 <td>None</td>
+                 <td><p>C <code>struct addrinfo</code> (internal). Field order: <code>ai_addr</code> before <code>ai_canonname</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/c_linger_type.html'>c_linger_type</a></td>
+                 <td><a href='../module/sf_platform.html'>sf_platform</a></td>
+                 <td>None</td>
+                 <td><p>C <code>struct linger</code> (internal).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/c_pollfd_type.html'>c_pollfd_type</a></td>
+                 <td><a href='../module/sf_platform.html'>sf_platform</a></td>
+                 <td>None</td>
+                 <td><p>C <code>struct pollfd</code> (internal).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/connection_type.html'>connection_type</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>None</td>
+                 <td><p>One client connection (private to the server).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/http_header_type.html'>http_header_type</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>None</td>
+                 <td><p>One request header.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/http_request_type.html'>http_request_type</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>None</td>
+                 <td><p>A complete HTTP request, from <code>http_server_type%next_request</code>.
+Answer it with <code>reply</code> or <code>start_events</code> on the same server.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/http_server_type.html'>http_server_type</a></td>
+                 <td><a href='../module/sf_http.html'>sf_http</a></td>
+                 <td>None</td>
+                 <td><p>An HTTP/1.1 server driven by the program's own loop (see the
+module documentation). The limits can be changed at any time.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/linger_type.html'>linger_type</a></td>
+                 <td><a href='../module/sf_options.html'>sf_options</a></td>
+                 <td>None</td>
+                 <td><p>The value of the <code>SO_LINGER</code> option (C <code>struct linger</code>): whether
+<code>close</code> waits for unsent data, and for how long.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/selector_key_type.html'>selector_key_type</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>None</td>
+                 <td><p>A registered socket (Python <code>SelectorKey</code>).</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/selector_type.html'>selector_type</a></td>
+                 <td><a href='../module/sf_selector.html'>sf_selector</a></td>
+                 <td>None</td>
+                 <td><p>A set of registered sockets (Python <code>selectors.DefaultSelector</code>).
+Keys are kept in registration order. Copying a selector copies
+its keys, not the sockets.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/sockaddr_type.html'>sockaddr_type</a></td>
+                 <td><a href='../module/sf_sockaddr.html'>sf_sockaddr</a></td>
+                 <td>None</td>
+                 <td><p>A socket address (IPv4, IPv6 or Unix-domain), stored as the
+encoded OS <code>sockaddr</code> bytes. A plain value type: safe to copy and
+compare with <code>==</code>. An unset address has <code>len == 0</code>.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/socket_error_type.html'>socket_error_type</a></td>
+                 <td><a href='../module/sf_errors.html'>sf_errors</a></td>
+                 <td>None</td>
+                 <td><p>Status of a socket-fortran call. Default-initialized to "no error";
+<code>message</code> is allocated only when there is an error.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/socket_stream_type.html'>socket_stream_type</a></td>
+                 <td><a href='../module/sf_stream.html'>sf_stream</a></td>
+                 <td>None</td>
+                 <td><p>Buffered reader and writer over a <code>SOCK_STREAM</code> socket (Python
+<code>socket.makefile</code>). Create it with <code>socket_stream</code>. Like
+<code>socket_type</code>, a copy shares the OS socket (but not the buffers):
+use only one copy.</p></td>
+               </tr>
+			   <tr>
+                 <td><a href='../type/socket_type.html'>socket_type</a></td>
+                 <td><a href='../module/sf_socket.html'>sf_socket</a></td>
+                 <td>None</td>
+                 <td><p>An OS socket. Copying a <code>socket_type</code> copies the handle, so both
+copies refer to the same OS socket: call <code>close</code> on only one of
+them. <code>close</code> is idempotent. There is no finalizer, so a socket
+stays open until <code>close</code> is called or the program ends.</p></td>
+               </tr>
+			 </tbody></table>
+             
+        </div>
+      </div>
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

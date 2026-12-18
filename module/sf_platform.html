@@ -1,0 +1,3129 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>sf_platform &ndash; socket-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>sf_platform
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 2.7% of total for modules and submodules.">166 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/sf_platform.F90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/sf_platform.f90.html'>sf_platform.F90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">sf_platform</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sf_unsupported">SF_UNSUPPORTED</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sf_platform_name">SF_PLATFORM_NAME</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sf_is_windows">SF_IS_WINDOWS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sock_handle_kind">sock_handle_kind</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-invalid_handle">INVALID_HANDLE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-af_unspec">AF_UNSPEC</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-af_unix">AF_UNIX</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-af_inet">AF_INET</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-af_inet6">AF_INET6</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sock_stream">SOCK_STREAM</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sock_dgram">SOCK_DGRAM</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sock_raw">SOCK_RAW</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipproto_ip">IPPROTO_IP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipproto_tcp">IPPROTO_TCP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipproto_udp">IPPROTO_UDP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipproto_ipv6">IPPROTO_IPV6</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sol_socket">SOL_SOCKET</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_reuseaddr">SO_REUSEADDR</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_type">SO_TYPE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_error">SO_ERROR</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_reuseport">SO_REUSEPORT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_keepalive">SO_KEEPALIVE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipv6_v6only">IPV6_V6ONLY</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_broadcast">SO_BROADCAST</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_dontroute">SO_DONTROUTE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_linger">SO_LINGER</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_oobinline">SO_OOBINLINE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_sndbuf">SO_SNDBUF</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_rcvbuf">SO_RCVBUF</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_rcvlowat">SO_RCVLOWAT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_acceptconn">SO_ACCEPTCONN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_exclusiveaddruse">SO_EXCLUSIVEADDRUSE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-tcp_nodelay">TCP_NODELAY</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-tcp_keepidle">TCP_KEEPIDLE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-tcp_keepintvl">TCP_KEEPINTVL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-tcp_keepcnt">TCP_KEEPCNT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ip_tos">IP_TOS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ip_ttl">IP_TTL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ip_multicast_if">IP_MULTICAST_IF</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ip_multicast_ttl">IP_MULTICAST_TTL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ip_multicast_loop">IP_MULTICAST_LOOP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ip_add_membership">IP_ADD_MEMBERSHIP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ip_drop_membership">IP_DROP_MEMBERSHIP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipv6_unicast_hops">IPV6_UNICAST_HOPS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipv6_multicast_if">IPV6_MULTICAST_IF</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipv6_multicast_hops">IPV6_MULTICAST_HOPS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipv6_multicast_loop">IPV6_MULTICAST_LOOP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipv6_join_group">IPV6_JOIN_GROUP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ipv6_leave_group">IPV6_LEAVE_GROUP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-shut_rd">SHUT_RD</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-shut_wr">SHUT_WR</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-shut_rdwr">SHUT_RDWR</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-msg_oob">MSG_OOB</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-msg_peek">MSG_PEEK</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-msg_dontroute">MSG_DONTROUTE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-msg_waitall">MSG_WAITALL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-msg_nosignal">MSG_NOSIGNAL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-so_nosigpipe">SO_NOSIGPIPE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sf_send_flags">SF_SEND_FLAGS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sockaddr_has_len">SOCKADDR_HAS_LEN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-handle_flag_inherit">HANDLE_FLAG_INHERIT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ai_passive">AI_PASSIVE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ai_canonname">AI_CANONNAME</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ai_numerichost">AI_NUMERICHOST</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ai_numericserv">AI_NUMERICSERV</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ai_v4mapped">AI_V4MAPPED</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ai_all">AI_ALL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ai_addrconfig">AI_ADDRCONFIG</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ni_numerichost">NI_NUMERICHOST</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ni_numericserv">NI_NUMERICSERV</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ni_nofqdn">NI_NOFQDN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ni_namereqd">NI_NAMEREQD</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ni_dgram">NI_DGRAM</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ni_maxhost">NI_MAXHOST</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-ni_maxserv">NI_MAXSERV</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sun_path_size">SUN_PATH_SIZE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sf_has_abstract_unix">SF_HAS_ABSTRACT_UNIX</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-if_namesize">IF_NAMESIZE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-pollin">POLLIN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-pollpri">POLLPRI</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-pollout">POLLOUT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-pollerr">POLLERR</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-pollhup">POLLHUP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-pollnval">POLLNVAL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-nfds_kind">nfds_kind</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-fd_set_header_bytes">FD_SET_HEADER_BYTES</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-sizeof_timeval">SIZEOF_TIMEVAL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-f_getfd">F_GETFD</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-f_setfd">F_SETFD</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-f_getfl">F_GETFL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-f_setfl">F_SETFL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-o_nonblock">O_NONBLOCK</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-fd_cloexec">FD_CLOEXEC</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-fionbio">FIONBIO</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eintr">OS_EINTR</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_ebadf">OS_EBADF</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_einval">OS_EINVAL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_ewouldblock">OS_EWOULDBLOCK</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_einprogress">OS_EINPROGRESS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enotsock">OS_ENOTSOCK</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eafnosupport">OS_EAFNOSUPPORT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_econnrefused">OS_ECONNREFUSED</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_epipe">OS_EPIPE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_econnreset">OS_ECONNRESET</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_econnaborted">OS_ECONNABORTED</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enotconn">OS_ENOTCONN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eisconn">OS_EISCONN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eaddrinuse">OS_EADDRINUSE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eaddrnotavail">OS_EADDRNOTAVAIL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enetunreach">OS_ENETUNREACH</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_ehostunreach">OS_EHOSTUNREACH</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_etimedout">OS_ETIMEDOUT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_emsgsize">OS_EMSGSIZE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_ealready">OS_EALREADY</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eacces">OS_EACCES</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eprotonosupport">OS_EPROTONOSUPPORT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enoprotoopt">OS_ENOPROTOOPT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eopnotsupp">OS_EOPNOTSUPP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enotsup">OS_ENOTSUP</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_emfile">OS_EMFILE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enobufs">OS_ENOBUFS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enetdown">OS_ENETDOWN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enetreset">OS_ENETRESET</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_ehostdown">OS_EHOSTDOWN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_efault">OS_EFAULT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_edestaddrreq">OS_EDESTADDRREQ</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eprototype">OS_EPROTOTYPE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_esocktnosupport">OS_ESOCKTNOSUPPORT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eshutdown">OS_ESHUTDOWN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_enoent">OS_ENOENT</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_again">OS_EAI_AGAIN</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_badflags">OS_EAI_BADFLAGS</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_fail">OS_EAI_FAIL</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_family">OS_EAI_FAMILY</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_memory">OS_EAI_MEMORY</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_noname">OS_EAI_NONAME</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_service">OS_EAI_SERVICE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_socktype">OS_EAI_SOCKTYPE</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_nodata">OS_EAI_NODATA</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_addrfamily">OS_EAI_ADDRFAMILY</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_system">OS_EAI_SYSTEM</a>
+            <a class="list-group-item" href="../module/sf_platform.html#variable-os_eai_overflow">OS_EAI_OVERFLOW</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_platform.html#type-c_addrinfo_type">c_addrinfo_type</a>
+            <a class="list-group-item" href="../module/sf_platform.html#type-c_linger_type">c_linger_type</a>
+            <a class="list-group-item" href="../module/sf_platform.html#type-c_pollfd_type">c_pollfd_type</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Platform-specific constants and kinds.</p>
+<p>This is one of only two preprocessed Fortran files in socket-fortran
+(the other is <code>sf_c_api.F90</code>). Exactly one of the macros <code>1</code>,
+<code>SF_MACOS</code>, <code>SF_FREEBSD</code> or <code>SF_WINDOWS</code> must be defined. fpm defines
+it automatically through the <code>platform</code> feature in <code>fpm.toml</code>.</p>
+<p>The values live in <code>src/platform/&lt;os&gt;.inc</code>. Every public name is
+defined on every platform. A constant that a platform does not provide
+has the value <code>SF_UNSUPPORTED</code>. <code>pixi run abi-check</code> compares the values
+with the system C headers.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_c_binding'>iso_c_binding</a></li>
+              </ul>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      
+      <br>
+
+
+        <section>
+          <h2>Variables</h2>
+            <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sf_unsupported"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SF_UNSUPPORTED</strong></td>
+<td> =</td>
+                <td>-1</td>
+            <td>
+                <p>value of a constant the platform does not provide</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sf_platform_name"></span>
+              character(len=*),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SF_PLATFORM_NAME</strong></td>
+<td> =</td>
+                <td>&#34;linux&#34;</td>
+            <td>
+                <p>platform this build targets</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sf_is_windows"></span>
+              logical,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SF_IS_WINDOWS</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+                <p>true when built for Windows (Winsock2)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sock_handle_kind"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>sock_handle_kind</strong></td>
+<td> =</td>
+                <td>c_int</td>
+            <td>
+                <p>kind of an OS socket handle (C <code>int</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-invalid_handle"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>INVALID_HANDLE</strong></td>
+<td> =</td>
+                <td>-1_sock_handle_kind</td>
+            <td>
+                <p>a closed or invalid handle</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-af_unspec"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AF_UNSPEC</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>unspecified address family</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-af_unix"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AF_UNIX</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>Unix-domain (local) sockets</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-af_inet"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AF_INET</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>IPv4</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-af_inet6"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AF_INET6</strong></td>
+<td> =</td>
+                <td>10</td>
+            <td>
+                <p>IPv6</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sock_stream"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCK_STREAM</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>reliable byte stream (TCP)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sock_dgram"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCK_DGRAM</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>datagrams (UDP)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sock_raw"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCK_RAW</strong></td>
+<td> =</td>
+                <td>3</td>
+            <td>
+                <p>raw protocol access</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipproto_ip"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPPROTO_IP</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>IPv4 protocol level</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipproto_tcp"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPPROTO_TCP</strong></td>
+<td> =</td>
+                <td>6</td>
+            <td>
+                <p>TCP</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipproto_udp"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPPROTO_UDP</strong></td>
+<td> =</td>
+                <td>17</td>
+            <td>
+                <p>UDP</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipproto_ipv6"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPPROTO_IPV6</strong></td>
+<td> =</td>
+                <td>41</td>
+            <td>
+                <p>IPv6 protocol level</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sol_socket"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOL_SOCKET</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>option level for socket options</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_reuseaddr"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_REUSEADDR</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>allow reuse of local addresses</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_type"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_TYPE</strong></td>
+<td> =</td>
+                <td>3</td>
+            <td>
+                <p>get the socket type</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_error"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_ERROR</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p>get and clear the pending socket error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_reuseport"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_REUSEPORT</strong></td>
+<td> =</td>
+                <td>15</td>
+            <td>
+                <p>allow several sockets to bind the same address and port</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_keepalive"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_KEEPALIVE</strong></td>
+<td> =</td>
+                <td>9</td>
+            <td>
+                <p>send TCP keep-alive probes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipv6_v6only"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPV6_V6ONLY</strong></td>
+<td> =</td>
+                <td>26</td>
+            <td>
+                <p><code>IPPROTO_IPV6</code>: accept IPv6 connections only (no IPv4-mapped)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_broadcast"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_BROADCAST</strong></td>
+<td> =</td>
+                <td>6</td>
+            <td>
+                <p>allow sending to broadcast addresses (UDP)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_dontroute"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_DONTROUTE</strong></td>
+<td> =</td>
+                <td>5</td>
+            <td>
+                <p>send without using routing tables</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_linger"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_LINGER</strong></td>
+<td> =</td>
+                <td>13</td>
+            <td>
+                <p><code>linger_type</code>: what <code>close</code> does with unsent data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_oobinline"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_OOBINLINE</strong></td>
+<td> =</td>
+                <td>10</td>
+            <td>
+                <p>receive out-of-band data in the normal data stream</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_sndbuf"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_SNDBUF</strong></td>
+<td> =</td>
+                <td>7</td>
+            <td>
+                <p>size of the send buffer in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_rcvbuf"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_RCVBUF</strong></td>
+<td> =</td>
+                <td>8</td>
+            <td>
+                <p>size of the receive buffer in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_rcvlowat"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_RCVLOWAT</strong></td>
+<td> =</td>
+                <td>18</td>
+            <td>
+                <p>minimum number of bytes for a receive to return</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_acceptconn"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_ACCEPTCONN</strong></td>
+<td> =</td>
+                <td>30</td>
+            <td>
+                <p>read-only: true if the socket is listening</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_exclusiveaddruse"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_EXCLUSIVEADDRUSE</strong></td>
+<td> =</td>
+                <td>SF_UNSUPPORTED</td>
+            <td>
+                <p>Windows only: exclusive use of the address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tcp_nodelay"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>TCP_NODELAY</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>IPPROTO_TCP</code>: send small segments at once (no Nagle delay)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tcp_keepidle"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>TCP_KEEPIDLE</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>IPPROTO_TCP</code>: idle seconds before keep-alive probes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tcp_keepintvl"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>TCP_KEEPINTVL</strong></td>
+<td> =</td>
+                <td>5</td>
+            <td>
+                <p><code>IPPROTO_TCP</code>: seconds between keep-alive probes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tcp_keepcnt"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>TCP_KEEPCNT</strong></td>
+<td> =</td>
+                <td>6</td>
+            <td>
+                <p><code>IPPROTO_TCP</code>: unanswered probes before the connection is dropped</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_tos"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IP_TOS</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>IPPROTO_IP</code>: type-of-service (DSCP/ECN) byte</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_ttl"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IP_TTL</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>IPPROTO_IP</code>: time-to-live of outgoing unicast packets</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_multicast_if"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IP_MULTICAST_IF</strong></td>
+<td> =</td>
+                <td>32</td>
+            <td>
+                <p><code>IPPROTO_IP</code>: outgoing multicast interface (4-byte IPv4 address)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_multicast_ttl"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IP_MULTICAST_TTL</strong></td>
+<td> =</td>
+                <td>33</td>
+            <td>
+                <p><code>IPPROTO_IP</code>: time-to-live of outgoing multicast packets</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_multicast_loop"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IP_MULTICAST_LOOP</strong></td>
+<td> =</td>
+                <td>34</td>
+            <td>
+                <p><code>IPPROTO_IP</code>: deliver own multicast packets locally</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_add_membership"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IP_ADD_MEMBERSHIP</strong></td>
+<td> =</td>
+                <td>35</td>
+            <td>
+                <p><code>IPPROTO_IP</code>: join a multicast group (<code>ip_mreq</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ip_drop_membership"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IP_DROP_MEMBERSHIP</strong></td>
+<td> =</td>
+                <td>36</td>
+            <td>
+                <p><code>IPPROTO_IP</code>: leave a multicast group (<code>ip_mreq</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipv6_unicast_hops"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPV6_UNICAST_HOPS</strong></td>
+<td> =</td>
+                <td>16</td>
+            <td>
+                <p><code>IPPROTO_IPV6</code>: hop limit of outgoing unicast packets</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipv6_multicast_if"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPV6_MULTICAST_IF</strong></td>
+<td> =</td>
+                <td>17</td>
+            <td>
+                <p><code>IPPROTO_IPV6</code>: outgoing multicast interface (index)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipv6_multicast_hops"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPV6_MULTICAST_HOPS</strong></td>
+<td> =</td>
+                <td>18</td>
+            <td>
+                <p><code>IPPROTO_IPV6</code>: hop limit of outgoing multicast packets</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipv6_multicast_loop"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPV6_MULTICAST_LOOP</strong></td>
+<td> =</td>
+                <td>19</td>
+            <td>
+                <p><code>IPPROTO_IPV6</code>: deliver own multicast packets locally</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipv6_join_group"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPV6_JOIN_GROUP</strong></td>
+<td> =</td>
+                <td>20</td>
+            <td>
+                <p><code>IPPROTO_IPV6</code>: join a multicast group (<code>ipv6_mreq</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ipv6_leave_group"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IPV6_LEAVE_GROUP</strong></td>
+<td> =</td>
+                <td>21</td>
+            <td>
+                <p><code>IPPROTO_IPV6</code>: leave a multicast group (<code>ipv6_mreq</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-shut_rd"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SHUT_RD</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p><code>shutdown</code>: no more receives (Windows <code>SD_RECEIVE</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-shut_wr"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SHUT_WR</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>shutdown</code>: no more sends (Windows <code>SD_SEND</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-shut_rdwr"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SHUT_RDWR</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>shutdown</code>: no more sends or receives (Windows <code>SD_BOTH</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-msg_oob"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>MSG_OOB</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>send/receive out-of-band data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-msg_peek"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>MSG_PEEK</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>receive without removing the data from the queue</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-msg_dontroute"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>MSG_DONTROUTE</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p>send without using routing tables</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-msg_waitall"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>MSG_WAITALL</strong></td>
+<td> =</td>
+                <td>256</td>
+            <td>
+                <p>block until the full request is satisfied</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-msg_nosignal"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>MSG_NOSIGNAL</strong></td>
+<td> =</td>
+                <td>16384</td>
+            <td>
+                <p>do not raise <code>SIGPIPE</code> on a broken stream (POSIX)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-so_nosigpipe"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SO_NOSIGPIPE</strong></td>
+<td> =</td>
+                <td>SF_UNSUPPORTED</td>
+            <td>
+                <p>socket option: never raise <code>SIGPIPE</code> (macOS, FreeBSD)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sf_send_flags"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SF_SEND_FLAGS</strong></td>
+<td> =</td>
+                <td>MSG_NOSIGNAL</td>
+            <td>
+                <p>flags added to every send (to avoid <code>SIGPIPE</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sockaddr_has_len"></span>
+              logical,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SOCKADDR_HAS_LEN</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+                <p>true if <code>sockaddr</code> starts with a <code>uint8</code> length byte (BSD)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle_flag_inherit"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>HANDLE_FLAG_INHERIT</strong></td>
+<td> =</td>
+                <td>SF_UNSUPPORTED</td>
+            <td>
+                <p>Windows <code>SetHandleInformation</code> flag (Windows only)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_passive"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AI_PASSIVE</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>getaddrinfo</code>: an empty host means the wildcard address (for <code>bind</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_canonname"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AI_CANONNAME</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>getaddrinfo</code>: also return the host's canonical name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_numerichost"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AI_NUMERICHOST</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>getaddrinfo</code>: the host must be numeric (no DNS lookup)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_numericserv"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AI_NUMERICSERV</strong></td>
+<td> =</td>
+                <td>1024</td>
+            <td>
+                <p><code>getaddrinfo</code>: the service must be a port number</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_v4mapped"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AI_V4MAPPED</strong></td>
+<td> =</td>
+                <td>8</td>
+            <td>
+                <p><code>getaddrinfo</code>: IPv4-mapped IPv6 addresses if there are no IPv6 ones</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_all"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AI_ALL</strong></td>
+<td> =</td>
+                <td>16</td>
+            <td>
+                <p><code>getaddrinfo</code>: with <code>AI_V4MAPPED</code>, return IPv6 and IPv4-mapped addresses</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_addrconfig"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>AI_ADDRCONFIG</strong></td>
+<td> =</td>
+                <td>32</td>
+            <td>
+                <p><code>getaddrinfo</code>: only families configured on this host</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ni_numerichost"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>NI_NUMERICHOST</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>getnameinfo</code>: return the numeric host address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ni_numericserv"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>NI_NUMERICSERV</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>getnameinfo</code>: return the numeric port</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ni_nofqdn"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>NI_NOFQDN</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>getnameinfo</code>: only the host part of local names</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ni_namereqd"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>NI_NAMEREQD</strong></td>
+<td> =</td>
+                <td>8</td>
+            <td>
+                <p><code>getnameinfo</code>: fail if the host has no name</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ni_dgram"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>NI_DGRAM</strong></td>
+<td> =</td>
+                <td>16</td>
+            <td>
+                <p><code>getnameinfo</code>: the service is datagram-based (UDP)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ni_maxhost"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>NI_MAXHOST</strong></td>
+<td> =</td>
+                <td>1025</td>
+            <td>
+                <p>buffer size for a host name from <code>getnameinfo</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ni_maxserv"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>NI_MAXSERV</strong></td>
+<td> =</td>
+                <td>32</td>
+            <td>
+                <p>buffer size for a service name from <code>getnameinfo</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sun_path_size"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SUN_PATH_SIZE</strong></td>
+<td> =</td>
+                <td>108</td>
+            <td>
+                <p><code>sizeof(sockaddr_un.sun_path)</code>: longest Unix socket path, with its NUL</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sf_has_abstract_unix"></span>
+              logical,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SF_HAS_ABSTRACT_UNIX</strong></td>
+<td> =</td>
+                <td>.true.</td>
+            <td>
+                <p>true if Unix sockets can have abstract names (Linux)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-if_namesize"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>IF_NAMESIZE</strong></td>
+<td> =</td>
+                <td>16</td>
+            <td>
+                <p>buffer size for an interface name, with its NUL</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pollin"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>POLLIN</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>poll</code>: readable</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pollpri"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>POLLPRI</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>poll</code>: urgent data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pollout"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>POLLOUT</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>poll</code>: writable</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pollerr"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>POLLERR</strong></td>
+<td> =</td>
+                <td>8</td>
+            <td>
+                <p><code>poll</code>: error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pollhup"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>POLLHUP</strong></td>
+<td> =</td>
+                <td>16</td>
+            <td>
+                <p><code>poll</code>: hang-up</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-pollnval"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>POLLNVAL</strong></td>
+<td> =</td>
+                <td>32</td>
+            <td>
+                <p><code>poll</code>: invalid descriptor</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nfds_kind"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>nfds_kind</strong></td>
+<td> =</td>
+                <td>c_long</td>
+            <td>
+                <p>kind of <code>nfds_t</code> (<code>unsigned long</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fd_set_header_bytes"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>FD_SET_HEADER_BYTES</strong></td>
+<td> =</td>
+                <td>SF_UNSUPPORTED</td>
+            <td>
+                <p>Windows <code>fd_set</code> header (Windows only)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sizeof_timeval"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SIZEOF_TIMEVAL</strong></td>
+<td> =</td>
+                <td>SF_UNSUPPORTED</td>
+            <td>
+                <p>Windows <code>struct timeval</code> size (Windows only)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f_getfd"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>F_GETFD</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>fcntl</code> command: get descriptor flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f_setfd"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>F_SETFD</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>fcntl</code> command: set descriptor flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f_getfl"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>F_GETFL</strong></td>
+<td> =</td>
+                <td>3</td>
+            <td>
+                <p><code>fcntl</code> command: get file status flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-f_setfl"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>F_SETFL</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p><code>fcntl</code> command: set file status flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-o_nonblock"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>O_NONBLOCK</strong></td>
+<td> =</td>
+                <td>2048</td>
+            <td>
+                <p>non-blocking file status flag</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fd_cloexec"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>FD_CLOEXEC</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p>close-on-exec descriptor flag</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fionbio"></span>
+              integer(kind=c_long),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>FIONBIO</strong></td>
+<td> =</td>
+                <td>-1_c_long</td>
+            <td>
+                <p>Winsock <code>ioctlsocket</code> command (unused here)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eintr"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EINTR</strong></td>
+<td> =</td>
+                <td>4</td>
+            <td>
+                <p>interrupted system call</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_ebadf"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EBADF</strong></td>
+<td> =</td>
+                <td>9</td>
+            <td>
+                <p>bad file descriptor</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_einval"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EINVAL</strong></td>
+<td> =</td>
+                <td>22</td>
+            <td>
+                <p>invalid argument</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_ewouldblock"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EWOULDBLOCK</strong></td>
+<td> =</td>
+                <td>11</td>
+            <td>
+                <p>operation would block (same as EAGAIN)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_einprogress"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EINPROGRESS</strong></td>
+<td> =</td>
+                <td>115</td>
+            <td>
+                <p>operation now in progress</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enotsock"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENOTSOCK</strong></td>
+<td> =</td>
+                <td>88</td>
+            <td>
+                <p>not a socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eafnosupport"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAFNOSUPPORT</strong></td>
+<td> =</td>
+                <td>97</td>
+            <td>
+                <p>address family not supported</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_econnrefused"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ECONNREFUSED</strong></td>
+<td> =</td>
+                <td>111</td>
+            <td>
+                <p>connection refused</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_epipe"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EPIPE</strong></td>
+<td> =</td>
+                <td>32</td>
+            <td>
+                <p>broken pipe (no Winsock equivalent)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_econnreset"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ECONNRESET</strong></td>
+<td> =</td>
+                <td>104</td>
+            <td>
+                <p>connection reset by peer</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_econnaborted"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ECONNABORTED</strong></td>
+<td> =</td>
+                <td>103</td>
+            <td>
+                <p>connection aborted</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enotconn"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENOTCONN</strong></td>
+<td> =</td>
+                <td>107</td>
+            <td>
+                <p>socket is not connected</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eisconn"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EISCONN</strong></td>
+<td> =</td>
+                <td>106</td>
+            <td>
+                <p>socket is already connected</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eaddrinuse"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EADDRINUSE</strong></td>
+<td> =</td>
+                <td>98</td>
+            <td>
+                <p>address already in use</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eaddrnotavail"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EADDRNOTAVAIL</strong></td>
+<td> =</td>
+                <td>99</td>
+            <td>
+                <p>cannot assign requested address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enetunreach"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENETUNREACH</strong></td>
+<td> =</td>
+                <td>101</td>
+            <td>
+                <p>network is unreachable</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_ehostunreach"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EHOSTUNREACH</strong></td>
+<td> =</td>
+                <td>113</td>
+            <td>
+                <p>no route to host</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_etimedout"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ETIMEDOUT</strong></td>
+<td> =</td>
+                <td>110</td>
+            <td>
+                <p>connection timed out</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_emsgsize"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EMSGSIZE</strong></td>
+<td> =</td>
+                <td>90</td>
+            <td>
+                <p>message too long</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_ealready"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EALREADY</strong></td>
+<td> =</td>
+                <td>114</td>
+            <td>
+                <p>operation already in progress</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eacces"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EACCES</strong></td>
+<td> =</td>
+                <td>13</td>
+            <td>
+                <p>permission denied</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eprotonosupport"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EPROTONOSUPPORT</strong></td>
+<td> =</td>
+                <td>93</td>
+            <td>
+                <p>protocol not supported</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enoprotoopt"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENOPROTOOPT</strong></td>
+<td> =</td>
+                <td>92</td>
+            <td>
+                <p>protocol not available (bad socket option)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eopnotsupp"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EOPNOTSUPP</strong></td>
+<td> =</td>
+                <td>95</td>
+            <td>
+                <p>operation not supported on socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enotsup"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENOTSUP</strong></td>
+<td> =</td>
+                <td>95</td>
+            <td>
+                <p>operation not supported (same as EOPNOTSUPP except on macOS)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_emfile"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EMFILE</strong></td>
+<td> =</td>
+                <td>24</td>
+            <td>
+                <p>too many open files</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enobufs"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENOBUFS</strong></td>
+<td> =</td>
+                <td>105</td>
+            <td>
+                <p>no buffer space available</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enetdown"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENETDOWN</strong></td>
+<td> =</td>
+                <td>100</td>
+            <td>
+                <p>network is down</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enetreset"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENETRESET</strong></td>
+<td> =</td>
+                <td>102</td>
+            <td>
+                <p>network dropped connection on reset</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_ehostdown"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EHOSTDOWN</strong></td>
+<td> =</td>
+                <td>112</td>
+            <td>
+                <p>host is down</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_efault"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EFAULT</strong></td>
+<td> =</td>
+                <td>14</td>
+            <td>
+                <p>bad address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_edestaddrreq"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EDESTADDRREQ</strong></td>
+<td> =</td>
+                <td>89</td>
+            <td>
+                <p>destination address required</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eprototype"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EPROTOTYPE</strong></td>
+<td> =</td>
+                <td>91</td>
+            <td>
+                <p>protocol wrong type for socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_esocktnosupport"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ESOCKTNOSUPPORT</strong></td>
+<td> =</td>
+                <td>94</td>
+            <td>
+                <p>socket type not supported</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eshutdown"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ESHUTDOWN</strong></td>
+<td> =</td>
+                <td>108</td>
+            <td>
+                <p>cannot send after socket shutdown</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_enoent"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_ENOENT</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p>no such file or directory</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_again"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_AGAIN</strong></td>
+<td> =</td>
+                <td>-3</td>
+            <td>
+                <p>temporary failure in name resolution</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_badflags"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_BADFLAGS</strong></td>
+<td> =</td>
+                <td>-1</td>
+            <td>
+                <p>invalid <code>ai_flags</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_fail"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_FAIL</strong></td>
+<td> =</td>
+                <td>-4</td>
+            <td>
+                <p>non-recoverable failure in name resolution</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_family"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_FAMILY</strong></td>
+<td> =</td>
+                <td>-6</td>
+            <td>
+                <p>address family not supported</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_memory"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_MEMORY</strong></td>
+<td> =</td>
+                <td>-10</td>
+            <td>
+                <p>out of memory</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_noname"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_NONAME</strong></td>
+<td> =</td>
+                <td>-2</td>
+            <td>
+                <p>host or service not known</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_service"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_SERVICE</strong></td>
+<td> =</td>
+                <td>-8</td>
+            <td>
+                <p>service not supported for the socket type</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_socktype"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_SOCKTYPE</strong></td>
+<td> =</td>
+                <td>-7</td>
+            <td>
+                <p>socket type not supported</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_nodata"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_NODATA</strong></td>
+<td> =</td>
+                <td>-5</td>
+            <td>
+                <p>host has no address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_addrfamily"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_ADDRFAMILY</strong></td>
+<td> =</td>
+                <td>-9</td>
+            <td>
+                <p>host has no address in the requested family</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_system"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_SYSTEM</strong></td>
+<td> =</td>
+                <td>-11</td>
+            <td>
+                <p>system error (see errno)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-os_eai_overflow"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>OS_EAI_OVERFLOW</strong></td>
+<td> =</td>
+                <td>-12</td>
+            <td>
+                <p>argument buffer overflow</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+        </section>
+        <br>
+
+
+
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-c_addrinfo_type"></span>
+      <h3>
+        type, public, bind(c)&nbsp;::&nbsp;
+        <a href='../type/c_addrinfo_type.html'>c_addrinfo_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>C <code>struct addrinfo</code> (internal). Field order: <code>ai_addr</code> before <code>ai_canonname</code>.</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_flags"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_flags</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p><code>AI_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_family"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_family</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>address family</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_socktype"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_socktype</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>socket type</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_protocol"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_protocol</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>protocol number</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_addrlen"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_addrlen</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>size of <code>ai_addr</code> in bytes (<code>socklen_t</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_addr"></span>
+              type(c_ptr),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_addr</strong></td>
+<td> =</td>
+                <td>c_null_ptr</td>
+            <td>
+<p>the address (<code>struct sockaddr *</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_canonname"></span>
+              type(c_ptr),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_canonname</strong></td>
+<td> =</td>
+                <td>c_null_ptr</td>
+            <td>
+<p>canonical name of the host (<code>char *</code>), or null</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-ai_next"></span>
+              type(c_ptr),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>ai_next</strong></td>
+<td> =</td>
+                <td>c_null_ptr</td>
+            <td>
+<p>next result (<code>struct addrinfo *</code>), or null</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-c_linger_type"></span>
+      <h3>
+        type, public, bind(c)&nbsp;::&nbsp;
+        <a href='../type/c_linger_type.html'>c_linger_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>C <code>struct linger</code> (internal).</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-l_onoff"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>l_onoff</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>nonzero to linger on <code>close</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-l_linger"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>l_linger</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>linger time in seconds</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-c_pollfd_type"></span>
+      <h3>
+        type, public, bind(c)&nbsp;::&nbsp;
+        <a href='../type/c_pollfd_type.html'>c_pollfd_type</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>C <code>struct pollfd</code> (internal).</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fd~5"></span>
+              integer(kind=c_int),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>fd</strong></td>
+<td> =</td>
+                <td>-1</td>
+            <td>
+<p>the descriptor</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-events~6"></span>
+              integer(kind=c_short),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>events</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>requested events (<code>POLL*</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-revents~3"></span>
+              integer(kind=c_short),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>revents</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>returned events (<code>POLL*</code>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

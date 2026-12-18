@@ -1,0 +1,5700 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A modern Fortran library for BSD sockets and Winsock2.">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>sf_c_api &ndash; socket-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">socket-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>sf_c_api
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="12.4% of total for modules and submodules.">770 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/sf_c_api.F90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/sf_c_api.f90.html'>sf_c_api.F90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">sf_c_api</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_c_api.html#variable-sf_event_read">SF_EVENT_READ</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#variable-sf_event_write">SF_EVENT_WRITE</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#variable-io_len_kind">io_len_kind</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#variable-io_ret_kind">io_ret_kind</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#variable-hostname_len_kind">hostname_len_kind</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#variable-max_io_bytes">MAX_IO_BYTES</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#inters-0"
+         aria-expanded="false" aria-controls="inters-0">
+         <h4 class="card-header bg-primary text-white">Interfaces</h4>
+      </a>
+      <div id="inters-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_socket">c_socket</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_getsockopt">c_getsockopt</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_setsockopt">c_setsockopt</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_bind">c_bind</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_listen">c_listen</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_accept">c_accept</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_connect">c_connect</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_shutdown">c_shutdown</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_getsockname">c_getsockname</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_getpeername">c_getpeername</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_send">c_send</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_recv">c_recv</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_sendto">c_sendto</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_recvfrom">c_recvfrom</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_getaddrinfo">c_getaddrinfo</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_getnameinfo">c_getnameinfo</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_gethostname">c_gethostname</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_close">c_close</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_fcntl_int">c_fcntl_int</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_poll">c_poll</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_socketpair">c_socketpair</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_errno">c_errno</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_freeaddrinfo">c_freeaddrinfo</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_if_nametoindex">c_if_nametoindex</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_if_indextoname">c_if_indextoname</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#interface-c_unlink">c_unlink</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#funcs-0"
+         aria-expanded="false" aria-controls="funcs-0">
+         <h4 class="card-header bg-primary text-white">Functions</h4>
+      </a>
+      <div id="funcs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_last_error">sf_os_last_error</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_monotonic">sf_os_monotonic</a>
+        </div>
+      </div>
+    </div>
+
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_init">sf_os_init</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_cleanup">sf_os_cleanup</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_socket">sf_os_socket</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-prepare_new_socket">prepare_new_socket</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_close">sf_os_close</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_set_nonblocking">sf_os_set_nonblocking</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_query_nonblocking">sf_os_query_nonblocking</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_set_inheritable">sf_os_set_inheritable</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_get_inheritable">sf_os_get_inheritable</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_getsockopt_int">sf_os_getsockopt_int</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_getsockopt_bytes">sf_os_getsockopt_bytes</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_setsockopt_bytes">sf_os_setsockopt_bytes</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_if_nametoindex">sf_os_if_nametoindex</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_if_indextoname">sf_os_if_indextoname</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_unlink">sf_os_unlink</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_setsockopt_int">sf_os_setsockopt_int</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_bind">sf_os_bind</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_listen">sf_os_listen</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_accept">sf_os_accept</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_connect">sf_os_connect</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_shutdown">sf_os_shutdown</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_getsockname">sf_os_getsockname</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_getpeername">sf_os_getpeername</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_send">sf_os_send</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_recv">sf_os_recv</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_sendto">sf_os_sendto</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_recvfrom">sf_os_recvfrom</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_getaddrinfo">sf_os_getaddrinfo</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_freeaddrinfo">sf_os_freeaddrinfo</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_getnameinfo">sf_os_getnameinfo</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_gethostname">sf_os_gethostname</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_wait">sf_os_wait</a>
+            <a class="list-group-item" href="../module/sf_c_api.html#proc-sf_os_socketpair">sf_os_socketpair</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Raw C interfaces to the OS socket API, plus thin portable wrappers.</p>
+<p>This is one of only two preprocessed Fortran files in socket-fortran
+(the other is <code>sf_platform.F90</code>). It hides the POSIX/Winsock
+differences in function names, handle types, length types and error
+reporting. The <code>sf_os_*</code> wrappers return the raw OS error code in <code>rc</code>,
+or 0 on success. Mapping to portable codes is done in <code>sf_errors</code>.</p>
+<p>Policies applied here, so the layers above never see them:</p>
+<ul>
+<li>calls interrupted by a signal (<code>EINTR</code>) are retried (PEP 475);</li>
+<li>new sockets (from <code>socket</code> and <code>accept</code>) are non-inheritable
+  (close-on-exec), as in Python (PEP 446);</li>
+<li>writing to a closed stream never raises <code>SIGPIPE</code>: <code>MSG_NOSIGNAL</code> on
+  every send (Linux, FreeBSD) or <code>SO_NOSIGPIPE</code> on every socket (macOS);</li>
+<li>Winsock is initialized on first use (also before name resolution).</li>
+</ul>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='sf_platform.html'>sf_platform</a></li>
+                  <li class="list-inline-item"><a href='http://fortranwiki.org/fortran/show/iso_c_binding'>iso_c_binding</a></li>
+              </ul>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      
+      <br>
+
+
+        <section>
+          <h2>Variables</h2>
+            <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sf_event_read"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SF_EVENT_READ</strong></td>
+<td> =</td>
+                <td>1</td>
+            <td>
+                <p><code>sf_os_wait</code> event: readable (or a connection to accept)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sf_event_write"></span>
+              integer,
+            </td>
+              <td>public,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>SF_EVENT_WRITE</strong></td>
+<td> =</td>
+                <td>2</td>
+            <td>
+                <p><code>sf_os_wait</code> event: writable (or a connect has finished)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-io_len_kind"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>io_len_kind</strong></td>
+<td> =</td>
+                <td>c_size_t</td>
+            <td>
+                <p>kind of the length argument of <code>send</code>/<code>recv</code> (<code>size_t</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-io_ret_kind"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>io_ret_kind</strong></td>
+<td> =</td>
+                <td>c_intptr_t</td>
+            <td>
+                <p>kind of the result of <code>send</code>/<code>recv</code> (<code>ssize_t</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hostname_len_kind"></span>
+              integer,
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>hostname_len_kind</strong></td>
+<td> =</td>
+                <td>c_size_t</td>
+            <td>
+                <p>kind of the length argument of <code>gethostname</code> (<code>size_t</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-max_io_bytes"></span>
+              integer(kind=c_int64_t),
+            </td>
+              <td>private,</td>
+            <td>
+parameter               
+            </td>
+            <td>::</td>
+            <td><strong>MAX_IO_BYTES</strong></td>
+<td> =</td>
+                <td>int(huge(0_c_int), c_int64_t)</td>
+            <td>
+                <p>Largest byte count passed to one <code>send</code>/<code>recv</code> call. Larger requests are
+cut to this size; the OS may transfer less anyway, so callers loop.</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+        </section>
+        <br>
+
+
+        <section>
+          <h2>Interfaces</h2>
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_socket"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_socket(domain, socktype, protocol) result(handle) bind(c, name="socket")  
+
+    </h3>
+  <p>C <code>socket()</code>: create an endpoint for communication.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-domain"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>domain</strong></td>
+            <td>
+                <p>address family, e.g. <code>AF_INET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-socktype~7"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>socktype</strong></td>
+            <td>
+                <p>socket type, e.g. <code>SOCK_STREAM</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-protocol~4"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>protocol</strong></td>
+            <td>
+                <p>protocol number, usually 0</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=sock_handle_kind)</small>
+    </h4>
+    <p>the new socket, or <code>INVALID_HANDLE</code> on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_getsockopt"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_getsockopt(handle, level, optname, optval, optlen) result(rc) bind(c, name="getsockopt")  
+
+    </h3>
+  <p>C <code>getsockopt()</code>: read a socket option.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~2"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-level~11"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>level</strong></td>
+            <td>
+                <p>option level, e.g. <code>SOL_SOCKET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optname~11"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>optname</strong></td>
+            <td>
+                <p>option name, e.g. <code>SO_TYPE</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optval"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>optval</strong></td>
+            <td>
+                <p>buffer that receives the value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optlen"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>optlen</strong></td>
+            <td>
+                <p>in: buffer size; out: value size (<code>socklen_t</code> or <code>int</code>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_setsockopt"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_setsockopt(handle, level, optname, optval, optlen) result(rc) bind(c, name="setsockopt")  
+
+    </h3>
+  <p>C <code>setsockopt()</code>: set a socket option.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~3"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-level~12"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>level</strong></td>
+            <td>
+                <p>option level, e.g. <code>SOL_SOCKET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optname~12"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>optname</strong></td>
+            <td>
+                <p>option name, e.g. <code>SO_REUSEADDR</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optval~2"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>optval</strong></td>
+            <td>
+                <p>buffer holding the new value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optlen~2"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>optlen</strong></td>
+            <td>
+                <p>size of the value in bytes (<code>socklen_t</code> or <code>int</code>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_bind"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_bind(handle, addr, addrlen) result(rc) bind(c, name="bind")  
+
+    </h3>
+  <p>C <code>bind()</code>: assign a local address to a socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~4"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~31"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>encoded <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>size of <code>addr</code> in bytes</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_listen"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_listen(handle, backlog) result(rc) bind(c, name="listen")  
+
+    </h3>
+  <p>C <code>listen()</code>: mark a socket as accepting connections.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~5"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-backlog~4"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>backlog</strong></td>
+            <td>
+                <p>maximum length of the queue of pending connections</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_accept"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_accept(handle, addr, addrlen) result(conn) bind(c, name="accept")  
+
+    </h3>
+  <p>C <code>accept()</code>: accept a connection on a listening socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~6"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the listening socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~32"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>receives the peer's <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~2"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>in: size of <code>addr</code>; out: size of the peer address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=sock_handle_kind)</small>
+    </h4>
+    <p>the connected socket, or <code>INVALID_HANDLE</code> on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_connect"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_connect(handle, addr, addrlen) result(rc) bind(c, name="connect")  
+
+    </h3>
+  <p>C <code>connect()</code>: connect a socket to a remote address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~7"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~33"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>encoded <code>sockaddr</code> of the peer</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~3"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>size of <code>addr</code> in bytes</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_shutdown"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_shutdown(handle, how) result(rc) bind(c, name="shutdown")  
+
+    </h3>
+  <p>C <code>shutdown()</code>: shut down part of a full-duplex connection.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~8"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-how~2"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>how</strong></td>
+            <td>
+                <p><code>SHUT_RD</code>, <code>SHUT_WR</code> or <code>SHUT_RDWR</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_getsockname"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_getsockname(handle, addr, addrlen) result(rc) bind(c, name="getsockname")  
+
+    </h3>
+  <p>C <code>getsockname()</code>: the local address of a socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~9"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~34"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>receives the local <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~4"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>in: size of <code>addr</code>; out: size of the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_getpeername"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_getpeername(handle, addr, addrlen) result(rc) bind(c, name="getpeername")  
+
+    </h3>
+  <p>C <code>getpeername()</code>: the remote address of a connected socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~10"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~35"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>receives the peer's <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~5"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>in: size of <code>addr</code>; out: size of the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_send"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_send(handle, buf, length, flags) result(n) bind(c, name="send")  
+
+    </h3>
+  <p>C <code>send()</code>: send data on a connected socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~11"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~10"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+                <p>the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-length~4"></span>
+              integer(kind=io_len_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>length</strong></td>
+            <td>
+                <p>number of bytes to send</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~29"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+                <p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=io_ret_kind)</small>
+    </h4>
+    <p>bytes sent, or -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_recv"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_recv(handle, buf, length, flags) result(n) bind(c, name="recv")  
+
+    </h3>
+  <p>C <code>recv()</code>: receive data from a socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~12"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~11"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+                <p>buffer that receives the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-length~5"></span>
+              integer(kind=io_len_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>length</strong></td>
+            <td>
+                <p>size of the buffer in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~30"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+                <p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=io_ret_kind)</small>
+    </h4>
+    <p>bytes received (0 at end of stream), or -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_sendto"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_sendto(handle, buf, length, flags, addr, addrlen) result(n) bind(c, name="sendto")  
+
+    </h3>
+  <p>C <code>sendto()</code>: send a datagram to an address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~13"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~12"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+                <p>the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-length~6"></span>
+              integer(kind=io_len_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>length</strong></td>
+            <td>
+                <p>number of bytes to send</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~31"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+                <p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~36"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>encoded <code>sockaddr</code> of the destination</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~6"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>size of <code>addr</code> in bytes</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=io_ret_kind)</small>
+    </h4>
+    <p>bytes sent, or -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_recvfrom"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_recvfrom(handle, buf, length, flags, addr, addrlen) result(n) bind(c, name="recvfrom")  
+
+    </h3>
+  <p>C <code>recvfrom()</code>: receive a datagram and the sender's address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~14"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+                <p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~13"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+                <p>buffer that receives the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-length~7"></span>
+              integer(kind=io_len_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>length</strong></td>
+            <td>
+                <p>size of the buffer in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~32"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+                <p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~37"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>receives the sender's <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~7"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>in: size of <code>addr</code>; out: size of the address</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=io_ret_kind)</small>
+    </h4>
+    <p>bytes received, or -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_getaddrinfo"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_getaddrinfo(node, service, hints, res) result(rc) bind(c, name="getaddrinfo")  
+
+    </h3>
+  <p>C <code>getaddrinfo()</code>: resolve a host and a service to socket addresses.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-node~3"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>node</strong></td>
+            <td>
+                <p>host name or numeric address (C string), or null</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-service~4"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>service</strong></td>
+            <td>
+                <p>service name or port number (C string), or null</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hints~2"></span>
+              type(<a href='../type/c_addrinfo_type.html'>c_addrinfo_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hints</strong></td>
+            <td>
+                <p>family, socket type, protocol and <code>AI_*</code> flags wanted</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-res"></span>
+              type(c_ptr),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>res</strong></td>
+            <td>
+                <p>receives the result list; free it with <code>freeaddrinfo</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, otherwise an <code>EAI_*</code> (Winsock on Windows) code</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_getnameinfo"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_getnameinfo(addr, addrlen, host, hostlen, serv, servlen, flags) result(rc) bind(c, name="getnameinfo")  
+
+    </h3>
+  <p>C <code>getnameinfo()</code>: the host and service names of a socket address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~38"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+                <p>encoded <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~8"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+                <p>size of <code>addr</code> in bytes (<code>socklen_t</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-host~17"></span>
+              character(kind=c_char, len=1),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>host</strong></td>
+            <td>
+                <p>receives the host name (C string)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hostlen"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>hostlen</strong></td>
+            <td>
+                <p>size of <code>host</code> (<code>socklen_t</code>, <code>DWORD</code> on Windows)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-serv"></span>
+              character(kind=c_char, len=1),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>serv</strong></td>
+            <td>
+                <p>receives the service name (C string)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-servlen"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>servlen</strong></td>
+            <td>
+                <p>size of <code>serv</code> (<code>socklen_t</code>, <code>DWORD</code> on Windows)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~33"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+                <p><code>NI_*</code> flags</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, otherwise an <code>EAI_*</code> (Winsock on Windows) code</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_gethostname"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_gethostname(name, namelen) result(rc) bind(c, name="gethostname")  
+
+    </h3>
+  <p>C <code>gethostname()</code>: the standard host name of this machine.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~16"></span>
+              character(kind=c_char, len=1),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+                <p>receives the host name (C string)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-namelen"></span>
+              integer(kind=hostname_len_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>namelen</strong></td>
+            <td>
+                <p>size of <code>name</code></p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_close"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_close(fd) result(rc) bind(c, name="close")  
+
+    </h3>
+  <p>POSIX <code>close()</code>: close a file descriptor.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fd~6"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>fd</strong></td>
+            <td>
+                <p>the descriptor to close</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_fcntl_int"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_fcntl_int(fd, cmd, arg) result(rc) bind(c, name="sf_fcntl_int")  
+
+    </h3>
+  <p><code>fcntl(fd, cmd, arg)</code> with an <code>int</code> argument, through the C shim (<code>fcntl</code> is variadic).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fd~7"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>fd</strong></td>
+            <td>
+                <p>the descriptor</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-cmd"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>cmd</strong></td>
+            <td>
+                <p>command, e.g. <code>F_SETFL</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-arg"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>arg</strong></td>
+            <td>
+                <p>integer argument for the command</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>the <code>fcntl</code> result; -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_poll"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_poll(fds, nfds, timeout) result(n) bind(c, name="poll")  
+
+    </h3>
+  <p>POSIX <code>poll()</code>: wait until descriptors are ready.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-fds"></span>
+              type(<a href='../type/c_pollfd_type.html'>c_pollfd_type</a>),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>fds</strong></td>
+            <td>
+                <p>descriptors and events; <code>revents</code> is set</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nfds"></span>
+              integer(kind=nfds_kind),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>nfds</strong></td>
+            <td>
+                <p>number of entries in <code>fds</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-timeout~10"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>timeout</strong></td>
+            <td>
+                <p>milliseconds, -1 to wait forever</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>number of ready descriptors, 0 on timeout, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_socketpair"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_socketpair(domain, socktype, protocol, sv) result(rc) bind(c, name="socketpair")  
+
+    </h3>
+  <p>POSIX <code>socketpair()</code>: a pair of connected sockets.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-domain~2"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>domain</strong></td>
+            <td>
+                <p>address family, usually <code>AF_UNIX</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-socktype~8"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>socktype</strong></td>
+            <td>
+                <p>socket type, e.g. <code>SOCK_STREAM</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-protocol~5"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>protocol</strong></td>
+            <td>
+                <p>protocol number, usually 0</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-sv"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(2)
+            </td>
+            <td>::</td>
+            <td><strong>sv</strong></td>
+            <td>
+                <p>the two new descriptors</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_errno"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_errno() result(code) bind(c, name="sf_errno")  
+
+    </h3>
+  <p>Current thread's <code>errno</code>, through the C shim (<code>errno</code> is a C macro).</p>
+
+  <h4>Arguments</h4>
+    <em>None</em>
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>the <code>errno</code> value</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_freeaddrinfo"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>C functions of the OS socket API (libc on POSIX, <code>ws2_32</code> on Windows)
+and of the C shim <code>sf_shim.c</code>.</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  subroutine c_freeaddrinfo(res) bind(c, name="freeaddrinfo")  
+
+    </h3>
+  <p>C <code>freeaddrinfo()</code>: free a list returned by <code>getaddrinfo</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-res~2"></span>
+              type(c_ptr),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>res</strong></td>
+            <td>
+                <p>the list to free</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_if_nametoindex"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>Interface names (libc on POSIX, <code>iphlpapi</code> on Windows) and file
+removal (libc <code>unlink</code>; <code>DeleteFileA</code> on Windows).</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_if_nametoindex(name) result(index) bind(c, name="if_nametoindex")  
+
+    </h3>
+  <p>C <code>if_nametoindex()</code>: the index of a network interface.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~17"></span>
+              character(kind=c_char, len=1),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+                <p>interface name (C string)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>the index (<code>unsigned int</code>), or 0 if there is no such interface</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_if_indextoname"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>Interface names (libc on POSIX, <code>iphlpapi</code> on Windows) and file
+removal (libc <code>unlink</code>; <code>DeleteFileA</code> on Windows).</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_if_indextoname(index, name) result(found) bind(c, name="if_indextoname")  
+
+    </h3>
+  <p>C <code>if_indextoname()</code>: the name of a network interface.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-index~10"></span>
+              integer(kind=c_int),
+            </td>
+<td></td>
+              <td></td>            <td>
+              value
+            </td>
+            <td>::</td>
+            <td><strong>index</strong></td>
+            <td>
+                <p>interface index (<code>unsigned int</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~18"></span>
+              character(kind=c_char, len=1),
+            </td>
+<td>intent(out),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+                <p>receives the name; at least <code>IF_NAMESIZE</code> bytes</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>type(c_ptr)</small>
+    </h4>
+    <p><code>name</code>, or null if there is no such interface</p>
+
+        </li>
+    </ul>
+  </div>
+
+              <div class="card">
+    <div class="card-header bg-light codesum">
+      <span class="anchor" id="interface-c_unlink"></span>
+      <h3>        interface
+      </h3>
+    </div>
+      <div class="card-body">
+        <p>Interface names (libc on POSIX, <code>iphlpapi</code> on Windows) and file
+removal (libc <code>unlink</code>; <code>DeleteFileA</code> on Windows).</p>
+      </div>
+    <ul class="list-group">
+        <li class="list-group-item">
+              <h3>
+    private  function c_unlink(path) result(rc) bind(c, name="unlink")  
+
+    </h3>
+  <p>POSIX <code>unlink()</code>: remove a directory entry (also a Unix socket file).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-path~13"></span>
+              character(kind=c_char, len=1),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>path</strong></td>
+            <td>
+                <p>the file (C string)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>0 on success, -1 on error (see <code>errno</code>)</p>
+
+        </li>
+    </ul>
+  </div>
+
+        </section>
+        <br>
+
+
+
+        <section>
+          <h2>Functions</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_last_error"></span> <h3>public  function <a href='../proc/sf_os_last_error.html'>sf_os_last_error</a>() result(code)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The OS error code of the last failed call on this thread:
+<code>errno</code> on POSIX, <code>WSAGetLastError()</code> on Windows. Call it
+immediately after the failing call.</p>
+
+  <h4>Arguments</h4>
+    <em>None</em>
+    <h4>
+    Return Value
+    <small>integer(kind=c_int)</small>
+    </h4>
+    <p>the raw OS error code</p>
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_monotonic"></span> <h3>public  function <a href='../proc/sf_os_monotonic.html'>sf_os_monotonic</a>() result(seconds)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A monotonic clock, in seconds from an arbitrary start, for timeouts.</p>
+
+  <h4>Arguments</h4>
+    <em>None</em>
+    <h4>
+    Return Value
+    <small>real(kind=c_double)</small>
+    </h4>
+    <p>the current time</p>
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_init"></span> <h3>public  subroutine <a href='../proc/sf_os_init.html'>sf_os_init</a>(rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Initialize the OS socket layer once per process.
+Calls <code>WSAStartup(2.2)</code> on Windows; does nothing on POSIX.
+Called automatically before the first socket is created.
+Not thread-safe: call it (or create a socket) before starting threads.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~50"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_cleanup"></span> <h3>public  subroutine <a href='../proc/sf_os_cleanup.html'>sf_os_cleanup</a>(rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Release the OS socket layer. Calls <code>WSACleanup</code> on Windows if
+<code>sf_os_init</code> succeeded; does nothing on POSIX.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~51"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_socket"></span> <h3>public  subroutine <a href='../proc/sf_os_socket.html'>sf_os_socket</a>(family, socktype, protocol, handle, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Create a socket, initializing the OS socket layer first if needed.
+The new socket is non-inheritable and never raises <code>SIGPIPE</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-family~16"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>family</strong></td>
+            <td>
+<p>address family, e.g. <code>AF_INET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-socktype~9"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>socktype</strong></td>
+            <td>
+<p>socket type, e.g. <code>SOCK_STREAM</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-protocol~6"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>protocol</strong></td>
+            <td>
+<p>protocol number, usually 0</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~15"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the new socket, or <code>INVALID_HANDLE</code> on error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~52"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-prepare_new_socket"></span> <h3>private  subroutine <a href='../proc/prepare_new_socket.html'>prepare_new_socket</a>(handle, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Apply the library's policies to a socket just returned by the OS:
+make it non-inheritable and, where the OS needs it, set
+<code>SO_NOSIGPIPE</code>. On failure the socket is closed and <code>handle</code> is
+set to <code>INVALID_HANDLE</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~16"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the new socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~53"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_close"></span> <h3>public  subroutine <a href='../proc/sf_os_close.html'>sf_os_close</a>(handle, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Close a socket handle: <code>close()</code> on POSIX, <code>closesocket()</code> on Windows.
+The handle is released even when an error is reported, so this is
+never retried (retrying <code>close</code> after <code>EINTR</code> is unsafe on Linux).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~17"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket to close</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~54"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_set_nonblocking"></span> <h3>public  subroutine <a href='../proc/sf_os_set_nonblocking.html'>sf_os_set_nonblocking</a>(handle, nonblocking, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Put the OS socket into non-blocking or blocking mode:
+<code>fcntl(O_NONBLOCK)</code> on POSIX, <code>ioctlsocket(FIONBIO)</code> on Windows.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~18"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nonblocking"></span>
+              logical,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nonblocking</strong></td>
+            <td>
+<p>true for non-blocking, false for blocking</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~55"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_query_nonblocking"></span> <h3>public  subroutine <a href='../proc/sf_os_query_nonblocking.html'>sf_os_query_nonblocking</a>(handle, nonblocking, supported, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Ask the OS whether a socket is in non-blocking mode. Windows cannot
+report this, so there <code>supported</code> is false and <code>nonblocking</code> is false.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~19"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nonblocking~2"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nonblocking</strong></td>
+            <td>
+<p>true if the socket is non-blocking</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-supported"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>supported</strong></td>
+            <td>
+<p>false if the OS cannot report the mode</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~56"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_set_inheritable"></span> <h3>public  subroutine <a href='../proc/sf_os_set_inheritable.html'>sf_os_set_inheritable</a>(handle, inheritable, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Make a socket inheritable by child processes or not:
+<code>FD_CLOEXEC</code> on POSIX, <code>HANDLE_FLAG_INHERIT</code> on Windows.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~20"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-inheritable~3"></span>
+              logical,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>inheritable</strong></td>
+            <td>
+<p>true to let child processes inherit the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~57"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_get_inheritable"></span> <h3>public  subroutine <a href='../proc/sf_os_get_inheritable.html'>sf_os_get_inheritable</a>(handle, inheritable, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Ask whether child processes would inherit a socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~21"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-inheritable~4"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>inheritable</strong></td>
+            <td>
+<p>true if child processes inherit the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~58"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_getsockopt_int"></span> <h3>public  subroutine <a href='../proc/sf_os_getsockopt_int.html'>sf_os_getsockopt_int</a>(handle, level, optname, value, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read an integer-valued socket option.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~22"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-level~13"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>level</strong></td>
+            <td>
+<p>option level, e.g. <code>SOL_SOCKET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optname~13"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>optname</strong></td>
+            <td>
+<p>option name, e.g. <code>SO_TYPE</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~34"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the option value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~59"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_getsockopt_bytes"></span> <h3>public  subroutine <a href='../proc/sf_os_getsockopt_bytes.html'>sf_os_getsockopt_bytes</a>(handle, level, optname, buffer, length, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Read a socket option into a byte buffer (structures such as
+<code>struct linger</code>).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~23"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-level~14"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>level</strong></td>
+            <td>
+<p>option level, e.g. <code>SOL_SOCKET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optname~14"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>optname</strong></td>
+            <td>
+<p>option name, e.g. <code>SO_LINGER</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buffer~12"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              target
+            </td>
+            <td>::</td>
+            <td><strong>buffer</strong>(:)</td>
+            <td>
+<p>receives the value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-length~9"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>length</strong></td>
+            <td>
+<p>number of bytes the OS wrote (0 on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~60"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_setsockopt_bytes"></span> <h3>public  subroutine <a href='../proc/sf_os_setsockopt_bytes.html'>sf_os_setsockopt_bytes</a>(handle, level, optname, buffer, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Set a socket option from a byte buffer (structures such as
+<code>struct ip_mreq</code>).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~24"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-level~15"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>level</strong></td>
+            <td>
+<p>option level, e.g. <code>IPPROTO_IP</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optname~15"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>optname</strong></td>
+            <td>
+<p>option name, e.g. <code>IP_ADD_MEMBERSHIP</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buffer~13"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              target
+            </td>
+            <td>::</td>
+            <td><strong>buffer</strong>(:)</td>
+            <td>
+<p>the value, as the C structure's bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~61"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_if_nametoindex"></span> <h3>public  subroutine <a href='../proc/sf_os_if_nametoindex.html'>sf_os_if_nametoindex</a>(name, index, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The index of the network interface called <code>name</code> (0 if none).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~19"></span>
+              character(kind=c_char, len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>the interface name, NUL-terminated</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-index~11"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>index</strong></td>
+            <td>
+<p>the index, 0 if there is no such interface</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~62"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_if_indextoname"></span> <h3>public  subroutine <a href='../proc/sf_os_if_indextoname.html'>sf_os_if_indextoname</a>(index, name, found, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The name of the network interface with index <code>index</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-index~12"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>index</strong></td>
+            <td>
+<p>the index, 1 to 2**32-1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~20"></span>
+              character(kind=c_char, len=*),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>receives the name, NUL-terminated (<code>IF_NAMESIZE</code> bytes or more)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-found~17"></span>
+              logical,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>found</strong></td>
+            <td>
+<p>false if there is no such interface</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~63"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success (even if not found), otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_unlink"></span> <h3>public  subroutine <a href='../proc/sf_os_unlink.html'>sf_os_unlink</a>(path, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Remove a file, such as a Unix socket's path.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-path~14"></span>
+              character(kind=c_char, len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>path</strong></td>
+            <td>
+<p>the file, NUL-terminated</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~64"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code (<code>OS_ENOENT</code> if missing)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_setsockopt_int"></span> <h3>public  subroutine <a href='../proc/sf_os_setsockopt_int.html'>sf_os_setsockopt_int</a>(handle, level, optname, value, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Set an integer-valued socket option.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~25"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-level~16"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>level</strong></td>
+            <td>
+<p>option level, e.g. <code>SOL_SOCKET</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-optname~16"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>optname</strong></td>
+            <td>
+<p>option name, e.g. <code>SO_REUSEADDR</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-value~36"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>value</strong></td>
+            <td>
+<p>the new option value</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~65"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_bind"></span> <h3>public  subroutine <a href='../proc/sf_os_bind.html'>sf_os_bind</a>(handle, addr, addrlen, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Bind a socket to a local address.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~26"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~39"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>encoded <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~9"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>size of <code>addr</code> in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~66"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_listen"></span> <h3>public  subroutine <a href='../proc/sf_os_listen.html'>sf_os_listen</a>(handle, backlog, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Start listening for connections.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~27"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-backlog~5"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>backlog</strong></td>
+            <td>
+<p>maximum length of the queue of pending connections</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~67"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_accept"></span> <h3>public  subroutine <a href='../proc/sf_os_accept.html'>sf_os_accept</a>(handle, addr, addrlen, conn, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Accept a connection, retrying after <code>EINTR</code>. The new socket is
+non-inheritable and never raises <code>SIGPIPE</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~28"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the listening socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~40"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>receives the peer's <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~10"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>in: size of <code>addr</code>; out: size of the peer address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-conn~6"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>conn</strong></td>
+            <td>
+<p>the connected socket, or <code>INVALID_HANDLE</code> on error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~68"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_connect"></span> <h3>public  subroutine <a href='../proc/sf_os_connect.html'>sf_os_connect</a>(handle, addr, addrlen, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>One <code>connect</code> attempt. It is not retried here: after <code>EINTR</code>, and
+for a non-blocking socket (<code>EINPROGRESS</code>, or <code>WSAEWOULDBLOCK</code> on
+Windows), the OS goes on connecting in the background, and the
+caller waits for the result with <code>sf_os_wait</code> and <code>SO_ERROR</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~29"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~41"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>encoded <code>sockaddr</code> of the peer</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~11"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>size of <code>addr</code> in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~69"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_shutdown"></span> <h3>public  subroutine <a href='../proc/sf_os_shutdown.html'>sf_os_shutdown</a>(handle, how, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Shut down the receiving and/or sending side of a connection.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~30"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-how~3"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>how</strong></td>
+            <td>
+<p><code>SHUT_RD</code>, <code>SHUT_WR</code> or <code>SHUT_RDWR</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~70"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_getsockname"></span> <h3>public  subroutine <a href='../proc/sf_os_getsockname.html'>sf_os_getsockname</a>(handle, addr, addrlen, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The local address of a socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~31"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~42"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>receives the local <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~12"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>in: size of <code>addr</code>; out: size of the address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~71"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_getpeername"></span> <h3>public  subroutine <a href='../proc/sf_os_getpeername.html'>sf_os_getpeername</a>(handle, addr, addrlen, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The remote address of a connected socket.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~32"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~43"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>receives the peer's <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~13"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>in: size of <code>addr</code>; out: size of the address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~72"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_send"></span> <h3>public  subroutine <a href='../proc/sf_os_send.html'>sf_os_send</a>(handle, buf, nbytes, flags, nsent, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Send data on a connected socket, retrying after <code>EINTR</code>. At most
+<code>MAX_IO_BYTES</code> are passed to the OS; <code>nsent</code> may be less than
+<code>nbytes</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~33"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~14"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+<p>the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nbytes~15"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nbytes</strong></td>
+            <td>
+<p>number of bytes to send</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~38"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+<p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nsent~10"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nsent</strong></td>
+            <td>
+<p>bytes sent (0 on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~73"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_recv"></span> <h3>public  subroutine <a href='../proc/sf_os_recv.html'>sf_os_recv</a>(handle, buf, nbytes, flags, nread, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Receive data, retrying after <code>EINTR</code>. <code>nread</code> is 0 at the end of
+a stream.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~34"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~15"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+<p>buffer that receives the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nbytes~16"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nbytes</strong></td>
+            <td>
+<p>size of the buffer in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~39"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+<p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nread~5"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nread</strong></td>
+            <td>
+<p>bytes received (0 on error or end of stream)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~74"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_sendto"></span> <h3>public  subroutine <a href='../proc/sf_os_sendto.html'>sf_os_sendto</a>(handle, buf, nbytes, flags, addr, addrlen, nsent, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Send a datagram to an address, retrying after <code>EINTR</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~35"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~16"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+<p>the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nbytes~17"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nbytes</strong></td>
+            <td>
+<p>number of bytes to send</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~40"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+<p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~44"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>encoded <code>sockaddr</code> of the destination</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~14"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>size of <code>addr</code> in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nsent~11"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nsent</strong></td>
+            <td>
+<p>bytes sent (0 on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~75"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_recvfrom"></span> <h3>public  subroutine <a href='../proc/sf_os_recvfrom.html'>sf_os_recvfrom</a>(handle, buf, nbytes, flags, addr, addrlen, nread, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Receive a datagram and the sender's address, retrying after <code>EINTR</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handle~36"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handle</strong></td>
+            <td>
+<p>the socket</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-buf~17"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>buf</strong></td>
+            <td>
+<p>buffer that receives the data</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nbytes~18"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nbytes</strong></td>
+            <td>
+<p>size of the buffer in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~41"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+<p><code>MSG_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~45"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>receives the sender's <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~15"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>in: size of <code>addr</code>; out: size of the address</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nread~6"></span>
+              integer(kind=c_int64_t),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nread</strong></td>
+            <td>
+<p>bytes received (0 on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~76"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_getaddrinfo"></span> <h3>public  subroutine <a href='../proc/sf_os_getaddrinfo.html'>sf_os_getaddrinfo</a>(node, service, hints, res, rc, system_rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Resolve a host and a service (<code>getaddrinfo</code>), initializing the OS
+socket layer first if needed. On success <code>res</code> is the head of a C
+list that must be freed with <code>sf_os_freeaddrinfo</code>.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-node~4"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>node</strong></td>
+            <td>
+<p>host (C string), or null</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-service~5"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>service</strong></td>
+            <td>
+<p>service or port (C string), or null</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-hints~3"></span>
+              type(<a href='../type/c_addrinfo_type.html'>c_addrinfo_type</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>hints</strong></td>
+            <td>
+<p>family, socket type, protocol and flags wanted</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-res~3"></span>
+              type(c_ptr),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>res</strong></td>
+            <td>
+<p>the result list (null on error)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~77"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0, an <code>EAI_*</code> code, or (Windows) a Winsock code</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-system_rc~4"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>system_rc</strong></td>
+            <td>
+<p>for <code>EAI_SYSTEM</code>: the OS error code; otherwise 0</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_freeaddrinfo"></span> <h3>public  subroutine <a href='../proc/sf_os_freeaddrinfo.html'>sf_os_freeaddrinfo</a>(res)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Free a list returned by <code>sf_os_getaddrinfo</code> (a null list is ignored).</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-res~4"></span>
+              type(c_ptr),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>res</strong></td>
+            <td>
+<p>the list to free</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_getnameinfo"></span> <h3>public  subroutine <a href='../proc/sf_os_getnameinfo.html'>sf_os_getnameinfo</a>(addr, addrlen, host, service, flags, rc, system_rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The host and service names of a socket address (<code>getnameinfo</code>),
+initializing the OS socket layer first if needed.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addr~46"></span>
+              integer(kind=c_int8_t),
+            </td>
+<td>intent(in),</td>
+              <td></td>            <td>
+              dimension(*)
+            </td>
+            <td>::</td>
+            <td><strong>addr</strong></td>
+            <td>
+<p>encoded <code>sockaddr</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-addrlen~16"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>addrlen</strong></td>
+            <td>
+<p>size of <code>addr</code> in bytes</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-host~18"></span>
+              character(kind=c_char, len=*),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>host</strong></td>
+            <td>
+<p>receives the host name, NUL-terminated</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-service~6"></span>
+              character(kind=c_char, len=*),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>service</strong></td>
+            <td>
+<p>receives the service name, NUL-terminated</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-flags~42"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>flags</strong></td>
+            <td>
+<p><code>NI_*</code> flags</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~78"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0, an <code>EAI_*</code> code, or (Windows) a Winsock code</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-system_rc~5"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>system_rc</strong></td>
+            <td>
+<p>for <code>EAI_SYSTEM</code>: the OS error code; otherwise 0</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_gethostname"></span> <h3>public  subroutine <a href='../proc/sf_os_gethostname.html'>sf_os_gethostname</a>(name, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>The standard host name of this machine (<code>gethostname</code>),
+initializing the OS socket layer first if needed.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~21"></span>
+              character(kind=c_char, len=*),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+            <td>
+<p>receives the host name, NUL-terminated</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~79"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_wait"></span> <h3>public  subroutine <a href='../proc/sf_os_wait.html'>sf_os_wait</a>(handles, events, revents, timeout_ms, nready, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>Wait until at least one socket is ready, or the timeout expires:
+<code>poll</code> on POSIX, <code>select</code> on Windows (where <code>WSAPoll</code> does not
+report failed connects before Windows 10 2004). As in Python's
+<code>selectors</code>, an error or hang-up counts as both readable and
+writable, so the next operation reports it. With no events at all
+this just sleeps for <code>timeout_ms</code>. <code>EINTR</code> is returned, so the
+caller can recompute the time left.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-handles~2"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>handles</strong>(:)</td>
+            <td>
+<p>the sockets</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-events~8"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>events</strong>(:)</td>
+            <td>
+<p>wanted events of each: <code>SF_EVENT_READ</code>, <code>SF_EVENT_WRITE</code> or both</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-revents~4"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>revents</strong>(:)</td>
+            <td>
+<p>ready events of each (a subset of <code>events</code>)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-timeout_ms"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>timeout_ms</strong></td>
+            <td>
+<p>milliseconds; negative waits forever (never with no events)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nready~3"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>nready</strong></td>
+            <td>
+<p>number of ready sockets (0 on timeout)</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~80"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code (e.g. <code>EINTR</code>)</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-sf_os_socketpair"></span> <h3>public  subroutine <a href='../proc/sf_os_socketpair.html'>sf_os_socketpair</a>(family, socktype, protocol, first, second, rc)  
+</h3></div>
+    <div class="card-body">
+          
+  <p>A pair of connected sockets (<code>socketpair</code>, POSIX only), both
+non-inheritable and never raising <code>SIGPIPE</code>. On Windows this
+reports <code>EAFNOSUPPORT</code>; <code>socketpair</code> in <code>sf_helpers</code> emulates it.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-family~17"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>family</strong></td>
+            <td>
+<p>address family, usually <code>AF_UNIX</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-socktype~10"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>socktype</strong></td>
+            <td>
+<p>socket type, e.g. <code>SOCK_STREAM</code></p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-protocol~7"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>protocol</strong></td>
+            <td>
+<p>protocol number, usually 0</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-first~7"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>first</strong></td>
+            <td>
+<p>one end, or <code>INVALID_HANDLE</code> on error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-second~5"></span>
+              integer(kind=sock_handle_kind),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>second</strong></td>
+            <td>
+<p>the other end, or <code>INVALID_HANDLE</code> on error</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-rc~81"></span>
+              integer(kind=c_int),
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>rc</strong></td>
+            <td>
+<p>0 on success, otherwise an OS error code</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              socket-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
