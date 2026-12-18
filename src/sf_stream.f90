@@ -26,7 +26,8 @@ module sf_stream
     !! A selector reports a socket readable only when the OS has data for it,
     !! not when the stream's buffer has; check `stream%buffered()` first.
 
-    use sf_kinds, only: int8
+    use iso_c_binding, only: c_ptr, c_loc, c_null_ptr, c_f_pointer
+    use sf_kinds, only: int8, int32, int64, real32, real64
     use sf_platform, only: SOCK_STREAM
     use sf_socket, only: socket_type
     use sf_errors, only: socket_error_type, sf_raise, sf_forward, SF_EINVAL, SF_ECLOSED, SF_EOF, SF_EMSGSIZE, &
@@ -58,7 +59,12 @@ module sf_stream
         procedure :: read_until => stream_read_until !! read up to a delimiter, without the delimiter
         procedure, private :: read_exact_char => stream_read_exact_char !! `read_exact` into a string
         procedure, private :: read_exact_bytes => stream_read_exact_bytes !! `read_exact` into a byte array
-        generic :: read_exact => read_exact_char, read_exact_bytes !! read exactly `n` bytes
+        procedure, private :: read_exact_int32 => stream_read_exact_int32 !! `read_exact` filling an `int32` array
+        procedure, private :: read_exact_int64 => stream_read_exact_int64 !! `read_exact` filling an `int64` array
+        procedure, private :: read_exact_real32 => stream_read_exact_real32 !! `read_exact` filling a `real32` array
+        procedure, private :: read_exact_real64 => stream_read_exact_real64 !! `read_exact` filling a `real64` array
+        generic :: read_exact => read_exact_char, read_exact_bytes, read_exact_int32, read_exact_int64, &
+            read_exact_real32, read_exact_real64 !! read exactly `n` bytes, or fill an array
         procedure, private :: read_available_char => stream_read_available_char !! `read_available` into a string
         procedure, private :: read_available_bytes => stream_read_available_bytes !! `read_available` into bytes
         generic :: read_available => read_available_char, read_available_bytes !! read what is there (one `recv` at most)
@@ -318,6 +324,173 @@ contains
                           "read_exact: end of stream after "//trim(got)//" of "//trim(wanted)//" bytes")
         end if
     end subroutine stream_read_exact_char
+
+    ! Typed arrays are filled with the bytes received, as `sendall` sends
+    ! them: the machine's byte order and number formats. What the buffer
+    ! holds is copied first; the rest is received straight into the array.
+    ! The array must be contiguous: a whole array, or a section such as
+    ! `a(:, j)` or `a(i:k)`.
+
+    subroutine stream_read_exact_int32(me, data, eof, err)
+        !! Fill an `int32` array of any rank, or a scalar, with exactly as many
+        !! bytes as it holds. On a timeout or other error nothing is lost:
+        !! the bytes received so far stay in the stream for the next read. If
+        !! the stream ends partway, the error is `SF_EOF` and the leading bytes
+        !! of `data` are those that arrived. The array must be contiguous
+        !! (`SF_EINVAL` otherwise).
+        class(socket_stream_type), intent(inout) :: me !! the stream
+        integer(int32), intent(inout), target :: data(..) !! the array to fill (contiguous)
+        logical, intent(out), optional :: eof !! true at end of stream (no data); if absent, that is an `SF_EOF` error
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        if (present(eof)) eof = .false.
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "read_exact: the array must be contiguous")
+        else if (size(data, kind=int64) > 0) then
+            call read_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), eof, err)
+        end if
+    end subroutine stream_read_exact_int32
+
+    subroutine stream_read_exact_int64(me, data, eof, err)
+        !! Fill an `int64` array of any rank, or a scalar, with exactly as many
+        !! bytes as it holds. See the `int32` form.
+        class(socket_stream_type), intent(inout) :: me !! the stream
+        integer(int64), intent(inout), target :: data(..) !! the array to fill (contiguous)
+        logical, intent(out), optional :: eof !! true at end of stream (no data); if absent, that is an `SF_EOF` error
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        if (present(eof)) eof = .false.
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "read_exact: the array must be contiguous")
+        else if (size(data, kind=int64) > 0) then
+            call read_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), eof, err)
+        end if
+    end subroutine stream_read_exact_int64
+
+    subroutine stream_read_exact_real32(me, data, eof, err)
+        !! Fill a `real32` array of any rank, or a scalar, with exactly as many
+        !! bytes as it holds. See the `int32` form.
+        class(socket_stream_type), intent(inout) :: me !! the stream
+        real(real32), intent(inout), target :: data(..) !! the array to fill (contiguous)
+        logical, intent(out), optional :: eof !! true at end of stream (no data); if absent, that is an `SF_EOF` error
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        if (present(eof)) eof = .false.
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "read_exact: the array must be contiguous")
+        else if (size(data, kind=int64) > 0) then
+            call read_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), eof, err)
+        end if
+    end subroutine stream_read_exact_real32
+
+    subroutine stream_read_exact_real64(me, data, eof, err)
+        !! Fill a `real64` array of any rank, or a scalar, with exactly as many
+        !! bytes as it holds. See the `int32` form.
+        class(socket_stream_type), intent(inout) :: me !! the stream
+        real(real64), intent(inout), target :: data(..) !! the array to fill (contiguous)
+        logical, intent(out), optional :: eof !! true at end of stream (no data); if absent, that is an `SF_EOF` error
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        if (present(eof)) eof = .false.
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "read_exact: the array must be contiguous")
+        else if (size(data, kind=int64) > 0) then
+            call read_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), eof, err)
+        end if
+    end subroutine stream_read_exact_real64
+
+    subroutine read_memory(me, address, nbytes, eof, err)
+        !! Fill `nbytes` bytes of memory at `address`: first from the read
+        !! buffer, then straight from the socket (no copy through the buffer).
+        !! On an error other than the end of the stream, the bytes received
+        !! are put back into the buffer, so the stream is as it was.
+        class(socket_stream_type), intent(inout) :: me !! the stream
+        type(c_ptr), intent(in) :: address !! the first byte
+        integer(int64), intent(in) :: nbytes !! number of bytes, 1 or more
+        logical, intent(out), optional :: eof !! true at end of stream (no data); if absent, that is an `SF_EOF` error
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64), parameter :: CHUNK = 2_int64**30 !! most bytes asked of one `recv`
+        integer(int8), pointer :: dest(:)
+        type(socket_error_type) :: local
+        integer(int64) :: got
+        integer(int64) :: last
+        integer :: take
+        integer :: nread
+        integer :: i
+        character(len=24) :: got_text
+        character(len=24) :: wanted_text
+
+        call ensure_buffers(me)
+        call c_f_pointer(address, dest, [nbytes])
+        take = int(min(int(me%rend - me%rstart + 1, int64), nbytes))
+        do i = 1, take
+            dest(i) = transfer(me%rbuf(me%rstart + i - 1:me%rstart + i - 1), dest(i))
+        end do
+        me%rstart = me%rstart + take
+        got = take
+        do while (got < nbytes)
+            if (me%at_end) exit
+            last = got + min(nbytes - got, CHUNK)
+            call me%sock%recv_into(dest(got + 1:last), nread, err=local)
+            if (.not. local%ok()) then
+                ! (the buffer's positions are default integers: more than
+                ! 2 GiB received cannot go back, and the stream loses them)
+                if (got <= huge(0)) call put_back(me, dest(1:got))
+                call sf_forward(err, local)
+                return
+            end if
+            if (nread == 0) then
+                me%at_end = .true.
+            else
+                got = got + nread
+            end if
+        end do
+        if (got == nbytes) return
+        if (got == 0) then
+            call end_of_stream("read_exact", eof, err)
+        else
+            write (got_text, "(i0)") got
+            write (wanted_text, "(i0)") nbytes
+            call sf_raise(err, SF_EOF, SF_KIND_EOF, &
+                          "read_exact: end of stream after "//trim(got_text)//" of "//trim(wanted_text)//" bytes")
+        end if
+    end subroutine read_memory
+
+    subroutine put_back(me, bytes)
+        !! Return received bytes to the (empty) read buffer, as if they had
+        !! not been read: `read_memory` does this when a receive fails partway.
+        class(socket_stream_type), intent(inout) :: me !! the stream
+        integer(int8), intent(in) :: bytes(:) !! the bytes, in the order received
+
+        integer :: i
+
+        me%rstart = 1
+        me%rend = size(bytes)
+        if (len(me%rbuf) < size(bytes)) then
+            deallocate (me%rbuf)
+            allocate (character(len=size(bytes)) :: me%rbuf)
+        end if
+        do i = 1, size(bytes)
+            me%rbuf(i:i) = transfer(bytes(i), me%rbuf(i:i))
+        end do
+    end subroutine put_back
 
     subroutine stream_read_exact_bytes(me, data, n, eof, err)
         !! Read exactly `n` bytes into a byte array (Python

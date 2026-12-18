@@ -24,7 +24,8 @@ documentation and the many socket tutorials written for it carry over.
   bytes); IPv4 and IPv6 multicast; broadcast
 - A buffered stream (`read_line`, `read_until`, `read_exact`) and big-endian
   packing of numbers (`pack_network`, `unpack_network`), for text and binary
-  protocols
+  protocols; `sendall` and `read_exact` of whole `int32`, `int64`, `real32`
+  and `real64` arrays of any rank, without copies
 - A small HTTP/1.1 server (`socket_fortran_http`) for a program that serves
   a browser or scripts while it runs. It handles pages, JSON, form and query
   parameters, and live updates with Server-Sent Events, through a polling API
@@ -182,6 +183,30 @@ call unpack_network(bytes, stats)           ! stats is a real(real64) array of s
 call stream%read_line(line, eof=eof)        ! or read_until(data, delim)
 call stream%close()
 ```
+
+To move large arrays quickly, `sendall` and `read_exact` also take `int32`,
+`int64`, `real32` and `real64` arrays of any rank (or scalars). The array's
+memory goes out as it is, in the machine's byte order and number format, with
+no copy or conversion, and `read_exact` receives straight into the array.
+x86-64 and ARM machines are all little-endian, so this works between them
+and with Python (`numpy.frombuffer(data, "<f8")`) or a browser
+(`new Float64Array(buffer)`); use `pack_network` when a protocol needs
+network byte order. The array must be contiguous: a whole array, or a
+section such as `grid(:, j)`.
+
+```fortran
+call s%sendall([nx, ny])                    ! the shape, as two int32 values
+call s%sendall(grid)                        ! real(real64) :: grid(nx, ny)
+
+call stream%read_exact(dims)                ! integer(int32) :: dims(2), on the other side
+allocate (grid(dims(1), dims(2)))
+call stream%read_exact(grid)
+```
+
+A timeout while `read_exact` fills an array loses nothing: the bytes that
+arrived stay in the stream for the next call. Data written with
+`stream%write` is buffered, so `flush` the stream before sending through its
+socket.
 
 ### Options, multicast and Unix sockets
 

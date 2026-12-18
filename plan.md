@@ -365,7 +365,7 @@ The names match Python where possible, so Python's documentation and the large b
 | `s.connect(addr)` | `call s%connect(host, port)` / `call s%connect(addr)` | a host name is resolved in the socket's family and the first address is used, as in Python; `create_connection` tries every address |
 | `s.connect_ex(addr)` | `rc = s%connect_ex(addr)` | returns the portable code instead of raising an error |
 | `s.send(data)` | `call s%send(data, nsent)` | |
-| `s.sendall(data)` | `call s%sendall(data)` | loops; the timeout covers the whole call |
+| `s.sendall(data)` | `call s%sendall(data)` | loops; the timeout covers the whole call. Also takes a contiguous `int32`, `int64`, `real32` or `real64` array of any rank, sent as its bytes in memory without a copy |
 | `s.sendto(data, addr)` | `call s%sendto(data, addr)` / `(data, host, port)` | |
 | `s.recv(bufsize)` | `call s%recv(data, bufsize)` | `data` is `character(:), allocatable` or `int8(:)`; length 0 means EOF |
 | `s.recv_into(buf)` | `call s%recv_into(buf, nbytes)` | no allocation |
@@ -426,7 +426,7 @@ Every procedure that can fail takes `type(socket_error_type), intent(out), optio
 `call socket_stream(stream, s [, bufsize, err])` moves the socket into the stream (`s` is left closed), so only one variable holds the OS handle. Options and timeouts go through `stream%sock`. It has read and write buffers:
 - `read_line(line [, eof, max_len, err])` returns a line without its `LF` or `CRLF`
 - `read_until(data, delim [, eof, max_len, err])` returns the data before `delim`
-- `read_exact(data, n [, eof, err])`, into a string or an `int8` array
+- `read_exact(data, n [, eof, err])`, into a string or an `int8` array; `read_exact(array [, eof, err])` fills a contiguous `int32`, `int64`, `real32` or `real64` array of any rank (or a scalar) with its size in bytes, in native byte order, receiving straight into it (a timeout puts the bytes received back into the buffer)
 - `read_available(data [, max_bytes, err])`: the buffered data, or one `recv` (Python `read1`)
 - `write(data)` plus `flush()`; `close()` flushes, then closes the socket
 - `buffered()`: received bytes not yet read (a selector does not see them)
@@ -647,7 +647,7 @@ Uses [test-drive](https://github.com/fortran-lang/test-drive). All tests run in 
 | `test_options` | set/get round trips of logical, integer, `linger_type` and byte options (socket, TCP keep-alive, buffer sizes, IPv4, IPv6, multicast); read-only `SO_TYPE`/`SO_ACCEPTCONN`; an unsupported option returns `SF_ENOTSUP`; `make_ip_mreq`/`make_ipv6_mreq` layouts; `if_nametoindex`/`if_indextoname` on loopback |
 | `test_multicast` | IPv4 and IPv6 multicast over loopback: join, send with loop-back, receive, leave; membership errors |
 | `test_selector` | register/modify/unregister and their errors; read and write readiness; a listener is readable when a client waits; EOF is readable; timeout; empty selector; 100 concurrent loopback connections (the macOS default limit is 256 descriptors; the 200-client case is in the interop suite); an 8 MiB non-blocking transfer |
-| `test_stream` | moving the socket in, and creation errors; `read_line` across packet boundaries and across a timeout; `CRLF` handling; `read_exact` with short reads; EOF mid-line and mid-record (`eof`, `SF_EOF`); `read_until` with a delimiter split between reads; `max_len`; `read_available`; write buffering; binary records with `pack_network`; `close` |
+| `test_stream` | moving the socket in, and creation errors; `read_line` across packet boundaries and across a timeout; `CRLF` handling; `read_exact` with short reads; EOF mid-line and mid-record (`eof`, `SF_EOF`); `read_until` with a delimiter split between reads; `max_len`; `read_available`; write buffering; binary records with `pack_network`; `close`; typed arrays (rank 0 to 2, a column, an empty array) through `sendall` and `read_exact`; non-contiguous sections refused; `SF_EOF` partway through an array; a timeout partway keeps the received bytes |
 | `test_errors` | each portable code maps from the platform code; messages are non-empty. The `error stop` path is `test/check_error_stop.f90`, a separate test program that runs itself with the argument `child`, where `socket` fails without `err`, and expects a non-zero exit status and the library's message |
 | `test_socketpair` | native (`AF_UNIX`, stream and datagram) and emulated (`AF_INET`, `AF_INET6`) pairs; default timeout; invalid arguments |
 | `test_http` | requests over loopback from raw sockets in the same thread. Covers: request line, headers, query and form parameters and percent-decoding; typed `get_param`; bodies split across reads; keep-alive and pipelining; HTTP/1.0; `HEAD`; 204; `Expect: 100-continue`; the automatic 400, 413, 431, 501 and 505 replies; late replies, a reply after the client has gone, and a second reply; a reply larger than the socket buffers; Server-Sent Events to all, by path and to one subscriber; dropping a departed subscriber; `close`; `listen` errors; `HEAD` of an event stream; absolute-form and `*` targets; parameters without a value; `Connection` token lists; more connections than the first table holds; every reason phrase; a body cut short |

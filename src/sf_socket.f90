@@ -14,8 +14,8 @@ module sf_socket
     !! and the operation is tried again. Expiry is reported with
     !! `SF_KIND_TIMEOUT` (`err%is_timeout()`).
 
-    use iso_c_binding, only: c_int, c_int64_t, c_ptr, c_loc, c_null_ptr
-    use sf_kinds, only: dp, int8, int64
+    use iso_c_binding, only: c_int, c_int64_t, c_ptr, c_loc, c_null_ptr, c_f_pointer
+    use sf_kinds, only: dp, int8, int32, int64, real32, real64
     use sf_platform, only: sock_handle_kind, INVALID_HANDLE, AF_UNIX, AF_INET, AF_INET6, SHUT_RD, SHUT_WR, SHUT_RDWR, &
                            SOL_SOCKET, SO_ERROR, SO_LINGER, SF_IS_WINDOWS, SF_UNSUPPORTED, OS_EINTR, OS_EWOULDBLOCK, &
                            OS_EINPROGRESS, IPPROTO_IP, IPPROTO_IPV6, IP_ADD_MEMBERSHIP, IP_DROP_MEMBERSHIP, &
@@ -89,7 +89,12 @@ module sf_socket
         generic :: send => send_char, send_bytes !! send data once; may send less than all of it
         procedure, private :: sendall_char => socket_sendall_char !! `sendall` of a character string
         procedure, private :: sendall_bytes => socket_sendall_bytes !! `sendall` of a byte array
-        generic :: sendall => sendall_char, sendall_bytes !! send all of the data
+        procedure, private :: sendall_int32 => socket_sendall_int32 !! `sendall` of an `int32` array of any rank
+        procedure, private :: sendall_int64 => socket_sendall_int64 !! `sendall` of an `int64` array of any rank
+        procedure, private :: sendall_real32 => socket_sendall_real32 !! `sendall` of a `real32` array of any rank
+        procedure, private :: sendall_real64 => socket_sendall_real64 !! `sendall` of a `real64` array of any rank
+        generic :: sendall => sendall_char, sendall_bytes, sendall_int32, sendall_int64, sendall_real32, &
+            sendall_real64 !! send all of the data
         procedure, private :: sendto_char_addr => socket_sendto_char_addr !! `sendto` of a string to a `sockaddr_type`
         procedure, private :: sendto_bytes_addr => socket_sendto_bytes_addr !! `sendto` of bytes to a `sockaddr_type`
         procedure, private :: sendto_char_host => socket_sendto_char_host !! `sendto` of a string to a host and port
@@ -1397,6 +1402,119 @@ contains
         end do
         if (size(data) == 0) call send_ptr(me, c_null_ptr, 0_int64, flags, count, err)
     end subroutine socket_sendall_bytes
+
+    ! Typed arrays go out as their bytes in memory, without a copy: the
+    ! machine's byte order and number formats (`pack_network` gives network
+    ! byte order). The array must be contiguous: a whole array, or a section
+    ! such as `a(:, j)` or `a(i:k)`.
+
+    subroutine socket_sendall_int32(me, data, flags, err)
+        !! Send all of an `int32` array of any rank, or a scalar, as its bytes
+        !! in memory (native byte order, no copy). The array must be
+        !! contiguous (`SF_EINVAL` otherwise). See the `int8` form for the rest.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int32), intent(in), target :: data(..) !! the data (contiguous)
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "sendall: the array must be contiguous")
+        else if (size(data, kind=int64) == 0) then
+            call sendall_memory(me, c_null_ptr, 0_int64, flags, err)
+        else
+            call sendall_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), flags, err)
+        end if
+    end subroutine socket_sendall_int32
+
+    subroutine socket_sendall_int64(me, data, flags, err)
+        !! Send all of an `int64` array of any rank, or a scalar, as its bytes
+        !! in memory (native byte order, no copy). The array must be
+        !! contiguous (`SF_EINVAL` otherwise). See the `int8` form for the rest.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int64), intent(in), target :: data(..) !! the data (contiguous)
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "sendall: the array must be contiguous")
+        else if (size(data, kind=int64) == 0) then
+            call sendall_memory(me, c_null_ptr, 0_int64, flags, err)
+        else
+            call sendall_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), flags, err)
+        end if
+    end subroutine socket_sendall_int64
+
+    subroutine socket_sendall_real32(me, data, flags, err)
+        !! Send all of a `real32` array of any rank, or a scalar, as its bytes
+        !! in memory (native byte order, no copy). The array must be
+        !! contiguous (`SF_EINVAL` otherwise). See the `int8` form for the rest.
+        class(socket_type), intent(inout) :: me !! the socket
+        real(real32), intent(in), target :: data(..) !! the data (contiguous)
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "sendall: the array must be contiguous")
+        else if (size(data, kind=int64) == 0) then
+            call sendall_memory(me, c_null_ptr, 0_int64, flags, err)
+        else
+            call sendall_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), flags, err)
+        end if
+    end subroutine socket_sendall_real32
+
+    subroutine socket_sendall_real64(me, data, flags, err)
+        !! Send all of a `real64` array of any rank, or a scalar, as its bytes
+        !! in memory (native byte order, no copy). The array must be
+        !! contiguous (`SF_EINVAL` otherwise). See the `int8` form for the rest.
+        class(socket_type), intent(inout) :: me !! the socket
+        real(real64), intent(in), target :: data(..) !! the data (contiguous)
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        logical :: contiguous
+
+        contiguous = .true.
+        if (rank(data) > 0) contiguous = is_contiguous(data)
+        if (.not. contiguous) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "sendall: the array must be contiguous")
+        else if (size(data, kind=int64) == 0) then
+            call sendall_memory(me, c_null_ptr, 0_int64, flags, err)
+        else
+            call sendall_memory(me, c_loc(data), size(data, kind=int64) * (storage_size(data) / 8), flags, err)
+        end if
+    end subroutine socket_sendall_real64
+
+    subroutine sendall_memory(me, address, nbytes, flags, err)
+        !! `sendall` of `nbytes` bytes of memory at `address`, through a byte
+        !! view of it (no copy).
+        class(socket_type), intent(inout) :: me !! the socket
+        type(c_ptr), intent(in) :: address !! the first byte (unused if `nbytes` is 0)
+        integer(int64), intent(in) :: nbytes !! number of bytes, 0 or more
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), pointer :: bytes(:)
+        integer(int8) :: none(0)
+
+        if (nbytes == 0) then
+            call socket_sendall_bytes(me, none, flags, err)
+        else
+            call c_f_pointer(address, bytes, [nbytes])
+            call socket_sendall_bytes(me, bytes, flags, err)
+        end if
+    end subroutine sendall_memory
 
     ! ------------------------------------------------------------------
     ! sendto

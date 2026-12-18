@@ -38,7 +38,10 @@ contains
                     new_unittest("read_available", test_read_available), &
                     new_unittest("write_buffering", test_write_buffering), &
                     new_unittest("binary_records", test_binary_records), &
-                    new_unittest("close", test_close) &
+                    new_unittest("close", test_close), &
+                    new_unittest("typed_arrays", test_typed_arrays), &
+                    new_unittest("typed_errors", test_typed_errors), &
+                    new_unittest("typed_timeout_keeps_data", test_typed_timeout_keeps_data) &
                     ]
     end subroutine collect_stream
 
@@ -495,5 +498,170 @@ contains
         call stream%flush(err)
         call check(error, err%is_closed(), "flush after close: "//error_text(err))
     end subroutine test_close
+
+    subroutine test_typed_arrays(error)
+        !! Typed arrays of each kind and of rank 0 to 2, and a contiguous
+        !! section, go through `sendall` and `read_exact` unchanged, after a
+        !! text line in the same stream. The 64-byte buffer makes most of
+        !! each array arrive straight into it. (Everything fits in a Unix
+        !! socket's buffer, about 8 KB on macOS: one thread sends and reads.)
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        type(socket_stream_type) :: stream
+        type(socket_type) :: peer
+        type(socket_error_type) :: err
+        character(len=:), allocatable :: line
+        integer(int32) :: count_sent
+        integer(int32) :: count_read
+        real(real64) :: grid(10, 20)
+        real(real64) :: grid_read(10, 20)
+        real(real64) :: column(10)
+        real(real64) :: none(0)
+        integer(int64) :: ids(5)
+        integer(int64) :: ids_read(5)
+        real(real32) :: small(3, 2)
+        real(real32) :: small_read(3, 2)
+        integer :: i
+        integer :: j
+
+        do j = 1, 20
+            do i = 1, 10
+                grid(i, j) = real(i, real64) * 0.1_real64 - real(j, real64) * 1.0e10_real64
+            end do
+        end do
+        do i = 1, 5
+            ids(i) = -huge(1_int64) + i
+        end do
+        do j = 1, 2
+            do i = 1, 3
+                small(i, j) = real(i, real32) / real(j + 2, real32)
+            end do
+        end do
+        count_sent = -123456789_int32
+
+        call stream_pair(error, stream, peer, bufsize=64)
+        if (allocated(error)) return
+        call peer%sendall("header"//LF, err=err)
+        if (err%ok()) call peer%sendall(count_sent, err=err)
+        if (err%ok()) call peer%sendall(grid, err=err)
+        if (err%ok()) call peer%sendall(none, err=err)
+        if (err%ok()) call peer%sendall(grid(:, 7), err=err)
+        if (err%ok()) call peer%sendall(ids, err=err)
+        if (err%ok()) call peer%sendall(small, err=err)
+        call check(error, err%ok(), "sendall: "//error_text(err))
+        if (allocated(error)) return
+
+        call stream%read_line(line, err=err)
+        if (err%ok()) call stream%read_exact(count_read, err=err)
+        if (err%ok()) call stream%read_exact(grid_read, err=err)
+        if (err%ok()) call stream%read_exact(none, err=err)
+        if (err%ok()) call stream%read_exact(column, err=err)
+        if (err%ok()) call stream%read_exact(ids_read, err=err)
+        if (err%ok()) call stream%read_exact(small_read, err=err)
+        call check(error, err%ok(), "read_exact: "//error_text(err))
+        if (allocated(error)) return
+        call check(error, line, "header")
+        if (allocated(error)) return
+        call check(error, count_read == count_sent, "int32 scalar")
+        if (allocated(error)) return
+        call check(error, all(grid_read == grid), "real64 rank-2 array")
+        if (allocated(error)) return
+        call check(error, all(column == grid(:, 7)), "real64 column")
+        if (allocated(error)) return
+        call check(error, all(ids_read == ids), "int64 array")
+        if (allocated(error)) return
+        call check(error, all(small_read == small), "real32 rank-2 array")
+        if (allocated(error)) return
+        call check(error, stream%buffered(), 0, "nothing left over")
+        call stream%close()
+        call peer%close()
+    end subroutine test_typed_arrays
+
+    subroutine test_typed_errors(error)
+        !! A non-contiguous section is refused on both sides; the end of the
+        !! stream partway through an array is `SF_EOF` with the bytes that
+        !! arrived; at the end of the stream `eof` is set.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        type(socket_stream_type) :: stream
+        type(socket_type) :: peer
+        type(socket_error_type) :: err
+        real(real64) :: grid(4, 3)
+        integer(int64) :: values(3)
+        logical :: eof
+
+        grid = 1.0_real64
+        call stream_pair(error, stream, peer)
+        if (allocated(error)) return
+        call peer%sendall(grid(1, :), err=err)
+        call check(error, err%code, SF_EINVAL, "sendall of a row: "//error_text(err))
+        if (allocated(error)) return
+        call stream%read_exact(grid(1, :), err=err)
+        call check(error, err%code, SF_EINVAL, "read_exact into a row: "//error_text(err))
+        if (allocated(error)) return
+
+        values = 0
+        call peer%sendall([41_int64, 42_int64], err=err)
+        if (err%ok()) call peer%sendall("abcd", err=err)
+        call check(error, err%ok(), "sendall: "//error_text(err))
+        if (allocated(error)) return
+        call peer%close()
+        call stream%read_exact(values, eof=eof, err=err)
+        call check(error, err%code, SF_EOF, "short read: "//error_text(err))
+        if (allocated(error)) return
+        call check(error, index(error_text(err), "after 20 of 24 bytes") > 0, error_text(err))
+        if (allocated(error)) return
+        call check(error, .not. eof, "eof is only for a clean end")
+        if (allocated(error)) return
+        call check(error, values(1) == 41_int64, "first value")
+        if (allocated(error)) return
+        call check(error, values(2) == 42_int64, "second value")
+        if (allocated(error)) return
+        call stream%read_exact(values, eof=eof, err=err)
+        call check(error, err%ok(), "clean end: "//error_text(err))
+        if (allocated(error)) return
+        call check(error, eof, "eof at the end of the stream")
+        call stream%close()
+    end subroutine test_typed_errors
+
+    subroutine test_typed_timeout_keeps_data(error)
+        !! A timeout partway through an array loses nothing: the bytes that
+        !! arrived stay in the stream, and the next `read_exact` gets the
+        !! whole array. The 64-byte buffer must grow to hold them.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        type(socket_stream_type) :: stream
+        type(socket_type) :: peer
+        type(socket_error_type) :: err
+        real(real64) :: values(1000)
+        real(real64) :: values_read(1000)
+        integer :: i
+
+        do i = 1, size(values)
+            values(i) = sqrt(real(i, real64))
+        end do
+        call stream_pair(error, stream, peer, bufsize=64)
+        if (allocated(error)) return
+        call stream%sock%settimeout(0.2_dp, err)
+        if (err%ok()) call peer%sendall(values(1:500), err=err)
+        call check(error, err%ok(), "first half: "//error_text(err))
+        if (allocated(error)) return
+        call stream%read_exact(values_read, err=err)
+        call check(error, err%is_timeout(), "a timeout halfway: "//error_text(err))
+        if (allocated(error)) return
+        call check(error, stream%buffered(), 4000, "the first half stays in the stream")
+        if (allocated(error)) return
+
+        call peer%sendall(values(501:1000), err=err)
+        call check(error, err%ok(), "second half: "//error_text(err))
+        if (allocated(error)) return
+        call stream%sock%settimeout(TEST_TIMEOUT, err)
+        if (err%ok()) call stream%read_exact(values_read, err=err)
+        call check(error, err%ok(), "read_exact after the rest arrived: "//error_text(err))
+        if (allocated(error)) return
+        call check(error, all(values_read == values), "the whole array")
+        call stream%close()
+        call peer%close()
+    end subroutine test_typed_timeout_keeps_data
 
 end module test_stream
