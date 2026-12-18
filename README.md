@@ -1,4 +1,11 @@
+<p align="center"><img src="media/socket-fortran-logo.svg" alt="socket-fortran logo: two Fortran logos joined by a lightning bolt" width="440"></p>
+
 # socket-fortran
+
+[![Language](https://img.shields.io/badge/-Fortran-734f96?logo=fortran&logoColor=white)](https://github.com/topics/fortran)
+[![Docs](https://img.shields.io/badge/docs-API%20reference-blue.svg)](https://jacobwilliams.github.io/socket-fortran/)
+[![CI](https://github.com/jacobwilliams/socket-fortran/actions/workflows/ci.yml/badge.svg)](https://github.com/jacobwilliams/socket-fortran/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/jacobwilliams/socket-fortran/branch/master/graph/badge.svg)](https://codecov.io/gh/jacobwilliams/socket-fortran)
 
 A modern Fortran (F2018) library for network sockets on Linux, macOS, FreeBSD
 and Windows. The API is modeled on Python's
