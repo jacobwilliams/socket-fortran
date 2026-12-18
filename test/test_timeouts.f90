@@ -383,7 +383,13 @@ contains
     subroutine test_sendall_timeout(error)
         !! `sendall` to a peer that never reads times out: the timeout
         !! limits the whole call.
+        !!
+        !! Windows takes a single `send` of any size while its send buffer is
+        !! not yet full (F26), so one call may succeed: `sendall` is repeated
+        !! until it times out, a bounded number of times.
         type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        integer, parameter :: MAX_CALLS = 8
 
         type(socket_type) :: srv
         type(socket_type) :: cli
@@ -392,6 +398,7 @@ contains
         character(len=:), allocatable :: payload
         real(dp) :: start
         real(dp) :: elapsed
+        integer :: calls
 
         call tcp_pair(error, srv, cli, conn)
         if (allocated(error)) then
@@ -401,10 +408,17 @@ contains
         call cli%settimeout(0.5_dp, err)
         call require_ok(error, err, "settimeout")
         if (.not. allocated(error)) then
-            payload = repeat("z", 64*1024*1024)
-            start = now()
-            call cli%sendall(payload, err=err)
-            elapsed = now() - start
+            ! allocate, then blank-fill: `repeat` would build a 64 MiB stack
+            ! temporary with ifx (Windows stacks are 1 MiB)
+            allocate (character(len=64*1024*1024) :: payload)
+            payload(:) = ""
+            elapsed = 0.0_dp
+            do calls = 1, MAX_CALLS
+                start = now()
+                call cli%sendall(payload, err=err)
+                elapsed = now() - start
+                if (.not. err%ok()) exit
+            end do
             call check(error, err%is_timeout(), "sendall did not time out: "//error_text(err))
         end if
         if (.not. allocated(error)) call check(error, elapsed >= 0.4_dp, "sendall returned too early")

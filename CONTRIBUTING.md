@@ -69,7 +69,10 @@ Linux) is still checked.
   only with `SF_NETWORK_TESTS=1` (e.g. `SF_NETWORK_TESTS=1 pixi run test`).
   Tests that change the process-wide default timeout always reset it to
   `SF_BLOCKING`, even when they fail. Keep concurrent connections in one test
-  well below 256 descriptors (the macOS default limit).
+  well below 256 descriptors (the macOS default limit). Allocate large
+  buffers and then fill them; don't build them with `repeat` or other
+  array-valued expressions, which ifx evaluates on the 1 MiB Windows stack.
+  Don't assume one large `send` blocks: Windows may accept all of it.
 - `test/interop/run_interop.py` (`pixi run interop`): runs the echo examples
   against Python's `socket` module, in both directions, over TCP and UDP;
   `http_get` against Python's `http.server`; `resolve localhost` against

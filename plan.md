@@ -126,6 +126,7 @@ A C compiler is therefore a build requirement on POSIX. pixi provides it, and ev
 |---|---------|-------------|
 | F24 | Before Windows 10 2004, `WSAPoll` does not report a failed non-blocking `connect`: the wait just times out. Windows 10 1803 is the minimum (§12), so `WSAPoll` cannot be used for `connect`. CPython uses `select` on Windows for the same reason. | Windows waits with `select`. Its `fd_set` is a count followed by an array of `SOCKET`s whose size is fixed only by the `FD_SETSIZE` macro, so the library builds a set as large as needed (an `intptr_t` array: the count, then the sockets; `FD_SET_HEADER_BYTES`=8 is checked by the ABI tool), with no 64-socket limit. A failed connect shows up in the *except* set, which counts as writable. `select` with every set empty fails (`WSAEINVAL`), so a wait with no sockets calls `Sleep`. POSIX uses `poll`. |
 | F25 | On macOS and FreeBSD a socket returned by `accept` inherits `O_NONBLOCK` from the listener; on Linux it does not. A listener with a timeout is non-blocking at the OS level, so on BSD the accepted socket would be non-blocking while its `timeout` said blocking. | `accept` always sets the OS mode of the new socket from its timeout (the default timeout, as in Python), on every OS. |
+| F26 | Windows accepted a 64 MiB `send` to a loopback peer that never reads, all at once (about 70 ms in CI), where Linux and macOS block once the socket buffers are full. Windows appears to take a whole `send` while its send buffer is not yet full and block only the next one. Separately, ifx on Windows overflowed the 1 MiB stack on `payload = repeat("z", 64*1024*1024)`, which it evaluates in a stack temporary. | Tests do not assume a single large `send` blocks: the `sendall` timeout test repeats the call until it times out (at most 8 times). Large buffers in tests are allocated and then filled, never built with `repeat` or other array-valued expressions. |
 
 ---
 
@@ -660,7 +661,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 3: timeouts, non-blocking mode and the selector
 
-**Status (2026-12-17): implemented; waiting for CI.** Locally on macOS: 98 tests with strict and default flags (1 skipped without `SF_NETWORK_TESTS=1`), the ABI check (125 constants, including the `pollfd` layout) and 12 Python interop cases, one of them 200 chat clients.
+**Status (2026-12-17): implemented; waiting for CI.** The first CI run failed only the `sendall` timeout test on Windows (F26). Locally on macOS: 98 tests with strict and default flags (1 skipped without `SF_NETWORK_TESTS=1`), the ABI check (125 constants, including the `pollfd` layout) and 12 Python interop cases, one of them 200 chat clients.
 
 - [x] `settimeout`, `gettimeout`, `setblocking`, `getblocking`, `getdefaulttimeout`, `setdefaulttimeout`. As in CPython, a socket with a timeout is non-blocking at the OS level: each operation is tried, and on would-block the socket is waited on for the time left (monotonic clock, `EINTR` retried) and the operation tried again. Expiry gives `SF_ETIMEDOUT` with `SF_KIND_TIMEOUT`. `sendall` has one deadline for the whole call.
 - [x] Non-blocking `connect`: `SF_EINPROGRESS` with timeout 0 (on Windows too); with a timeout, wait for writability and read `SO_ERROR`. The Phase 1 retry loop is gone.
