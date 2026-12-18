@@ -135,6 +135,12 @@ A C compiler is therefore a build requirement on POSIX. pixi provides it, and ev
 | F27 | macOS defines `SO_ACCEPTCONN` but `getsockopt` refuses it with `ENOPROTOOPT`. Linux, FreeBSD and Windows can read it. | The constant keeps its header value, which the ABI check verifies, and `docs/options.md` lists it as not readable on macOS. The test expects `SF_ENOPROTOOPT` there. |
 | F28 | Multicast works over the loopback interface on macOS, for both IPv4 (group joined on `127.0.0.1`, sent through `IP_MULTICAST_IF` 127.0.0.1) and IPv6 (interface-local `ff01::` group on `lo0`). So the multicast tests need no external network. | `test_multicast` and the multicast interop cases use loopback only. Where the OS refuses to join or send on loopback, a test skips itself with the OS error. A datagram that does not arrive is still a failure. |
 
+### Found during Phase 5 (2026-12-18)
+
+| # | Finding | Consequence |
+|---|---------|-------------|
+| F29 | The macOS CI runner has no route for 255.255.255.255: `sendto` fails with `EHOSTUNREACH` even without `SO_BROADCAST`, because the route check comes before the permission check. On a Mac with a network, the send without `SO_BROADCAST` gives `EACCES` and with it succeeds. | The broadcast test skips itself when either send reports no route (`SF_ENETUNREACH`, `SF_EHOSTUNREACH`, `SF_ENETDOWN`, `SF_EADDRNOTAVAIL`). The discovery interop cases send to 127.0.0.1, not to the broadcast address. |
+
 ---
 
 ## 4. Cross-platform problems and how each is solved
@@ -727,7 +733,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 - [x] `sf_stream`: `socket_stream_type` and `socket_stream` (§6.5): `read_line`, `read_until`, `read_exact`, `read_available`, `write`, `flush`, `close`, `is_open`, `buffered`. The read buffer grows as needed and keeps received data across timeouts and errors.
 - [x] `sf_bytes`: `pack_network` and `unpack_network` for `int16`, `int32`, `int64`, `real32` and `real64`, scalars and arrays; pure Fortran (`transfer`, and a byte swap on little-endian hosts). Arrays, and the stream's string/byte conversions, are converted one value at a time into allocatable results, so large data needs no stack temporary (F26).
 - [x] New portable code `SF_EOF` with kind `SF_KIND_EOF` and `err%is_eof()`. The umbrella module now exports `int8` … `real64` as well as `dp`.
-- [x] Tests: `stream` suite (13), 3 `sf_bytes` tests in `inet`, a broadcast test in `udp`, and `check_error_stop` for the `error stop` path.
+- [x] Tests: `stream` suite (13), 3 `sf_bytes` tests in `inet`, a broadcast test in `udp` (skipped where there is no broadcast route: F29), and `check_error_stop` for the `error stop` path.
 - [x] Examples `binary_protocol` and `udp_broadcast_discovery`; `http_get` rewritten on `socket_stream_type`, with chunked bodies. Interop: binary records (IPv4, IPv6) and discovery, both ways; `http_get` with chunked and close-delimited bodies.
 - **Changes from the original plan:**
   - `socket_stream` moves the socket into the stream instead of sharing it. A shared handle could be closed twice, and the second `close` might hit a handle the OS had reused.

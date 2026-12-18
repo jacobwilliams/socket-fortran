@@ -235,8 +235,9 @@ contains
         !! Sending to `"<broadcast>"` (255.255.255.255) is refused with
         !! `SF_EACCES` until `SO_BROADCAST` is set, then accepted. Delivery is
         !! not checked: whether a host hears its own broadcast depends on the
-        !! OS and the network. Skipped if the machine has no network that
-        !! broadcasts can go out on.
+        !! OS and the network. Skipped if the machine has no route for
+        !! broadcasts (the macOS CI runner): the OS then fails the send with
+        !! `SF_EHOSTUNREACH` or similar before it looks at `SO_BROADCAST`.
         type(error_type), allocatable, intent(out) :: error !! test failure, if any
 
         type(socket_type) :: s
@@ -244,6 +245,11 @@ contains
 
         call socket(s, AF_INET, SOCK_DGRAM)
         call s%sendto("ping", "<broadcast>", 9, err=err)
+        if (no_broadcast_route(err)) then
+            call s%close()
+            call skip_test(error, "no route for broadcasts: "//error_text(err))
+            return
+        end if
         call check(error, err%code, SF_EACCES, "broadcast without SO_BROADCAST: "//error_text(err))
         if (allocated(error)) then
             call s%close()
@@ -252,14 +258,25 @@ contains
         call s%setsockopt(SOL_SOCKET, SO_BROADCAST, .true.)
         call s%sendto("ping", "<broadcast>", 9, err=err)
         call s%close()
-        if (.not. err%ok()) then
-            if (err%code == SF_ENETUNREACH .or. err%code == SF_EHOSTUNREACH .or. err%code == SF_ENETDOWN &
-                .or. err%code == SF_EADDRNOTAVAIL) then
-                call skip_test(error, "no network for broadcasts: "//error_text(err))
-                return
-            end if
+        if (no_broadcast_route(err)) then
+            call skip_test(error, "no route for broadcasts: "//error_text(err))
+            return
         end if
         call check(error, err%ok(), "broadcast with SO_BROADCAST: "//error_text(err))
     end subroutine test_broadcast
+
+    pure function no_broadcast_route(err) result(no_route)
+        !! True if `err` says the machine has no network a broadcast can go
+        !! out on.
+        type(socket_error_type), intent(in) :: err !! status of a broadcast `sendto`
+        logical :: no_route !! true for an unreachable or missing network
+
+        select case (err%code)
+        case (SF_ENETUNREACH, SF_EHOSTUNREACH, SF_ENETDOWN, SF_EADDRNOTAVAIL)
+            no_route = .true.
+        case default
+            no_route = .false.
+        end select
+    end function no_broadcast_route
 
 end module test_udp
