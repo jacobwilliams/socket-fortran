@@ -74,6 +74,7 @@ These came from short experiments run before writing this plan. They drive sever
 | F18 | `SOMAXCONN` differs between glibc versions (128 in the conda sysroot's glibc 2.28, 4096 in newer ones), so a fixed table value would fail `abi-check` on some machines. | `SOMAXCONN` is not exported. `listen()` without a backlog uses 128, like Python's `min(SOMAXCONN, 128)`. |
 | F19 | fpm 0.14 cannot parse `FPM_FFLAGS` that contains a double quote: it prints `*get_anyarray_l* unknown keyword list`, builds and tests **nothing**, and exits 0. Our `FPM_FFLAGS` for Windows ifx had quotes, so every Windows ifx CI job from the F15 fix up to Phase 1 passed without compiling anything (F8 again). The Phase 1 interop step caught it, because it needs the example programs to exist. | The quotes are gone, so the pixi environment path must not contain spaces. Windows ifx was therefore first really built and tested in Phase 1. Any CI step that only checks fpm's exit status can pass vacuously; the interop and ABI steps are the ones that notice a missing build. |
 | F20 | fpm 0.14 compiles every C file as `<cc> -c <src> <flags> -o <obj>`, with no MSVC branch (`tool_command` in `src/fpm_compiler.F90`). MSVC `cl` names objects with `/Fo`; it reads `-o` as the deprecated executable-name option, which does nothing under `/c`. So `cl` wrote `sf_shim.obj` to its default location, fpm reported the file done, and archiving failed: `src_sf_shim.c.o: No such file or directory`. | Windows ifx uses `clang-cl` (conda-forge `clang`), which honours `-o` for objects and reads `/D` as a define. A bug report for fpm was drafted. |
+| F21 | ifx takes Unix-style options on Linux and MSVC-style options on Windows. With the single `strict.ifx.flags`, Windows ifx read `-stand f18` and `-check all` as a switch plus a file name (`f18`, `all`) and rejected `-g` as ambiguous, so `test-dev` failed. It had never really run before, because of F19. | The `strict` feature has `strict.linux.ifx` and `strict.windows.ifx` variants and no base `strict.ifx`: fpm concatenates the flags of every variant that matches. Windows uses `/stand:f18 /warn:all /check:all /traceback /Z7 /Od`, the same spellings fpm uses for its own Windows debug profile. `nouninit` is left out on Windows, where ifx has no uninitialized-variable checking. |
 
 ---
 
@@ -477,7 +478,7 @@ Usage: `pixi run test` (gfortran), `pixi run -e ifx test`.
 - **The `platform` feature** defines `SF_LINUX`, `SF_MACOS`, `SF_FREEBSD` or `SF_WINDOWS`, links `ws2_32` on Windows, and adds `--realloc-lhs-arrays` for LFortran (needed for standard reallocation on assignment). It is in the `default` profile, so it applies with no flags, including when socket-fortran is a **dependency** of another fpm project (verified in Phase 0).
 - **The `strict` feature** holds per-compiler warning and checking flags:
   - gfortran: `-std=f2018 -Wall -Wextra -Werror -fcheck=all …`, with `-Wno-maybe-uninitialized` (false positives in test-drive)
-  - ifx: `-stand f18 -warn all -check all,nouninit`
+  - ifx: `-stand f18 -warn all -check all,nouninit` on Linux; `/stand:f18 /warn:all /check:all` on Windows (F21)
   - flang: `-pedantic`
 - **The `dev` profile** is `platform` + `strict`.
 - **Caveat:** an explicit `--features X` replaces the default profile, so it must include `platform`.

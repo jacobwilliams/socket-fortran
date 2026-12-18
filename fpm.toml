@@ -37,7 +37,11 @@ platform.windows.build.link = ["ws2_32"]
 # Compiler flags needed for standard-conforming behaviour (F2003 reallocation on assignment).
 platform.lfortran.flags = "--realloc-lhs-arrays"
 strict.gfortran.flags = "-std=f2018 -Wall -Wextra -Wimplicit-interface -Wno-compare-reals -Wno-maybe-uninitialized -Werror -fcheck=all -fbacktrace -g -O0"
-strict.ifx.flags = "-stand f18 -warn all -check all,nouninit -traceback -g -O0"
+# ifx takes Unix-style options on Linux and MSVC-style options on Windows, where
+# `-stand f18` reads `f18` as a file name and `-g` is ambiguous (plan.md F21).
+# Flags from matching variants are concatenated, so there is no base `strict.ifx`.
+strict.linux.ifx.flags = "-stand f18 -warn all -check all,nouninit -traceback -g -O0"
+strict.windows.ifx.flags = "/stand:f18 /warn:all /check:all /traceback /Z7 /Od"
 strict.flang.flags = "-pedantic -g -O0"
 
 [profiles]
