@@ -60,9 +60,20 @@ FPM_FFLAGS = '-I%CONDA_PREFIX%\opt\compiler\include\intel64'
 fprettify = "*"
 ford = "*"
 
+# Line coverage (CI uploads it to Codecov).
+[feature.coverage.dependencies]
+gcovr = "*"
+
+[feature.coverage.tasks]
+# Debug build, instrumented (Fortran and the C shim); only src/ is reported.
+coverage-test = { cmd = "fpm test --profile debug --flag '--coverage' --c-flag '--coverage' --link-flag '--coverage'", description = "Run the tests (debug) with gcov instrumentation" }
+coverage-report = { cmd = "gcovr --root . --filter src/ --gcov-executable gcov --xml build/coverage.xml --print-summary", description = "Line coverage of src/ into build/coverage.xml" }
+coverage = { depends-on = ["coverage-test", "coverage-report"], description = "Instrumented tests, then build/coverage.xml" }
+
 [environments]
 default = ["gfortran", "dev"]
 ifx = ["ifx"]
+coverage = ["gfortran", "coverage"]
 
 # ---------------------------------------------------------------------------
 # Tasks. Select a compiler with the environment, e.g. `pixi run -e ifx test`.

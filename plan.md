@@ -624,7 +624,7 @@ CI covers 64-bit macOS, Linux and Windows only (decided 2026-12-17):
 | macos-latest (arm64) | ✅ | — |
 | windows-latest (x64) | ✅ | ✅ |
 
-Every cell builds the library and examples and runs the tests twice, with `test-dev` and with `test`. The gfortran cells also run `abi-check`. Not in CI: Linux aarch64, FreeBSD, ifx on Linux, flang and LFortran. The FreeBSD table, the Linux `ifx` environment and the fpm flags for flang and LFortran stay, but nothing checks them automatically. `fmt-check`, `doc-lint` and `docs` run once, in a separate `lint` job on Linux.
+Every cell builds the library and examples and runs the tests twice, with `test-dev` and with `test`. The gfortran cells also run `abi-check`. Not in CI: Linux aarch64, FreeBSD, ifx on Linux, flang and LFortran. The FreeBSD table, the Linux `ifx` environment and the fpm flags for flang and LFortran stay, but nothing checks them automatically. `fmt-check`, `doc-lint` and `docs` run once, in a separate `lint` job on Linux. A push to master also publishes the FORD output (`build/docs`) to the `gh-pages` branch, for GitHub Pages. The Linux gfortran cell also runs the tests in the `coverage` environment (a debug build with `--coverage`, Fortran and C) and uploads gcovr's report of `src/` to Codecov (`CODECOV_TOKEN` secret; an upload failure does not fail CI).
 
 ---
 

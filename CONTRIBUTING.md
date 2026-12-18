@@ -15,7 +15,9 @@ pixi run ci          # format check, doc lint, build (with examples), strict tes
 
 Other tasks: `build` (library and examples), `test`, `test-dev` (strict flags), `fmt`,
 `fmt-check`, `doc-lint`, `abi-check`, `interop`, `docs`. Choose a compiler with an
-environment: `pixi run -e ifx test` (Linux, Windows).
+environment: `pixi run -e ifx test` (Linux, Windows). Line coverage of `src/`:
+`pixi run -e coverage coverage` (instrumented debug tests, then `build/coverage.xml`
+and a summary).
 
 ## Rules (enforced in CI)
 
