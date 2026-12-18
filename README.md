@@ -4,12 +4,12 @@ A modern Fortran (F2018) library for network sockets on Linux, macOS, FreeBSD
 and Windows. The API is modeled on Python's
 [`socket`](https://docs.python.org/3/library/socket.html) module.
 
-> **Status: pre-alpha (Phase 4 of [the plan](plan.md)).** TCP, UDP and Unix
+> **Status: pre-alpha (Phase 5 of [the plan](plan.md)).** TCP, UDP and Unix
 > sockets work over IPv4 and IPv6, with host names resolved through
 > `getaddrinfo`. Sockets can be blocking, non-blocking or have a timeout, and
-> `selector_type` serves many sockets from one thread. Typed socket options
-> and multicast are supported. A buffered stream layer arrives later. The API
-> will change.
+> `selector_type` serves many sockets from one thread. Typed socket options,
+> multicast, a buffered stream (`read_line`, `read_exact`) and network
+> byte-order packing are supported. The API will change until 1.0.
 
 ## Example
 
@@ -42,10 +42,26 @@ The names follow Python's `socket` module: `bind`, `listen`, `accept`,
 Addresses are a `sockaddr_type`, or a host (name or numeric address) and a
 port.
 
+For line- or record-oriented protocols, `socket_stream_type` (Python's
+`socket.makefile`) buffers a connected socket, and `pack_network` /
+`unpack_network` (Python's `struct` with `"!"`) convert numbers to and from
+big-endian bytes:
+
+```fortran
+call create_connection(s, "localhost", 7003)
+call socket_stream(stream, s)             ! the stream now owns the socket
+call stream%write(pack_network(int(size(x), int32)))
+call stream%write(pack_network(x))        ! x is a real(real64) array
+call stream%flush()
+call stream%read_line(line, eof=eof)      ! or read_exact(bytes, n), read_until(data, delim)
+call stream%close()
+```
+
 See [example/](example/) for TCP and UDP echo servers and clients, an HTTP
 client, a `getaddrinfo` tool, a single-threaded chat server built on the
 selector, a tour of the timeout modes, a port checker, a multicast sender and
-receiver, and Unix-socket IPC:
+receiver, Unix-socket IPC, UDP broadcast discovery and a binary protocol for
+arrays of reals:
 
 ```sh
 fpm run --example tcp_echo_server -- 127.0.0.1 7000
@@ -59,6 +75,10 @@ fpm run --example multicast_receiver -- 239.255.43.21 7002
 fpm run --example multicast_sender -- 239.255.43.21 7002 3
 fpm run --example unix_socket_ipc -- server /tmp/demo.sock
 fpm run --example unix_socket_ipc -- client /tmp/demo.sock "hello"
+fpm run --example udp_broadcast_discovery -- server 7002
+fpm run --example udp_broadcast_discovery -- client 7002 1
+fpm run --example binary_protocol -- server 127.0.0.1 7003
+fpm run --example binary_protocol -- client 127.0.0.1 7003 5 1000
 ```
 
 A socket can block (the default), be non-blocking (`call s%setblocking(.false.)`)

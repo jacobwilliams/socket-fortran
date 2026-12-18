@@ -82,7 +82,8 @@ module sf_errors
     integer, parameter, public :: SF_EAI_SYSTEM = 48 !! name resolution: system error
     integer, parameter, public :: SF_EAI_OVERFLOW = 49 !! name resolution: argument buffer overflow
     integer, parameter, public :: SF_ENOENT = 50 !! no such file or directory (e.g. a Unix socket path)
-    integer, parameter, public :: SF_LAST_CODE = 50 !! highest portable error code
+    integer, parameter, public :: SF_EOF = 51 !! the peer closed the connection before the expected data arrived
+    integer, parameter, public :: SF_LAST_CODE = 51 !! highest portable error code
 
     ! error categories (err%kind)
     integer, parameter, public :: SF_KIND_NONE = 0 !! no error
@@ -91,6 +92,7 @@ module sf_errors
     integer, parameter, public :: SF_KIND_TIMEOUT = 3 !! the operation timed out
     integer, parameter, public :: SF_KIND_CLOSED = 4 !! the socket is not open
     integer, parameter, public :: SF_KIND_INVALID_ARG = 5 !! an argument was rejected before calling the OS
+    integer, parameter, public :: SF_KIND_EOF = 6 !! the stream ended early (`SF_EOF`)
 
     !> Short name of each portable code, without the `SF_` prefix (index = code).
     character(len=*), parameter :: CODE_NAMES(0:SF_LAST_CODE) = &
@@ -105,7 +107,7 @@ module sf_errors
                                     "ESOCKTNOSUPPORT", "ESHUTDOWN", "ENOTSUP", "EAI_AGAIN", "EAI_BADFLAGS", &
                                     "EAI_FAIL", "EAI_FAMILY", "EAI_MEMORY", "EAI_NONAME", "EAI_SERVICE", &
                                     "EAI_SOCKTYPE", "EAI_NODATA", "EAI_ADDRFAMILY", "EAI_SYSTEM", "EAI_OVERFLOW", &
-                                    "ENOENT"]
+                                    "ENOENT", "EOF"]
 
     !> Description of each portable code (index = code). The same text on every OS.
     character(len=*), parameter :: CODE_TEXTS(0:SF_LAST_CODE) = &
@@ -135,7 +137,7 @@ module sf_errors
                                     "Service not supported for socket type", "ai_socktype not supported", &
                                     "No address associated with hostname", "Address family for hostname not supported", &
                                     "System error", "Argument buffer overflow", &
-                                    "No such file or directory"]
+                                    "No such file or directory", "Unexpected end of stream"]
 
     !> OS error codes, in the same order as `PORTABLE_CODES`. Entries equal to
     !> `SF_UNSUPPORTED` do not exist on this OS and never match.
@@ -185,6 +187,7 @@ module sf_errors
         procedure :: is_timeout => error_is_timeout !! true if the operation timed out
         procedure :: is_would_block => error_is_would_block !! true if a non-blocking operation would block
         procedure :: is_closed => error_is_closed !! true if the socket was not open
+        procedure :: is_eof => error_is_eof !! true if the stream ended before the expected data
     end type socket_error_type
 
     public :: socket_error_name
@@ -233,6 +236,15 @@ contains
 
         closed = me%kind == SF_KIND_CLOSED
     end function error_is_closed
+
+    pure function error_is_eof(me) result(eof)
+        !! True if the peer closed the connection before the expected data
+        !! arrived, e.g. in the middle of `read_exact` on a `socket_stream_type`.
+        class(socket_error_type), intent(in) :: me !! the error status
+        logical :: eof !! true for `SF_KIND_EOF`
+
+        eof = me%kind == SF_KIND_EOF
+    end function error_is_eof
 
     pure function socket_error_name(code) result(name)
         !! The name of a portable error code, e.g. `"ECONNREFUSED"` for

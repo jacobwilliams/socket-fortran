@@ -5,7 +5,7 @@ module socket_fortran
     !! `use socket_fortran` gives access to the whole public API. The other
     !! `sf_*` modules are implementation details and may change.
 
-    use sf_kinds, only: dp
+    use sf_kinds, only: dp, int8, int16, int32, int64, real32, real64
     use sf_platform, only: SF_PLATFORM_NAME, SF_IS_WINDOWS, SF_UNSUPPORTED, &
                            AF_UNSPEC, AF_UNIX, AF_INET, AF_INET6, &
                            SOCK_STREAM, SOCK_DGRAM, SOCK_RAW, &
@@ -30,9 +30,8 @@ module socket_fortran
                          SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN, SF_ENOTSUP, SF_EAI_AGAIN, &
                          SF_EAI_BADFLAGS, SF_EAI_FAIL, SF_EAI_FAMILY, SF_EAI_MEMORY, SF_EAI_NONAME, &
                          SF_EAI_SERVICE, SF_EAI_SOCKTYPE, SF_EAI_NODATA, SF_EAI_ADDRFAMILY, SF_EAI_SYSTEM, &
-                         SF_EAI_OVERFLOW, SF_ENOENT, SF_LAST_CODE, SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, SF_KIND_TIMEOUT, &
-                         SF_KIND_CLOSED, &
-                         SF_KIND_INVALID_ARG
+                         SF_EAI_OVERFLOW, SF_ENOENT, SF_EOF, SF_LAST_CODE, SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, &
+                         SF_KIND_TIMEOUT, SF_KIND_CLOSED, SF_KIND_INVALID_ARG, SF_KIND_EOF
     use sf_sockaddr, only: sockaddr_type, make_sockaddr, make_unix_sockaddr, inet_pton, inet_ntop, htons, ntohs, htonl, ntohl
     use sf_socket, only: socket_type, socket, socket_init, socket_cleanup, SF_BLOCKING, getdefaulttimeout, &
                          setdefaulttimeout
@@ -41,13 +40,15 @@ module socket_fortran
                           remove_socket_file
     use sf_options, only: linger_type, make_ip_mreq, make_ipv6_mreq, if_nametoindex, if_indextoname
     use sf_selector, only: selector_type, selector_key_type, EVENT_READ, EVENT_WRITE
+    use sf_stream, only: socket_stream_type, socket_stream, STREAM_BUFFER_SIZE
+    use sf_bytes, only: pack_network, unpack_network
 
     implicit none
 
     private
 
     ! kinds
-    public :: dp
+    public :: dp, int8, int16, int32, int64, real32, real64
 
     ! platform constants
     public :: SF_PLATFORM_NAME, SF_IS_WINDOWS, SF_UNSUPPORTED
@@ -76,8 +77,8 @@ module socket_fortran
     public :: SF_EPROTOTYPE, SF_ESOCKTNOSUPPORT, SF_ESHUTDOWN, SF_ENOTSUP
     public :: SF_EAI_AGAIN, SF_EAI_BADFLAGS, SF_EAI_FAIL, SF_EAI_FAMILY, SF_EAI_MEMORY, SF_EAI_NONAME
     public :: SF_EAI_SERVICE, SF_EAI_SOCKTYPE, SF_EAI_NODATA, SF_EAI_ADDRFAMILY, SF_EAI_SYSTEM, SF_EAI_OVERFLOW
-    public :: SF_ENOENT, SF_LAST_CODE
-    public :: SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, SF_KIND_TIMEOUT, SF_KIND_CLOSED, SF_KIND_INVALID_ARG
+    public :: SF_ENOENT, SF_EOF, SF_LAST_CODE
+    public :: SF_KIND_NONE, SF_KIND_OS, SF_KIND_GAI, SF_KIND_TIMEOUT, SF_KIND_CLOSED, SF_KIND_INVALID_ARG, SF_KIND_EOF
 
     ! addresses
     public :: sockaddr_type, make_sockaddr, make_unix_sockaddr, inet_pton, inet_ntop, htons, ntohs, htonl, ntohl
@@ -96,5 +97,9 @@ module socket_fortran
 
     ! I/O multiplexing
     public :: selector_type, selector_key_type, EVENT_READ, EVENT_WRITE
+
+    ! buffered streams and binary data
+    public :: socket_stream_type, socket_stream, STREAM_BUFFER_SIZE
+    public :: pack_network, unpack_network
 
 end module socket_fortran

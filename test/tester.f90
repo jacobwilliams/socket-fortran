@@ -17,6 +17,7 @@ program tester
     use test_options, only: collect_options
     use test_unix, only: collect_unix
     use test_multicast, only: collect_multicast
+    use test_stream, only: collect_stream
 
     implicit none
 
@@ -41,7 +42,8 @@ program tester
                  new_testsuite("socketpair", collect_socketpair), &
                  new_testsuite("options", collect_options), &
                  new_testsuite("unix", collect_unix), &
-                 new_testsuite("multicast", collect_multicast) &
+                 new_testsuite("multicast", collect_multicast), &
+                 new_testsuite("stream", collect_stream) &
                  ]
 
     do is = 1, size(testsuites)

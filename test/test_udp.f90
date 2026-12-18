@@ -26,7 +26,8 @@ contains
                     new_unittest("connected_udp", test_connected_udp), &
                     new_unittest("empty_datagram", test_empty_datagram), &
                     new_unittest("truncated_datagram", test_truncated_datagram), &
-                    new_unittest("ipv6_datagram", test_ipv6_datagram) &
+                    new_unittest("ipv6_datagram", test_ipv6_datagram), &
+                    new_unittest("broadcast", test_broadcast) &
                     ]
     end subroutine collect_udp
 
@@ -229,5 +230,36 @@ contains
         call a%close()
         call b%close()
     end subroutine test_ipv6_datagram
+
+    subroutine test_broadcast(error)
+        !! Sending to `"<broadcast>"` (255.255.255.255) is refused with
+        !! `SF_EACCES` until `SO_BROADCAST` is set, then accepted. Delivery is
+        !! not checked: whether a host hears its own broadcast depends on the
+        !! OS and the network. Skipped if the machine has no network that
+        !! broadcasts can go out on.
+        type(error_type), allocatable, intent(out) :: error !! test failure, if any
+
+        type(socket_type) :: s
+        type(socket_error_type) :: err
+
+        call socket(s, AF_INET, SOCK_DGRAM)
+        call s%sendto("ping", "<broadcast>", 9, err=err)
+        call check(error, err%code, SF_EACCES, "broadcast without SO_BROADCAST: "//error_text(err))
+        if (allocated(error)) then
+            call s%close()
+            return
+        end if
+        call s%setsockopt(SOL_SOCKET, SO_BROADCAST, .true.)
+        call s%sendto("ping", "<broadcast>", 9, err=err)
+        call s%close()
+        if (.not. err%ok()) then
+            if (err%code == SF_ENETUNREACH .or. err%code == SF_EHOSTUNREACH .or. err%code == SF_ENETDOWN &
+                .or. err%code == SF_EADDRNOTAVAIL) then
+                call skip_test(error, "no network for broadcasts: "//error_text(err))
+                return
+            end if
+        end if
+        call check(error, err%ok(), "broadcast with SO_BROADCAST: "//error_text(err))
+    end subroutine test_broadcast
 
 end module test_udp

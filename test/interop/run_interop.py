@@ -8,7 +8,9 @@ Fortran example on one end and Python on the other, over loopback:
 
   * TCP echo: Fortran server + Python client, Python server + Fortran client
   * UDP echo: Fortran server + Python client, Python server + Fortran client
-  * HTTP: the Fortran `http_get` example against Python's `http.server`
+  * HTTP: the Fortran `http_get` example against Python's `http.server`, and
+    against a raw Python server that sends a chunked body, or a body that
+    ends when the connection closes, in small pieces
   * the same over IPv6 (::1), if this machine supports it
   * name resolution: the Fortran `resolve` example against
     `socket.getaddrinfo("localhost", None)`
@@ -16,6 +18,10 @@ Fortran example on one end and Python on the other, over loopback:
   * Unix sockets (where Python has AF_UNIX): `unix_socket_ipc` both ways
   * multicast over loopback (where Python can do it): the Fortran receiver
     and sender against a Python sender and receiver
+  * binary records (`binary_protocol`): length-prefixed big-endian doubles,
+    packed with `struct`, both ways, to check byte order and framing
+  * UDP discovery (`udp_broadcast_discovery`), both ways, sent to 127.0.0.1
+    (broadcast delivery depends on the runner's network)
 
 Builds the examples with `fpm build` first. Exits with status 1 if any case
 fails.
@@ -29,6 +35,7 @@ import os
 import pathlib
 import re
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -44,6 +51,9 @@ RESOLVE_RE = re.compile(r"^(IPv4|IPv6)\s+(\S+)\s+(\S+)$")
 CHAT_CLIENTS = 200
 MULTICAST_GROUP = "239.255.43.21"
 UNIX_LISTENING_RE = re.compile(r"listening on (.+?)\s*$")
+BINARY_RECORDS = [[1.5, -2.25, 1024.0, 0.125], [], [-0.5], [2.0**-1000, -(2.0**1000), 3.0]]
+BINARY_REPLY_RE = re.compile(r"n=(\d+) sum=\s*(\S+) min=\s*(\S+) max=\s*(\S+)$")
+DISCOVER = b"SF-DISCOVER"
 
 
 def example(name: str) -> pathlib.Path:
@@ -59,6 +69,19 @@ def start_server(name: str, host: str, clients: int = 1) -> tuple[subprocess.Pop
     """Start a Fortran server that exits after `clients` clients; return it and its port."""
     proc = subprocess.Popen([str(example(name)), host, "0", str(clients)], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True)
+    assert proc.stdout is not None
+    line = proc.stdout.readline()
+    match = LISTENING_RE.search(line)
+    if not match:
+        proc.kill()
+        raise RuntimeError(f"{name} did not report its address; it printed: {line!r}")
+    return proc, int(match.group(2))
+
+
+def start_process(args: list[str], name: str) -> tuple[subprocess.Popen[str], int]:
+    """Start a Fortran example with `args`; return it and the port from its `listening on` line."""
+    proc = subprocess.Popen([str(example(name)), *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True)
     assert proc.stdout is not None
     line = proc.stdout.readline()
     match = LISTENING_RE.search(line)
@@ -190,6 +213,55 @@ def http_python_server(family: int, host: str) -> None:
         raise AssertionError(f"unexpected status line: {status!r}")
     if not response.rstrip("\r\n").endswith(HTTP_BODY.rstrip("\n")):
         raise AssertionError(f"body missing from the response: {response!r}")
+
+
+def http_raw_server(response: bytes, host: str = "127.0.0.1") -> str:
+    """Serve one raw HTTP `response` in 7-byte pieces to the Fortran http_get; return its output."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.settimeout(TIMEOUT)
+        listener.bind((host, 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+
+        def serve() -> None:
+            conn, _ = listener.accept()
+            with conn:
+                conn.settimeout(TIMEOUT)
+                request = b""
+                while b"\r\n\r\n" not in request:
+                    chunk = conn.recv(4096)
+                    if not chunk:
+                        return
+                    request += chunk
+                conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                for i in range(0, len(response), 7):
+                    conn.sendall(response[i:i + 7])
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        output = run_example("http_get", [host, str(port), "/raw"])
+        thread.join(TIMEOUT)
+    return output
+
+
+def http_chunked(family: int, host: str) -> None:
+    """Fortran http_get reads a chunked body with a chunk extension and a trailer."""
+    del family
+    response = (b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nTransfer-Encoding: chunked\r\n\r\n"
+                b"5\r\nHello\r\n7;note=x\r\n, world\r\n1a\r\n from a chunked response\r\n\r\n"
+                b"0\r\nX-Trailer: done\r\n\r\n")
+    output = http_raw_server(response, host)
+    if not output.rstrip("\r\n").endswith("Hello, world from a chunked response\r\n".rstrip("\r\n")):
+        raise AssertionError(f"chunked body not reassembled: {output!r}")
+
+
+def http_until_close(family: int, host: str) -> None:
+    """Fortran http_get reads a body that ends when the server closes the connection."""
+    del family
+    body = "no Content-Length here\n" * 50
+    output = http_raw_server(b"HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\n\r\n" + body.encode(), host)
+    if not output.rstrip("\n").endswith(body.rstrip("\n")):
+        raise AssertionError(f"body missing: {output[-200:]!r}")
 
 
 def resolve_localhost(family: int, host: str) -> None:
@@ -383,6 +455,114 @@ def multicast_python_receiver(family: int, host: str) -> None:
         raise AssertionError(f"multicast mismatch: {data!r}")
 
 
+def pack_record(values: list[float]) -> bytes:
+    """A binary_protocol record: big-endian int32 count, then big-endian doubles."""
+    return struct.pack("!i", len(values)) + struct.pack(f"!{len(values)}d", *values)
+
+
+def recv_exactly(conn: socket.socket, n: int) -> bytes:
+    """Receive exactly `n` bytes, or fewer if the peer closes first."""
+    data = b""
+    while len(data) < n:
+        chunk = conn.recv(n - len(data))
+        if not chunk:
+            break
+        data += chunk
+    return data
+
+
+def statistics(values: list[float]) -> list[float]:
+    """The binary_protocol server's reply: sum, minimum and maximum (zeros if empty)."""
+    return [sum(values), min(values), max(values)] if values else [0.0, 0.0, 0.0]
+
+
+def binary_fortran_server(family: int, host: str) -> None:
+    """Fortran binary_protocol server, Python client sending pipelined records."""
+    proc, port = start_process(["server", host, "0", "1"], "binary_protocol")
+    with socket.create_connection((host, port), timeout=TIMEOUT) as s:
+        s.sendall(b"".join(pack_record(values) for values in BINARY_RECORDS))
+        s.shutdown(socket.SHUT_WR)
+        for values in BINARY_RECORDS:
+            (count,) = struct.unpack("!i", recv_exactly(s, 4))
+            if count != 3:
+                raise AssertionError(f"reply has {count} values, expected 3")
+            reply = list(struct.unpack("!3d", recv_exactly(s, 24)))
+            if reply != statistics(values):
+                raise AssertionError(f"reply {reply} for {values}, expected {statistics(values)}")
+        if s.recv(1) != b"":
+            raise AssertionError("extra data after the replies")
+    finish(proc, "binary_protocol")
+
+
+def binary_python_server(family: int, host: str) -> None:
+    """Python server answering binary_protocol records, Fortran client."""
+    counts = [4, 0, 7]
+    with socket.socket(family, socket.SOCK_STREAM) as listener:
+        listener.settimeout(TIMEOUT)
+        listener.bind((host, 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+
+        def serve() -> None:
+            conn, _ = listener.accept()
+            with conn:
+                conn.settimeout(TIMEOUT)
+                while header := recv_exactly(conn, 4):
+                    (count,) = struct.unpack("!i", header)
+                    values = list(struct.unpack(f"!{count}d", recv_exactly(conn, 8 * count)))
+                    conn.sendall(pack_record(statistics(values)))
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        output = run_example("binary_protocol", ["client", host, str(port), *map(str, counts)])
+        thread.join(TIMEOUT)
+    lines = output.splitlines()
+    if len(lines) != len(counts):
+        raise AssertionError(f"expected {len(counts)} reply lines, got: {output!r}")
+    for count, line in zip(counts, lines):
+        match = BINARY_REPLY_RE.match(line.strip())
+        if not match or int(match.group(1)) != count:
+            raise AssertionError(f"unexpected reply line {line!r}")
+        got = [float(match.group(i)) for i in (2, 3, 4)]
+        expected = statistics([-1.0 + 0.25 * j for j in range(count)])
+        if got != expected:
+            raise AssertionError(f"n={count}: got {got}, expected {expected}")
+
+
+def discovery_fortran_server(family: int, host: str) -> None:
+    """Fortran udp_broadcast_discovery server, Python client."""
+    del family, host
+    proc, port = start_process(["server", "0", "1", "fortran-server"], "udp_broadcast_discovery")
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(TIMEOUT)
+        s.sendto(DISCOVER, ("127.0.0.1", port))
+        reply, _ = s.recvfrom(2048)
+    finish(proc, "udp_broadcast_discovery")
+    if reply != b"SF-HERE fortran-server":
+        raise AssertionError(f"unexpected reply {reply!r}")
+
+
+def discovery_python_server(family: int, host: str) -> None:
+    """Python discovery responder, Fortran udp_broadcast_discovery client."""
+    del family, host
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+        server.settimeout(TIMEOUT)
+        server.bind(("127.0.0.1", 0))
+        port = server.getsockname()[1]
+
+        def serve() -> None:
+            data, sender = server.recvfrom(2048)
+            if data == DISCOVER:
+                server.sendto(b"SF-HERE python-server", sender)
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        output = run_example("udp_broadcast_discovery", ["client", str(port), "2", "127.0.0.1"])
+        thread.join(TIMEOUT)
+    if f"reply from 127.0.0.1:{port}: python-server" not in output or "1 server(s) found" not in output:
+        raise AssertionError(f"unexpected output: {output!r}")
+
+
 def ipv6_available() -> bool:
     """True if Python can bind a socket to the IPv6 loopback address."""
     if not socket.has_ipv6:
@@ -412,9 +592,17 @@ def main() -> int:
             (f"UDP {label}: Fortran server, Python client", udp_fortran_server, family, host),
             (f"UDP {label}: Python server, Fortran client", udp_python_server, family, host),
             (f"HTTP {label}: Python http.server, Fortran http_get", http_python_server, family, host),
+            (f"Binary {label}: Fortran server, Python client", binary_fortran_server, family, host),
+            (f"Binary {label}: Python server, Fortran client", binary_python_server, family, host),
         ]
     cases.append(("Resolve: Fortran resolve vs Python getaddrinfo (localhost)", resolve_localhost,
                   socket.AF_UNSPEC, "localhost"))
+    cases += [
+        ("HTTP IPv4: raw Python server, chunked body", http_chunked, socket.AF_INET, "127.0.0.1"),
+        ("HTTP IPv4: raw Python server, body until close", http_until_close, socket.AF_INET, "127.0.0.1"),
+        ("Discovery IPv4: Fortran server, Python client", discovery_fortran_server, socket.AF_INET, ""),
+        ("Discovery IPv4: Python server, Fortran client", discovery_python_server, socket.AF_INET, ""),
+    ]
     cases.append((f"Chat IPv4: Fortran selector_chat_server, {CHAT_CLIENTS} Python clients", chat_clients,
                   socket.AF_INET, "127.0.0.1"))
     if hasattr(socket, "AF_UNIX"):

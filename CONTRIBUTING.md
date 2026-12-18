@@ -77,9 +77,15 @@ Linux) is still checked.
   buffers and then fill them; don't build them with `repeat` or other
   array-valued expressions, which ifx evaluates on the 1 MiB Windows stack.
   Don't assume one large `send` blocks: Windows may accept all of it.
+  Stream tests use small buffers (2 to 16 bytes) so data arrives in pieces.
+- `test/check_error_stop.f90`: a second test program, for the default error
+  path. It runs itself with the argument `child`, where a call without `err`
+  must stop the program, and checks the exit status and message.
 - `test/interop/run_interop.py` (`pixi run interop`): runs the echo examples
   against Python's `socket` module, in both directions, over TCP and UDP;
   `http_get` against Python's `http.server`; `resolve localhost` against
   `socket.getaddrinfo`; `selector_chat_server` with 200 Python clients;
-  `unix_socket_ipc` both ways (where Python has `AF_UNIX`); and the multicast
-  examples over loopback.
+  `unix_socket_ipc` both ways (where Python has `AF_UNIX`); the multicast
+  examples over loopback; `binary_protocol` against records packed with
+  `struct`; `http_get` against chunked and close-delimited bodies; and
+  `udp_broadcast_discovery` both ways.
