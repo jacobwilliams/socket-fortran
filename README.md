@@ -362,6 +362,8 @@ example against Python's own `socket` module, in both directions. See
 
 BSD-3-Clause. See [LICENSE](LICENSE).
 
-## Other projects
+## Related/Similar Fortran projects
 
- * [http-client](https://github.com/fortran-lang/http-client) -- http-client offers a user-friendly, high-level API to make HTTP requests in Fortran.
+ * [http-client](https://github.com/fortran-lang/http-client): A user-friendly, high-level API to make HTTP requests in Fortran
+ * [fsocket](https://github.com/trifling/fsocket): A Fortran interface to POSIX stream sockets
+ * [fortran-curl](https://github.com/interkosmos/fortran-curl): Fortran 2008 interface bindings to libcurl
