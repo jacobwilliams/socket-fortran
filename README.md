@@ -4,11 +4,12 @@ A modern Fortran (F2018) library for network sockets on Linux, macOS, FreeBSD
 and Windows. The API is modeled on Python's
 [`socket`](https://docs.python.org/3/library/socket.html) module.
 
-> **Status: pre-alpha (Phase 0 of [the plan](plan.md)).** The build, CI and
-> platform layer are in place, and sockets can be created and closed. Binding,
-> connecting and I/O arrive in Phase 1. The API will change.
+> **Status: pre-alpha (Phase 1 of [the plan](plan.md)).** Blocking TCP and UDP
+> sockets work over IPv4 and IPv6 with numeric addresses. Name resolution
+> (`getaddrinfo`), timeouts and the selector arrive in later phases. The API
+> will change.
 
-## Example (target API)
+## Example
 
 ```fortran
 program echo_client
@@ -16,12 +17,30 @@ program echo_client
     implicit none
     type(socket_type) :: s
     type(socket_error_type) :: err
+    character(len=:), allocatable :: reply
 
-    call socket(s, AF_INET, SOCK_STREAM, err=err)
+    call socket(s, AF_INET, SOCK_STREAM)
+    call s%connect("127.0.0.1", 7000, err)
     if (.not. err%ok()) error stop err%message
-    ! Phase 1: call s%connect("localhost", 7000); call s%sendall("hello")
+    call s%sendall("hello")
+    call s%recv(reply, 1024)
+    print "(a)", reply
     call s%close()
 end program echo_client
+```
+
+The names follow Python's `socket` module: `bind`, `listen`, `accept`,
+`connect`, `connect_ex`, `send`, `sendall`, `sendto`, `recv`, `recv_into`,
+`recvfrom`, `recvfrom_into`, `shutdown`, `getsockname`, `getpeername`,
+`inet_pton`, `inet_ntop`, `htons` and so on. Data can be a character string or
+an `integer(int8)` array. Addresses are a `sockaddr_type`, or a numeric host
+and a port.
+
+See [example/](example/) for TCP and UDP echo servers and clients:
+
+```sh
+fpm run --example tcp_echo_server -- 127.0.0.1 7000
+fpm run --example tcp_echo_client -- 127.0.0.1 7000 "hello"
 ```
 
 Every procedure that can fail takes an optional `err` argument. If you leave it
@@ -58,6 +77,7 @@ All tools come from [pixi](https://pixi.sh):
 ```sh
 pixi run test            # build and run the tests with gfortran
 pixi run -e ifx test     # ... with Intel ifx   (Linux, Windows)
+pixi run interop         # the examples against Python's socket module
 pixi run ci              # everything CI runs for the default environment
 pixi run docs            # API documentation in build/docs
 ```

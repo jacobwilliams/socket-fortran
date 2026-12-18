@@ -65,6 +65,14 @@ These came from short experiments run before writing this plan. They drive sever
 | F14 | fpm 0.14 cannot combine a top-level `[build]` table with a feature variant that sets `build` (here `platform.windows.build.link`): it fails with "build configuration can only be specified in one feature variant". Found by the first Windows CI run; reproduced on macOS with a dummy `platform.macos.build.link`. | `fpm.toml` has no top-level `[build]` table. fpm's defaults (auto-discovered tests and examples) are what we want. Any future `build` setting must go in a feature, not at the top level. |
 | F15 | The first Windows ifx CI run found two problems. (a) fpm formats the package's macros for the Fortran compiler and also passes them to the C compiler, so with ifx on Windows conda's `clang` got `/DSF_WINDOWS` and read it as a file name. (b) ifx could not find its intrinsic modules (`iso_c_binding`): the conda ifx activation adds their folder to `FFLAGS`, but fpm reads only `FPM_FFLAGS`. | In the `ifx` win-64 environment: `FPM_CC = "cl"` (MSVC, decided 2026-12-17), which accepts `/D`, `-c` and `-I`. fpm names the object file with `-o`, which cl deprecates in favor of `/Fo`, but it works. Also `FPM_FFLAGS` adds `-I"%CONDA_PREFIX%\opt\compiler\include\intel64"`. Confirmed by the Windows ifx CI job (2026-12-17). |
 
+### Found during Phase 1 (2026-12-17)
+
+| # | Finding | Consequence |
+|---|---------|-------------|
+| F16 | Fortran names are case-insensitive, so a dummy argument `os_codes` silently hides a module constant `OS_CODES`. `os_codes = OS_CODES` then copied an unallocated array onto itself and crashed (SIGBUS). gfortran gave no warning, even with `-Wall -Wextra`. | Dummy arguments and locals must not reuse the name of a module entity in any letter case (CONTRIBUTING.md). |
+| F17 | macOS headers do define `MSG_NOSIGNAL` (0x80000), but `SO_NOSIGPIPE` is the documented way to suppress `SIGPIPE` there. | macOS uses `SO_NOSIGPIPE` on every new socket; Linux and FreeBSD add `MSG_NOSIGNAL` to every send (`SF_SEND_FLAGS` in the platform tables). FreeBSD sets both. |
+| F18 | `SOMAXCONN` differs between glibc versions (128 in the conda sysroot's glibc 2.28, 4096 in newer ones), so a fixed table value would fail `abi-check` on some machines. | `SOMAXCONN` is not exported. `listen()` without a backlog uses 128, like Python's `min(SOMAXCONN, 128)`. |
+
 ---
 
 ## 3. "Pure Fortran" and the C budget
@@ -116,9 +124,9 @@ Every item here lives in `sf_platform` or the `platform/*.inc` tables. Nothing a
 | `addrinfo` field order | `addrlen, addr, canonname` | `addrlen, canonname, addr` | `size_t addrlen, canonname, addr` | Three `bind(c)` type definitions, one chosen by preprocessor |
 | Socket handle | `int` | `int` | `SOCKET` = `uintptr_t` | `integer(sock_handle_kind)` (`c_int` or `c_intptr_t`). `fileno()` returns `int64` publicly. |
 | Error source | `errno` | `errno` | `WSAGetLastError()` | `sf_last_error()` maps it to a **portable error enum** (§6.3) and keeps the raw code |
-| Error text | `strerror` | `strerror` | `FormatMessageA` | Same wrapper on every OS. `gai_strerror` is an inline header function on Windows, so the library carries its own EAI message table. |
+| Error text | `strerror` | `strerror` | `FormatMessageA` | Not used: the library has its own text for each portable code, the same on every OS (Phase 1). It also carries its own EAI message table, since `gai_strerror` is an inline header function on Windows. |
 | Non-blocking toggle | `fcntl` (shim) | `fcntl` (shim) | `ioctlsocket(FIONBIO)` | `set_os_blocking(handle, flag)` |
-| Close-on-exec / inheritance | `SOCK_CLOEXEC` | `SOCK_CLOEXEC` (FreeBSD); `fcntl FD_CLOEXEC` (macOS) | `SetHandleInformation(…INHERIT, 0)` | Sockets are non-inheritable by default, matching Python (PEP 446) |
+| Close-on-exec / inheritance | `fcntl FD_CLOEXEC` | `fcntl FD_CLOEXEC` | `SetHandleInformation(…INHERIT, 0)` | Set right after `socket` and `accept`, so sockets are non-inheritable by default, matching Python (PEP 446) |
 | `SIGPIPE` on writes to a closed peer | `MSG_NOSIGNAL` on every send | `SO_NOSIGPIPE` at creation (macOS); `MSG_NOSIGNAL` (FreeBSD) | n/a | Applied internally; a closed peer is reported as `SF_EPIPE`, never kills the process |
 | `poll` | `pollfd{int,short,short}`, `nfds_t=ulong`, `POLLIN=1` | `nfds_t=uint`, `POLLIN=1` | `WSAPoll`, `fd` is 64-bit, `POLLIN=0x300`, rejects `POLLPRI` | Per-OS `pollfd` type and constants. The selector maps portable `EVENT_READ`/`EVENT_WRITE` to them. |
 | `struct linger` | `int, int` | `int, int` | `u_short, u_short` | Per-OS type |
@@ -153,7 +161,7 @@ src/
     windows.inc
   sf_c_api.F90             [cpp] raw bind(c) interfaces: socket, bind, … (POSIX vs Winsock)
   sf_shim.c                the C budget (§3); empty on Windows
-  sf_cstrings.f90          Fortran <-> NUL-terminated C string helpers
+  sf_cstrings.f90          Fortran <-> NUL-terminated C string helpers (Phase 2)
   sf_errors.f90            socket_error_type, portable error codes, errno/WSA mapping, messages
   sf_sockaddr.f90          sockaddr_type: IPv4/IPv6/Unix encode/decode, parse, format, compare
   sf_resolver.f90          getaddrinfo/getnameinfo/gethostname/getfqdn, addrinfo_type
@@ -329,7 +337,7 @@ The names match Python where possible, so Python's documentation and the large b
 | `s.recvfrom_into(buf)` | `call s%recvfrom_into(buf, nbytes, addr)` | |
 | `s.shutdown(how)` | `call s%shutdown(SHUT_RD/SHUT_WR/SHUT_RDWR)` | |
 | `s.close()` / `s.detach()` / `s.fileno()` | `call s%close()` / `fd = s%detach()` / `fd = s%fileno()` | |
-| `s.getsockname()` / `getpeername()` | `addr = s%getsockname()` / `s%getpeername()` | |
+| `s.getsockname()` / `getpeername()` | `call s%getsockname(addr)` / `call s%getpeername(addr)` | subroutines, so they can take `err` |
 | `s.settimeout(t)` / `gettimeout()` | `call s%settimeout(5.0_dp)` / `t = s%gettimeout()` | `SF_BLOCKING` (−1) means None |
 | `s.setblocking(flag)` / `getblocking()` | same names | |
 | `s.setsockopt(level, opt, value)` | `call s%setsockopt(SOL_SOCKET, SO_REUSEADDR, .true.)` | generic over logical, integer, `linger_type` and bytes |
@@ -542,8 +550,8 @@ This catches a wrong constant on any OS the moment that OS's CI runs. The tool c
 
 All examples are built in CI.
 
-1. `tcp_echo_server` and `tcp_echo_client`
-2. `udp_echo` and `udp_broadcast_discovery`
+1. `tcp_echo_server` and `tcp_echo_client` (Phase 1)
+2. `udp_echo_server` and `udp_echo_client` (Phase 1), `udp_broadcast_discovery`
 3. `multicast_sender` and `multicast_receiver`
 4. `selector_chat_server`: many clients on one thread
 5. `http_get`: plain HTTP/1.1 over `socket_stream_type`; shows `read_line` and `create_connection`
@@ -561,7 +569,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 0: foundations and prototypes
 
-**Status (2026-12-16):** done locally on macOS arm64. `pixi run ci` passes with gfortran, and `pixi run -e lfortran test` passes. The Linux and Windows CI cells have not been checked yet.
+**Status (2026-12-17): done.** Every CI job passes (Linux and macOS with gfortran; Windows with gfortran and ifx). LFortran also passed locally on macOS.
 
 - [x] Repo housekeeping:
   - `LICENSE` heading fixed
@@ -583,18 +591,30 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
   - FORD config `docs/ford.md`
   - `.github/workflows/ci.yml`
 - **Prototypes:**
-  1. [~] fpm `include-dir` with `.inc` files: works with gfortran and LFortran on macOS. Linux and Windows (gfortran, ifx) are pending CI.
+  1. [x] fpm `include-dir` with `.inc` files: works with gfortran (all three OSes), ifx (Windows) and LFortran (macOS).
   2. [x] A dependency's `default` profile applies downstream (F13).
-  3. [~] `FPM_CC` per compiler: gcc with gfortran and LFortran works on macOS. ifx with MSVC `cl` on Windows works in CI (F15).
-  4. [ ] `ws2_32` linking with gfortran (MinGW) and ifx (MSVC): pending Windows CI.
-- **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket. Remaining: fix whatever the Linux and Windows cells report.
+  3. [x] `FPM_CC` per compiler: gcc with gfortran; MSVC `cl` with ifx on Windows (F15).
+  4. [x] `ws2_32` linking with gfortran (MinGW) and ifx (MSVC).
+- **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket.
 
 ### Phase 1: core sockets, addresses and errors
 
-- `sf_errors` (portable codes and tables for all four OSes), `sf_cstrings`.
-- `sf_sockaddr` (IPv4/IPv6 encode, decode and format; `inet_pton`/`ntop`).
-- `sf_socket` in blocking mode: `socket`, `bind`, `listen`, `accept`, `connect`, `connect_ex`, `send`, `sendall`, `recv`, `recv_into`, `sendto`, `recvfrom`, `shutdown`, `close`, `getsockname`, `getpeername`. Also SIGPIPE suppression, EINTR retry, close-on-exec, and lazy `WSAStartup`.
-- Tests: `sockaddr`, `inet`, `tcp` (blocking subset), `udp`, `errors`. ABI check covers all constants used.
+**Status (2026-12-17):** done locally on macOS arm64. `pixi run ci` passes: 48 tests (strict and default flags), 77 constants match the headers, and all 8 Python interop cases pass (TCP and UDP, IPv4 and IPv6, Fortran on each end). The Linux and Windows CI jobs have not run yet.
+
+- [x] `sf_errors`: 37 portable codes, each with a name and a description; table-driven mapping from 35 OS codes (`OS_E*` in every platform table); messages like `connect to 127.0.0.1:9: Connection refused (ECONNREFUSED)`; predicates `is_timeout`, `is_would_block`, `is_closed`.
+- [x] `sf_sockaddr`: `sockaddr_type` (IPv4/IPv6 encode, decode, `to_string`, `==`), `make_sockaddr` (numeric hosts, `%scope`, flowinfo), `inet_pton`/`inet_ntop` (RFC 5952 output), `htons`/`ntohs`/`htonl`/`ntohl`.
+- [x] `sf_socket` in blocking mode: `bind`, `listen`, `accept`, `connect`, `connect_ex`, `send`, `sendall`, `sendto`, `recv`, `recv_into`, `recvfrom`, `recvfrom_into`, `shutdown`, `getsockname`, `getpeername`, `detach`, `get_inheritable`/`set_inheritable`, integer `getsockopt`/`setsockopt`, `socket_init`/`socket_cleanup`. Every data operation has `character` and `int8` specifics; `bind`, `connect` and `sendto` also take a numeric host and a port.
+- [x] Policies in `sf_c_api`: `EINTR` retry, non-inheritable sockets (`FD_CLOEXEC` / `HANDLE_FLAG_INHERIT`, set right after `socket` and `accept`), `SIGPIPE` suppression (F17), lazy `WSAStartup`.
+- [x] Tests: `errors`, `sockaddr`, `inet`, `tcp`, `udp` suites (39 new tests; IPv6 tests skip when `::1` is unavailable).
+- [x] ABI check: every constant used, plus `sockaddr_in`/`sockaddr_in6`/`sockaddr_storage` sizes and field offsets and the BSD length byte. Checked by planting a wrong offset.
+- [x] Examples `tcp_echo_server`, `tcp_echo_client`, `udp_echo_server`, `udp_echo_client`; Python interop (`pixi run interop`, also in CI).
+- **Changes from the original plan:**
+  - Error text comes from the library's own table, not `strerror`/`FormatMessageA`. The messages are the same on every OS, need no C-string handling, and are testable.
+  - `sf_cstrings` moves to Phase 2, where `getaddrinfo` first needs it.
+  - Close-on-exec is set with `fcntl` right after `socket`/`accept` on every POSIX OS, not with `SOCK_CLOEXEC`. That is one code path instead of three; the only cost is a race with a concurrent `fork`+`exec` in another thread.
+  - Host names are not resolved yet: `make_sockaddr`, `bind`, `connect` and `sendto` accept numeric addresses only (Phase 2).
+  - `getsockname`/`getpeername` are subroutines (`call s%getsockname(addr [, err])`), so they can take `err`.
+  - A blocking `connect` interrupted by a signal retries until the OS reports the result; Phase 3 replaces the retry with `poll`.
 - **Done when:** the TCP and UDP echo examples run on all platforms, and Python interop passes for TCP and UDP.
 
 ### Phase 2: name resolution and convenience functions

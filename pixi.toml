@@ -71,4 +71,5 @@ fmt = { cmd = "fprettify -c .fprettify.rc -r src test example", description = "F
 fmt-check = { cmd = "python tools/fmt_check.py src test example", description = "Fail if any Fortran source is not formatted" }
 graphviz-setup = { cmd = "dot -c", description = "Register Graphviz plugins in the environment (needed by FORD)" }
 docs = { cmd = "ford docs/ford.md", depends-on = ["graphviz-setup"], description = "Build the API documentation into build/docs" }
-ci = { depends-on = ["fmt-check", "doc-lint", "build", "test-dev", "abi-check"], description = "Everything CI runs for the default environment" }
+interop = { cmd = "python test/interop/run_interop.py", description = "Run the examples against Python's socket module" }
+ci = { depends-on = ["fmt-check", "doc-lint", "build", "test-dev", "abi-check", "interop"], description = "Everything CI runs for the default environment" }

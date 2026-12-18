@@ -10,11 +10,11 @@ Install [pixi](https://pixi.sh). Every tool (compilers, fpm, fprettify, FORD,
 Python) comes from it, so there is nothing else to install.
 
 ```sh
-pixi run ci          # format check, doc lint, build (with examples), strict tests, ABI check
+pixi run ci          # format check, doc lint, build (with examples), strict tests, ABI check, interop
 ```
 
 Other tasks: `build` (library and examples), `test`, `test-dev` (strict flags), `fmt`,
-`fmt-check`, `doc-lint`, `abi-check`, `docs`. Choose a compiler with an
+`fmt-check`, `doc-lint`, `abi-check`, `interop`, `docs`. Choose a compiler with an
 environment: `pixi run -e ifx test` (Linux, Windows).
 
 ## Rules (enforced in CI)
@@ -34,6 +34,9 @@ environment: `pixi run -e ifx test` (Linux, Windows).
    in `src/sf_platform.F90` and `src/sf_c_api.F90`.
 6. **C only where Fortran cannot do it at all.** That is `src/sf_shim.c`
    (variadic `fcntl` and `errno`). Do not add to it without a very good reason.
+7. **No name reuse across letter case.** Fortran names are case-insensitive:
+   a dummy argument or local called `os_codes` hides a module constant
+   `OS_CODES`, and no compiler warns (plan.md F16). Pick a different name.
 
 `pixi run doc-lint` checks rules 1–3 and the line length; `pixi run fmt-check`
 checks rule 4; `pixi run test-dev` builds with `-std=f2018 -Werror`.
@@ -47,3 +50,14 @@ same names. When you add one:
 2. add it to `tools/abi_check/abi_dump.c` and `example/abi_dump.f90`;
 3. run `pixi run abi-check`, which compares the Fortran values with the system
    C headers. CI runs it on Linux, macOS and Windows.
+
+The same applies to the `sockaddr` layout constants in `src/sf_sockaddr.f90`
+(structure sizes and field offsets), which the ABI check also compares.
+
+## Tests
+
+- `test/test_*.f90`: test-drive suites, run by `test/tester.f90`. Network
+  tests use loopback only, in one process, on ports chosen by the OS (bind to
+  port 0). IPv6 tests skip themselves when `::1` is unavailable.
+- `test/interop/run_interop.py` (`pixi run interop`): runs the echo examples
+  against Python's `socket` module, in both directions, over TCP and UDP.

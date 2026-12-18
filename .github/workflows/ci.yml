@@ -52,3 +52,5 @@ jobs:
       - name: ABI check
         if: matrix.env == 'default'
         run: pixi run -e ${{ matrix.env }} abi-check
+      - name: Python interop
+        run: pixi run -e ${{ matrix.env }} interop

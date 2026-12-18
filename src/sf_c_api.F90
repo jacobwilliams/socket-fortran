@@ -3,11 +3,21 @@ module sf_c_api
     !!
     !! This is one of only two preprocessed Fortran files in socket-fortran
     !! (the other is `sf_platform.F90`). It hides the POSIX/Winsock
-    !! differences in function names, handle types and error reporting. The
-    !! wrappers return the raw OS error code in `rc`, or 0 on success.
-    !! Mapping to portable codes is done in `sf_errors`.
+    !! differences in function names, handle types, length types and error
+    !! reporting. The `sf_os_*` wrappers return the raw OS error code in `rc`,
+    !! or 0 on success. Mapping to portable codes is done in `sf_errors`.
+    !!
+    !! Policies applied here, so the layers above never see them:
+    !!
+    !! * calls interrupted by a signal (`EINTR`) are retried (PEP 475);
+    !! * new sockets (from `socket` and `accept`) are non-inheritable
+    !!   (close-on-exec), as in Python (PEP 446);
+    !! * writing to a closed stream never raises `SIGPIPE`: `MSG_NOSIGNAL` on
+    !!   every send (Linux, FreeBSD) or `SO_NOSIGPIPE` on every socket (macOS);
+    !! * Winsock is initialized on first use.
 
-    use iso_c_binding, only: c_int, c_long, c_int16_t, c_int8_t, c_ptr, c_loc
+    use iso_c_binding, only: c_int, c_long, c_int16_t, c_int8_t, c_int64_t, c_intptr_t, c_size_t, &
+                             c_ptr, c_loc
     use sf_platform
 
     implicit none
@@ -21,14 +31,36 @@ module sf_c_api
     public :: sf_os_close
     public :: sf_os_set_nonblocking
     public :: sf_os_query_nonblocking
+    public :: sf_os_set_inheritable
+    public :: sf_os_get_inheritable
     public :: sf_os_getsockopt_int
     public :: sf_os_setsockopt_int
+    public :: sf_os_bind
+    public :: sf_os_listen
+    public :: sf_os_accept
+    public :: sf_os_connect
+    public :: sf_os_shutdown
+    public :: sf_os_getsockname
+    public :: sf_os_getpeername
+    public :: sf_os_send
+    public :: sf_os_recv
+    public :: sf_os_sendto
+    public :: sf_os_recvfrom
 
 #if defined(SF_WINDOWS)
     logical, save :: winsock_started = .false. !! true once `WSAStartup` has succeeded
     integer(c_int16_t), parameter :: WINSOCK_VERSION_2_2 = 514_c_int16_t !! `MAKEWORD(2, 2)`
     integer, parameter :: WSADATA_BYTES = 512 !! room for a `WSADATA` (408 bytes on x64)
+    integer, parameter :: io_len_kind = c_int !! kind of the length argument of `send`/`recv` (`int`)
+    integer, parameter :: io_ret_kind = c_int !! kind of the result of `send`/`recv` (`int`)
+#else
+    integer, parameter :: io_len_kind = c_size_t !! kind of the length argument of `send`/`recv` (`size_t`)
+    integer, parameter :: io_ret_kind = c_intptr_t !! kind of the result of `send`/`recv` (`ssize_t`)
 #endif
+
+    !> Largest byte count passed to one `send`/`recv` call. Larger requests are
+    !> cut to this size; the OS may transfer less anyway, so callers loop.
+    integer(c_int64_t), parameter :: MAX_IO_BYTES = int(huge(0_c_int), c_int64_t)
 
     interface
         !! C functions of the OS socket API (libc on POSIX, `ws2_32` on Windows)
@@ -68,6 +100,122 @@ module sf_c_api
             integer(c_int) :: rc !! 0 on success, -1 on error
         end function c_setsockopt
 
+        function c_bind(handle, addr, addrlen) result(rc) bind(c, name="bind")
+            !! C `bind()`: assign a local address to a socket.
+            import :: c_int, c_int8_t, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr`
+            integer(c_int), value :: addrlen !! size of `addr` in bytes
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_bind
+
+        function c_listen(handle, backlog) result(rc) bind(c, name="listen")
+            !! C `listen()`: mark a socket as accepting connections.
+            import :: c_int, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            integer(c_int), value :: backlog !! maximum length of the queue of pending connections
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_listen
+
+        function c_accept(handle, addr, addrlen) result(conn) bind(c, name="accept")
+            !! C `accept()`: accept a connection on a listening socket.
+            import :: c_int, c_int8_t, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the listening socket
+            integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the peer's `sockaddr`
+            integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the peer address
+            integer(sock_handle_kind) :: conn !! the connected socket, or `INVALID_HANDLE` on error
+        end function c_accept
+
+        function c_connect(handle, addr, addrlen) result(rc) bind(c, name="connect")
+            !! C `connect()`: connect a socket to a remote address.
+            import :: c_int, c_int8_t, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr` of the peer
+            integer(c_int), value :: addrlen !! size of `addr` in bytes
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_connect
+
+        function c_shutdown(handle, how) result(rc) bind(c, name="shutdown")
+            !! C `shutdown()`: shut down part of a full-duplex connection.
+            import :: c_int, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            integer(c_int), value :: how !! `SHUT_RD`, `SHUT_WR` or `SHUT_RDWR`
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_shutdown
+
+        function c_getsockname(handle, addr, addrlen) result(rc) bind(c, name="getsockname")
+            !! C `getsockname()`: the local address of a socket.
+            import :: c_int, c_int8_t, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the local `sockaddr`
+            integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the address
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_getsockname
+
+        function c_getpeername(handle, addr, addrlen) result(rc) bind(c, name="getpeername")
+            !! C `getpeername()`: the remote address of a connected socket.
+            import :: c_int, c_int8_t, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the peer's `sockaddr`
+            integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the address
+            integer(c_int) :: rc !! 0 on success, -1 on error
+        end function c_getpeername
+
+        function c_send(handle, buf, length, flags) result(n) bind(c, name="send")
+            !! C `send()`: send data on a connected socket.
+            import :: c_int, c_ptr, io_len_kind, io_ret_kind, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            type(c_ptr), value :: buf !! the data
+            integer(io_len_kind), value :: length !! number of bytes to send
+            integer(c_int), value :: flags !! `MSG_*` flags
+            integer(io_ret_kind) :: n !! bytes sent, or -1 on error
+        end function c_send
+
+        function c_recv(handle, buf, length, flags) result(n) bind(c, name="recv")
+            !! C `recv()`: receive data from a socket.
+            import :: c_int, c_ptr, io_len_kind, io_ret_kind, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            type(c_ptr), value :: buf !! buffer that receives the data
+            integer(io_len_kind), value :: length !! size of the buffer in bytes
+            integer(c_int), value :: flags !! `MSG_*` flags
+            integer(io_ret_kind) :: n !! bytes received (0 at end of stream), or -1 on error
+        end function c_recv
+
+        function c_sendto(handle, buf, length, flags, addr, addrlen) result(n) bind(c, name="sendto")
+            !! C `sendto()`: send a datagram to an address.
+            import :: c_int, c_int8_t, c_ptr, io_len_kind, io_ret_kind, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            type(c_ptr), value :: buf !! the data
+            integer(io_len_kind), value :: length !! number of bytes to send
+            integer(c_int), value :: flags !! `MSG_*` flags
+            integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr` of the destination
+            integer(c_int), value :: addrlen !! size of `addr` in bytes
+            integer(io_ret_kind) :: n !! bytes sent, or -1 on error
+        end function c_sendto
+
+        function c_recvfrom(handle, buf, length, flags, addr, addrlen) result(n) bind(c, name="recvfrom")
+            !! C `recvfrom()`: receive a datagram and the sender's address.
+            import :: c_int, c_int8_t, c_ptr, io_len_kind, io_ret_kind, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the socket
+            type(c_ptr), value :: buf !! buffer that receives the data
+            integer(io_len_kind), value :: length !! size of the buffer in bytes
+            integer(c_int), value :: flags !! `MSG_*` flags
+            integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the sender's `sockaddr`
+            integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the address
+            integer(io_ret_kind) :: n !! bytes received, or -1 on error
+        end function c_recvfrom
+
 #if defined(SF_WINDOWS)
 
         function c_wsastartup(version, wsadata) result(rc) bind(c, name="WSAStartup")
@@ -93,6 +241,13 @@ module sf_c_api
             integer(c_int) :: code !! the Winsock error code
         end function c_wsagetlasterror
 
+        function c_getlasterror() result(code) bind(c, name="GetLastError")
+            !! Win32 `GetLastError()`: error code of the last failed Win32 call on this thread.
+            import :: c_int
+            implicit none
+            integer(c_int) :: code !! the Win32 error code
+        end function c_getlasterror
+
         function c_closesocket(handle) result(rc) bind(c, name="closesocket")
             !! Winsock `closesocket()`: close a socket.
             import :: c_int, sock_handle_kind
@@ -110,6 +265,25 @@ module sf_c_api
             integer(c_long), intent(inout) :: argp !! command argument (`u_long*`)
             integer(c_int) :: rc !! 0 on success, -1 on error
         end function c_ioctlsocket
+
+        function c_sethandleinformation(handle, mask, flags) result(ok) bind(c, name="SetHandleInformation")
+            !! Win32 `SetHandleInformation()`: set properties of a handle (here: inheritance).
+            import :: c_int, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the handle (a `SOCKET` is a `HANDLE`)
+            integer(c_int), value :: mask !! flags to change, e.g. `HANDLE_FLAG_INHERIT`
+            integer(c_int), value :: flags !! new values of the flags in `mask`
+            integer(c_int) :: ok !! nonzero on success, 0 on error (see `GetLastError`)
+        end function c_sethandleinformation
+
+        function c_gethandleinformation(handle, flags) result(ok) bind(c, name="GetHandleInformation")
+            !! Win32 `GetHandleInformation()`: read properties of a handle.
+            import :: c_int, sock_handle_kind
+            implicit none
+            integer(sock_handle_kind), value :: handle !! the handle (a `SOCKET` is a `HANDLE`)
+            integer(c_int), intent(out) :: flags !! receives the handle flags
+            integer(c_int) :: ok !! nonzero on success, 0 on error (see `GetLastError`)
+        end function c_gethandleinformation
 
 #else
 
@@ -196,6 +370,7 @@ contains
 
     subroutine sf_os_socket(family, socktype, protocol, handle, rc)
         !! Create a socket, initializing the OS socket layer first if needed.
+        !! The new socket is non-inheritable and never raises `SIGPIPE`.
         integer(c_int), intent(in) :: family !! address family, e.g. `AF_INET`
         integer(c_int), intent(in) :: socktype !! socket type, e.g. `SOCK_STREAM`
         integer(c_int), intent(in) :: protocol !! protocol number, usually 0
@@ -209,10 +384,30 @@ contains
         handle = c_socket(family, socktype, protocol)
         if (handle == INVALID_HANDLE) then
             rc = sf_os_last_error()
-        else
-            rc = 0
+            return
         end if
+        call prepare_new_socket(handle, rc)
     end subroutine sf_os_socket
+
+    subroutine prepare_new_socket(handle, rc)
+        !! Apply the library's policies to a socket just returned by the OS:
+        !! make it non-inheritable and, where the OS needs it, set
+        !! `SO_NOSIGPIPE`. On failure the socket is closed and `handle` is
+        !! set to `INVALID_HANDLE`.
+        integer(sock_handle_kind), intent(inout) :: handle !! the new socket
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        integer(c_int) :: ignored
+
+        call sf_os_set_inheritable(handle, .false., rc)
+        if (rc == 0) then
+            if (SO_NOSIGPIPE /= SF_UNSUPPORTED) call sf_os_setsockopt_int(handle, SOL_SOCKET, SO_NOSIGPIPE, 1_c_int, rc)
+        end if
+        if (rc /= 0) then
+            call sf_os_close(handle, ignored)
+            handle = INVALID_HANDLE
+        end if
+    end subroutine prepare_new_socket
 
     subroutine sf_os_close(handle, rc)
         !! Close a socket handle: `close()` on POSIX, `closesocket()` on Windows.
@@ -301,6 +496,71 @@ contains
 #endif
     end subroutine sf_os_query_nonblocking
 
+    subroutine sf_os_set_inheritable(handle, inheritable, rc)
+        !! Make a socket inheritable by child processes or not:
+        !! `FD_CLOEXEC` on POSIX, `HANDLE_FLAG_INHERIT` on Windows.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        logical, intent(in) :: inheritable !! true to let child processes inherit the socket
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+#if defined(SF_WINDOWS)
+        integer(c_int) :: flags
+
+        flags = 0
+        if (inheritable) flags = HANDLE_FLAG_INHERIT
+        if (c_sethandleinformation(handle, HANDLE_FLAG_INHERIT, flags) == 0) then
+            rc = c_getlasterror()
+        else
+            rc = 0
+        end if
+#else
+        integer(c_int) :: flags
+
+        flags = c_fcntl_int(handle, F_GETFD, 0_c_int)
+        if (flags == -1) then
+            rc = sf_os_last_error()
+            return
+        end if
+        if (inheritable) then
+            flags = iand(flags, not(FD_CLOEXEC))
+        else
+            flags = ior(flags, FD_CLOEXEC)
+        end if
+        if (c_fcntl_int(handle, F_SETFD, flags) == -1) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+#endif
+    end subroutine sf_os_set_inheritable
+
+    subroutine sf_os_get_inheritable(handle, inheritable, rc)
+        !! Ask whether child processes would inherit a socket.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        logical, intent(out) :: inheritable !! true if child processes inherit the socket
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        integer(c_int) :: flags
+
+        inheritable = .false.
+#if defined(SF_WINDOWS)
+        if (c_gethandleinformation(handle, flags) == 0) then
+            rc = c_getlasterror()
+        else
+            inheritable = iand(flags, HANDLE_FLAG_INHERIT) /= 0
+            rc = 0
+        end if
+#else
+        flags = c_fcntl_int(handle, F_GETFD, 0_c_int)
+        if (flags == -1) then
+            rc = sf_os_last_error()
+        else
+            inheritable = iand(flags, FD_CLOEXEC) == 0
+            rc = 0
+        end if
+#endif
+    end subroutine sf_os_get_inheritable
+
     subroutine sf_os_getsockopt_int(handle, level, optname, value, rc)
         !! Read an integer-valued socket option.
         integer(sock_handle_kind), intent(in) :: handle !! the socket
@@ -340,5 +600,235 @@ contains
             rc = 0
         end if
     end subroutine sf_os_setsockopt_int
+
+    subroutine sf_os_bind(handle, addr, addrlen, rc)
+        !! Bind a socket to a local address.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr`
+        integer(c_int), intent(in) :: addrlen !! size of `addr` in bytes
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        if (c_bind(handle, addr, addrlen) /= 0) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+    end subroutine sf_os_bind
+
+    subroutine sf_os_listen(handle, backlog, rc)
+        !! Start listening for connections.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int), intent(in) :: backlog !! maximum length of the queue of pending connections
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        if (c_listen(handle, backlog) /= 0) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+    end subroutine sf_os_listen
+
+    subroutine sf_os_accept(handle, addr, addrlen, conn, rc)
+        !! Accept a connection, retrying after `EINTR`. The new socket is
+        !! non-inheritable and never raises `SIGPIPE`.
+        integer(sock_handle_kind), intent(in) :: handle !! the listening socket
+        integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the peer's `sockaddr`
+        integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the peer address
+        integer(sock_handle_kind), intent(out) :: conn !! the connected socket, or `INVALID_HANDLE` on error
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        integer(c_int) :: capacity
+
+        capacity = addrlen
+        do
+            addrlen = capacity
+            conn = c_accept(handle, addr, addrlen)
+            if (conn /= INVALID_HANDLE) exit
+            rc = sf_os_last_error()
+            if (rc /= OS_EINTR) return
+        end do
+        call prepare_new_socket(conn, rc)
+    end subroutine sf_os_accept
+
+    subroutine sf_os_connect(handle, addr, addrlen, rc)
+        !! Connect a socket. If a blocking `connect` is interrupted by a
+        !! signal, the OS keeps connecting in the background; the call is then
+        !! repeated until it reports the outcome (`EISCONN` means success).
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr` of the peer
+        integer(c_int), intent(in) :: addrlen !! size of `addr` in bytes
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        logical :: interrupted
+
+        interrupted = .false.
+        do
+            if (c_connect(handle, addr, addrlen) == 0) then
+                rc = 0
+                return
+            end if
+            rc = sf_os_last_error()
+            if (rc == OS_EINTR) then
+                interrupted = .true.
+                cycle
+            end if
+            if (.not. interrupted) return
+            ! after an interruption: the connection attempt is still running or done
+            if (rc == OS_EISCONN) then
+                rc = 0
+                return
+            end if
+            ! TODO(phase 3): wait with poll() instead of retrying while EALREADY
+            if (rc /= OS_EALREADY) return
+        end do
+    end subroutine sf_os_connect
+
+    subroutine sf_os_shutdown(handle, how, rc)
+        !! Shut down the receiving and/or sending side of a connection.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int), intent(in) :: how !! `SHUT_RD`, `SHUT_WR` or `SHUT_RDWR`
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        if (c_shutdown(handle, how) /= 0) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+    end subroutine sf_os_shutdown
+
+    subroutine sf_os_getsockname(handle, addr, addrlen, rc)
+        !! The local address of a socket.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the local `sockaddr`
+        integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the address
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        if (c_getsockname(handle, addr, addrlen) /= 0) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+    end subroutine sf_os_getsockname
+
+    subroutine sf_os_getpeername(handle, addr, addrlen, rc)
+        !! The remote address of a connected socket.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the peer's `sockaddr`
+        integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the address
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        if (c_getpeername(handle, addr, addrlen) /= 0) then
+            rc = sf_os_last_error()
+        else
+            rc = 0
+        end if
+    end subroutine sf_os_getpeername
+
+    subroutine sf_os_send(handle, buf, nbytes, flags, nsent, rc)
+        !! Send data on a connected socket, retrying after `EINTR`. At most
+        !! `MAX_IO_BYTES` are passed to the OS; `nsent` may be less than
+        !! `nbytes`.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        type(c_ptr), intent(in) :: buf !! the data
+        integer(c_int64_t), intent(in) :: nbytes !! number of bytes to send
+        integer(c_int), intent(in) :: flags !! `MSG_*` flags
+        integer(c_int64_t), intent(out) :: nsent !! bytes sent (0 on error)
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        integer(io_ret_kind) :: n
+
+        nsent = 0
+        do
+            n = c_send(handle, buf, int(min(nbytes, MAX_IO_BYTES), io_len_kind), ior(flags, SF_SEND_FLAGS))
+            if (n >= 0) then
+                nsent = int(n, c_int64_t)
+                rc = 0
+                return
+            end if
+            rc = sf_os_last_error()
+            if (rc /= OS_EINTR) return
+        end do
+    end subroutine sf_os_send
+
+    subroutine sf_os_recv(handle, buf, nbytes, flags, nread, rc)
+        !! Receive data, retrying after `EINTR`. `nread` is 0 at the end of
+        !! a stream.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        type(c_ptr), intent(in) :: buf !! buffer that receives the data
+        integer(c_int64_t), intent(in) :: nbytes !! size of the buffer in bytes
+        integer(c_int), intent(in) :: flags !! `MSG_*` flags
+        integer(c_int64_t), intent(out) :: nread !! bytes received (0 on error or end of stream)
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        integer(io_ret_kind) :: n
+
+        nread = 0
+        do
+            n = c_recv(handle, buf, int(min(nbytes, MAX_IO_BYTES), io_len_kind), flags)
+            if (n >= 0) then
+                nread = int(n, c_int64_t)
+                rc = 0
+                return
+            end if
+            rc = sf_os_last_error()
+            if (rc /= OS_EINTR) return
+        end do
+    end subroutine sf_os_recv
+
+    subroutine sf_os_sendto(handle, buf, nbytes, flags, addr, addrlen, nsent, rc)
+        !! Send a datagram to an address, retrying after `EINTR`.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        type(c_ptr), intent(in) :: buf !! the data
+        integer(c_int64_t), intent(in) :: nbytes !! number of bytes to send
+        integer(c_int), intent(in) :: flags !! `MSG_*` flags
+        integer(c_int8_t), dimension(*), intent(in) :: addr !! encoded `sockaddr` of the destination
+        integer(c_int), intent(in) :: addrlen !! size of `addr` in bytes
+        integer(c_int64_t), intent(out) :: nsent !! bytes sent (0 on error)
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        integer(io_ret_kind) :: n
+
+        nsent = 0
+        do
+            n = c_sendto(handle, buf, int(min(nbytes, MAX_IO_BYTES), io_len_kind), ior(flags, SF_SEND_FLAGS), &
+                         addr, addrlen)
+            if (n >= 0) then
+                nsent = int(n, c_int64_t)
+                rc = 0
+                return
+            end if
+            rc = sf_os_last_error()
+            if (rc /= OS_EINTR) return
+        end do
+    end subroutine sf_os_sendto
+
+    subroutine sf_os_recvfrom(handle, buf, nbytes, flags, addr, addrlen, nread, rc)
+        !! Receive a datagram and the sender's address, retrying after `EINTR`.
+        integer(sock_handle_kind), intent(in) :: handle !! the socket
+        type(c_ptr), intent(in) :: buf !! buffer that receives the data
+        integer(c_int64_t), intent(in) :: nbytes !! size of the buffer in bytes
+        integer(c_int), intent(in) :: flags !! `MSG_*` flags
+        integer(c_int8_t), dimension(*), intent(inout) :: addr !! receives the sender's `sockaddr`
+        integer(c_int), intent(inout) :: addrlen !! in: size of `addr`; out: size of the address
+        integer(c_int64_t), intent(out) :: nread !! bytes received (0 on error)
+        integer(c_int), intent(out) :: rc !! 0 on success, otherwise an OS error code
+
+        integer(io_ret_kind) :: n
+        integer(c_int) :: capacity
+
+        nread = 0
+        capacity = addrlen
+        do
+            addrlen = capacity
+            n = c_recvfrom(handle, buf, int(min(nbytes, MAX_IO_BYTES), io_len_kind), flags, addr, addrlen)
+            if (n >= 0) then
+                nread = int(n, c_int64_t)
+                rc = 0
+                return
+            end if
+            rc = sf_os_last_error()
+            if (rc /= OS_EINTR) return
+        end do
+    end subroutine sf_os_recvfrom
 
 end module sf_c_api

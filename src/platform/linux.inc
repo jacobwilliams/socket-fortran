@@ -32,6 +32,22 @@
     integer(c_int), parameter, public :: SO_ERROR = 4 !! get and clear the pending socket error
     integer(c_int), parameter, public :: SO_KEEPALIVE = 9 !! send TCP keep-alive probes
 
+    ! shutdown directions, send/receive flags
+    integer(c_int), parameter, public :: SHUT_RD = 0 !! `shutdown`: no more receives (Windows `SD_RECEIVE`)
+    integer(c_int), parameter, public :: SHUT_WR = 1 !! `shutdown`: no more sends (Windows `SD_SEND`)
+    integer(c_int), parameter, public :: SHUT_RDWR = 2 !! `shutdown`: no more sends or receives (Windows `SD_BOTH`)
+    integer(c_int), parameter, public :: MSG_OOB = 1 !! send/receive out-of-band data
+    integer(c_int), parameter, public :: MSG_PEEK = 2 !! receive without removing the data from the queue
+    integer(c_int), parameter, public :: MSG_DONTROUTE = 4 !! send without using routing tables
+    integer(c_int), parameter, public :: MSG_WAITALL = 256 !! block until the full request is satisfied
+    integer(c_int), parameter, public :: MSG_NOSIGNAL = 16384 !! do not raise `SIGPIPE` on a broken stream (POSIX)
+    integer(c_int), parameter, public :: SO_NOSIGPIPE = SF_UNSUPPORTED !! socket option: never raise `SIGPIPE` (macOS, FreeBSD)
+
+    ! internal: SIGPIPE suppression, sockaddr layout, handle inheritance
+    integer(c_int), parameter, public :: SF_SEND_FLAGS = MSG_NOSIGNAL !! flags added to every send (to avoid `SIGPIPE`)
+    logical, parameter, public :: SOCKADDR_HAS_LEN = .false. !! true if `sockaddr` starts with a `uint8` length byte (BSD)
+    integer(c_int), parameter, public :: HANDLE_FLAG_INHERIT = SF_UNSUPPORTED !! Windows `SetHandleInformation` flag (Windows only)
+
     ! POSIX file control (internal)
     integer(c_int), parameter, public :: F_GETFD = 1 !! `fcntl` command: get descriptor flags
     integer(c_int), parameter, public :: F_SETFD = 2 !! `fcntl` command: set descriptor flags
@@ -50,3 +66,30 @@
     integer(c_int), parameter, public :: OS_ENOTSOCK = 88 !! not a socket
     integer(c_int), parameter, public :: OS_EAFNOSUPPORT = 97 !! address family not supported
     integer(c_int), parameter, public :: OS_ECONNREFUSED = 111 !! connection refused
+    integer(c_int), parameter, public :: OS_EPIPE = 32 !! broken pipe (no Winsock equivalent)
+    integer(c_int), parameter, public :: OS_ECONNRESET = 104 !! connection reset by peer
+    integer(c_int), parameter, public :: OS_ECONNABORTED = 103 !! connection aborted
+    integer(c_int), parameter, public :: OS_ENOTCONN = 107 !! socket is not connected
+    integer(c_int), parameter, public :: OS_EISCONN = 106 !! socket is already connected
+    integer(c_int), parameter, public :: OS_EADDRINUSE = 98 !! address already in use
+    integer(c_int), parameter, public :: OS_EADDRNOTAVAIL = 99 !! cannot assign requested address
+    integer(c_int), parameter, public :: OS_ENETUNREACH = 101 !! network is unreachable
+    integer(c_int), parameter, public :: OS_EHOSTUNREACH = 113 !! no route to host
+    integer(c_int), parameter, public :: OS_ETIMEDOUT = 110 !! connection timed out
+    integer(c_int), parameter, public :: OS_EMSGSIZE = 90 !! message too long
+    integer(c_int), parameter, public :: OS_EALREADY = 114 !! operation already in progress
+    integer(c_int), parameter, public :: OS_EACCES = 13 !! permission denied
+    integer(c_int), parameter, public :: OS_EPROTONOSUPPORT = 93 !! protocol not supported
+    integer(c_int), parameter, public :: OS_ENOPROTOOPT = 92 !! protocol not available (bad socket option)
+    integer(c_int), parameter, public :: OS_EOPNOTSUPP = 95 !! operation not supported on socket
+    integer(c_int), parameter, public :: OS_ENOTSUP = 95 !! operation not supported (same as EOPNOTSUPP except on macOS)
+    integer(c_int), parameter, public :: OS_EMFILE = 24 !! too many open files
+    integer(c_int), parameter, public :: OS_ENOBUFS = 105 !! no buffer space available
+    integer(c_int), parameter, public :: OS_ENETDOWN = 100 !! network is down
+    integer(c_int), parameter, public :: OS_ENETRESET = 102 !! network dropped connection on reset
+    integer(c_int), parameter, public :: OS_EHOSTDOWN = 112 !! host is down
+    integer(c_int), parameter, public :: OS_EFAULT = 14 !! bad address
+    integer(c_int), parameter, public :: OS_EDESTADDRREQ = 89 !! destination address required
+    integer(c_int), parameter, public :: OS_EPROTOTYPE = 91 !! protocol wrong type for socket
+    integer(c_int), parameter, public :: OS_ESOCKTNOSUPPORT = 94 !! socket type not supported
+    integer(c_int), parameter, public :: OS_ESHUTDOWN = 108 !! cannot send after socket shutdown

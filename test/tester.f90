@@ -4,6 +4,11 @@ program tester
     use, intrinsic :: iso_fortran_env, only: error_unit
     use testdrive, only: run_testsuite, new_testsuite, testsuite_type
     use test_smoke, only: collect_smoke
+    use test_errors, only: collect_errors
+    use test_sockaddr, only: collect_sockaddr
+    use test_inet, only: collect_inet
+    use test_tcp, only: collect_tcp
+    use test_udp, only: collect_udp
 
     implicit none
 
@@ -15,7 +20,12 @@ program tester
     stat = 0
 
     testsuites = [ &
-                 new_testsuite("smoke", collect_smoke) &
+                 new_testsuite("smoke", collect_smoke), &
+                 new_testsuite("errors", collect_errors), &
+                 new_testsuite("sockaddr", collect_sockaddr), &
+                 new_testsuite("inet", collect_inet), &
+                 new_testsuite("tcp", collect_tcp), &
+                 new_testsuite("udp", collect_udp) &
                  ]
 
     do is = 1, size(testsuites)

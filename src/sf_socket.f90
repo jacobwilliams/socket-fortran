@@ -1,20 +1,29 @@
 module sf_socket
-    !! The `socket_type` derived type and its core operations.
+    !! The `socket_type` derived type and its operations (Python's `socket`
+    !! object), in blocking mode.
     !!
-    !! Phase 0 provides creation and closing only. Binding, connecting and
-    !! I/O follow in Phase 1 (see plan.md).
+    !! Data arguments are either `character(len=*)` or `integer(int8)` arrays;
+    !! each operation is a generic with one specific per type. Addresses are
+    !! given either as a `sockaddr_type` or as a numeric `host` and `port`.
+    !! Timeouts and non-blocking mode follow in Phase 3 (see plan.md).
 
-    use iso_c_binding, only: c_int
-    use sf_kinds, only: dp, int64
-    use sf_platform, only: sock_handle_kind, INVALID_HANDLE
-    use sf_c_api, only: sf_os_socket, sf_os_close
-    use sf_errors, only: socket_error_type, sf_raise, sf_raise_os, SF_EINVAL, SF_KIND_INVALID_ARG
+    use iso_c_binding, only: c_int, c_int64_t, c_ptr, c_loc, c_null_ptr
+    use sf_kinds, only: dp, int8, int64
+    use sf_platform, only: sock_handle_kind, INVALID_HANDLE, AF_INET, AF_INET6, SHUT_RD, SHUT_WR, SHUT_RDWR
+    use sf_c_api, only: sf_os_init, sf_os_cleanup, sf_os_socket, sf_os_close, sf_os_bind, sf_os_listen, &
+                        sf_os_accept, sf_os_connect, sf_os_shutdown, sf_os_getsockname, sf_os_getpeername, &
+                        sf_os_send, sf_os_recv, sf_os_sendto, sf_os_recvfrom, sf_os_getsockopt_int, &
+                        sf_os_setsockopt_int, sf_os_set_inheritable, sf_os_get_inheritable
+    use sf_errors, only: socket_error_type, sf_raise, sf_raise_os, sf_forward, SF_EINVAL, &
+                         SF_ECLOSED, SF_KIND_INVALID_ARG, SF_KIND_CLOSED
+    use sf_sockaddr, only: sockaddr_type, make_sockaddr, SOCKADDR_STORAGE_SIZE
 
     implicit none
 
     private
 
     real(dp), parameter, public :: SF_BLOCKING = -1.0_dp !! timeout value meaning "block forever" (Python `None`)
+    integer, parameter :: DEFAULT_BACKLOG = 128 !! `listen` backlog when none is given (as in Python)
 
     type, public :: socket_type
         !! An OS socket. Copying a `socket_type` copies the handle, so both
@@ -30,14 +39,65 @@ module sf_socket
         procedure :: close => socket_close !! close the socket (idempotent)
         procedure :: is_open => socket_is_open !! true if the socket is open
         procedure :: fileno => socket_fileno !! the OS handle as a 64-bit integer
+        procedure :: detach => socket_detach !! give up ownership of the OS handle
+        procedure :: listen => socket_listen !! start accepting connections
+        procedure :: accept => socket_accept !! accept a connection
+        procedure :: shutdown => socket_shutdown !! shut down reading, writing or both
+        procedure :: getsockname => socket_getsockname !! the socket's own address
+        procedure :: getpeername => socket_getpeername !! the address of the connected peer
+        procedure :: get_inheritable => socket_get_inheritable !! true if child processes inherit the socket
+        procedure :: set_inheritable => socket_set_inheritable !! let child processes inherit the socket or not
+        procedure, private :: bind_addr => socket_bind_addr !! `bind` to a `sockaddr_type`
+        procedure, private :: bind_host => socket_bind_host !! `bind` to a numeric host and a port
+        generic :: bind => bind_addr, bind_host !! bind the socket to a local address
+        procedure, private :: connect_addr => socket_connect_addr !! `connect` to a `sockaddr_type`
+        procedure, private :: connect_host => socket_connect_host !! `connect` to a numeric host and a port
+        generic :: connect => connect_addr, connect_host !! connect to a remote address
+        procedure, private :: connect_ex_addr => socket_connect_ex_addr !! `connect_ex` to a `sockaddr_type`
+        procedure, private :: connect_ex_host => socket_connect_ex_host !! `connect_ex` to a numeric host and a port
+        generic :: connect_ex => connect_ex_addr, connect_ex_host !! connect, returning the error code
+        procedure, private :: send_char => socket_send_char !! `send` of a character string
+        procedure, private :: send_bytes => socket_send_bytes !! `send` of a byte array
+        generic :: send => send_char, send_bytes !! send data once; may send less than all of it
+        procedure, private :: sendall_char => socket_sendall_char !! `sendall` of a character string
+        procedure, private :: sendall_bytes => socket_sendall_bytes !! `sendall` of a byte array
+        generic :: sendall => sendall_char, sendall_bytes !! send all of the data
+        procedure, private :: sendto_char_addr => socket_sendto_char_addr !! `sendto` of a string to a `sockaddr_type`
+        procedure, private :: sendto_bytes_addr => socket_sendto_bytes_addr !! `sendto` of bytes to a `sockaddr_type`
+        procedure, private :: sendto_char_host => socket_sendto_char_host !! `sendto` of a string to a host and port
+        procedure, private :: sendto_bytes_host => socket_sendto_bytes_host !! `sendto` of bytes to a host and port
+        generic :: sendto => sendto_char_addr, sendto_bytes_addr, sendto_char_host, sendto_bytes_host !! send a datagram
+        procedure, private :: recv_char => socket_recv_char !! `recv` into a new string
+        procedure, private :: recv_bytes => socket_recv_bytes !! `recv` into a new byte array
+        generic :: recv => recv_char, recv_bytes !! receive up to `bufsize` bytes
+        procedure, private :: recv_into_char => socket_recv_into_char !! `recv_into` a string buffer
+        procedure, private :: recv_into_bytes => socket_recv_into_bytes !! `recv_into` a byte buffer
+        generic :: recv_into => recv_into_char, recv_into_bytes !! receive into an existing buffer
+        procedure, private :: recvfrom_char => socket_recvfrom_char !! `recvfrom` into a new string
+        procedure, private :: recvfrom_bytes => socket_recvfrom_bytes !! `recvfrom` into a new byte array
+        generic :: recvfrom => recvfrom_char, recvfrom_bytes !! receive a datagram and its sender
+        procedure, private :: recvfrom_into_char => socket_recvfrom_into_char !! `recvfrom_into` a string buffer
+        procedure, private :: recvfrom_into_bytes => socket_recvfrom_into_bytes !! `recvfrom_into` a byte buffer
+        generic :: recvfrom_into => recvfrom_into_char, recvfrom_into_bytes !! receive a datagram into a buffer
+        procedure, private :: getsockopt_int => socket_getsockopt_int !! `getsockopt` of an integer option
+        generic :: getsockopt => getsockopt_int !! read a socket option
+        procedure, private :: setsockopt_int => socket_setsockopt_int !! `setsockopt` of an integer option
+        generic :: setsockopt => setsockopt_int !! set a socket option
     end type socket_type
 
     public :: socket
+    public :: socket_init
+    public :: socket_cleanup
 
 contains
 
+    ! ------------------------------------------------------------------
+    ! creation, library setup, closing
+    ! ------------------------------------------------------------------
+
     subroutine socket(sock, family, socktype, proto, err)
         !! Create a new socket (Python `socket.socket(family, type, proto)`).
+        !! The socket is blocking and not inherited by child processes.
         !!
         !! `sock` is reset first: if it held an open socket, that socket is
         !! not closed, so close it before reusing the variable.
@@ -68,6 +128,30 @@ contains
         sock%proto = protocol
         sock%timeout = SF_BLOCKING
     end subroutine socket
+
+    subroutine socket_init(err)
+        !! Initialize the OS socket layer (`WSAStartup` on Windows; nothing on
+        !! POSIX). Optional: it happens automatically when the first socket
+        !! is created. Not thread-safe: call it before starting threads.
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+
+        call sf_os_init(rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "socket_init")
+    end subroutine socket_init
+
+    subroutine socket_cleanup(err)
+        !! Release the OS socket layer (`WSACleanup` on Windows; nothing on
+        !! POSIX). Optional: call it at the end of a program after closing
+        !! every socket.
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+
+        call sf_os_cleanup(rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "socket_cleanup")
+    end subroutine socket_cleanup
 
     subroutine socket_close(me, err)
         !! Close the socket (Python `socket.close()`). Closing a socket that
@@ -100,5 +184,826 @@ contains
 
         fd = int(me%fd, int64)
     end function socket_fileno
+
+    function socket_detach(me) result(fd)
+        !! Give up ownership of the OS handle without closing it (Python
+        !! `socket.detach()`). The socket object is marked closed; the caller
+        !! becomes responsible for the returned handle.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int64) :: fd !! the OS handle, or -1 if the socket was closed
+
+        fd = int(me%fd, int64)
+        me%fd = INVALID_HANDLE
+    end function socket_detach
+
+    subroutine require_open(me, context, ok, err)
+        !! Check that the socket is open. If not, report `SF_ECLOSED` and
+        !! return `ok = .false.`.
+        class(socket_type), intent(in) :: me !! the socket
+        character(len=*), intent(in) :: context !! the operation, for the error message
+        logical, intent(out) :: ok !! true if the socket is open
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        ok = me%fd /= INVALID_HANDLE
+        if (.not. ok) call sf_raise(err, SF_ECLOSED, SF_KIND_CLOSED, context//": socket is closed")
+    end subroutine require_open
+
+    subroutine host_address(me, host, port, addr, ok, err)
+        !! Build the address for `host`:`port` in the socket's own family.
+        class(socket_type), intent(in) :: me !! the socket (its family selects IPv4 or IPv6)
+        character(len=*), intent(in) :: host !! numeric host address, or `""` for any address
+        integer, intent(in) :: port !! port number, 0-65535
+        type(sockaddr_type), intent(out) :: addr !! the address
+        logical, intent(out) :: ok !! true on success
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(socket_error_type) :: local
+
+        ok = .false.
+        if (me%family /= AF_INET) then
+            if (me%family /= AF_INET6) then
+                call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, &
+                              "a host and port can only be used with AF_INET or AF_INET6 sockets")
+                return
+            end if
+        end if
+        call make_sockaddr(addr, host, port, family=me%family, err=local)
+        if (.not. local%ok()) then
+            call sf_forward(err, local)
+            return
+        end if
+        ok = .true.
+    end subroutine host_address
+
+    ! ------------------------------------------------------------------
+    ! addresses and connections
+    ! ------------------------------------------------------------------
+
+    subroutine socket_bind_addr(me, addr, err)
+        !! Bind the socket to a local address (Python `socket.bind(address)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        type(sockaddr_type), intent(in) :: addr !! the local address
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "bind", ok, err)
+        if (.not. ok) return
+        call sf_os_bind(me%fd, addr%raw, addr%len, rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "bind to "//addr%to_string())
+    end subroutine socket_bind_addr
+
+    subroutine socket_bind_host(me, host, port, err)
+        !! Bind the socket to a numeric host and a port (Python
+        !! `socket.bind((host, port))`). `host = ""` means any address; port
+        !! 0 lets the OS choose a free port (see `getsockname`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: host !! numeric host address, or `""` for any address
+        integer, intent(in) :: port !! port number, 0-65535
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(sockaddr_type) :: addr
+        logical :: ok
+
+        call require_open(me, "bind", ok, err)
+        if (.not. ok) return
+        call host_address(me, host, port, addr, ok, err)
+        if (.not. ok) return
+        call socket_bind_addr(me, addr, err)
+    end subroutine socket_bind_host
+
+    subroutine socket_listen(me, backlog, err)
+        !! Start accepting connections (Python `socket.listen(backlog)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        integer, intent(in), optional :: backlog !! maximum number of pending connections (default 128)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        integer :: queue
+        logical :: ok
+
+        call require_open(me, "listen", ok, err)
+        if (.not. ok) return
+        queue = DEFAULT_BACKLOG
+        if (present(backlog)) queue = max(backlog, 0)
+        call sf_os_listen(me%fd, int(queue, c_int), rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "listen")
+    end subroutine socket_listen
+
+    subroutine socket_accept(me, conn, peer, err)
+        !! Accept a connection (Python `socket.accept()`). Blocks until a
+        !! client connects. The new socket is blocking and not inherited by
+        !! child processes.
+        class(socket_type), intent(inout) :: me !! the listening socket
+        type(socket_type), intent(out) :: conn !! the new connected socket
+        type(sockaddr_type), intent(out), optional :: peer !! the client's address
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(sockaddr_type) :: addr
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "accept", ok, err)
+        if (.not. ok) return
+        addr%len = SOCKADDR_STORAGE_SIZE
+        call sf_os_accept(me%fd, addr%raw, addr%len, conn%fd, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "accept")
+            return
+        end if
+        addr%len = min(addr%len, int(SOCKADDR_STORAGE_SIZE, c_int))
+        conn%family = me%family
+        conn%socktype = me%socktype
+        conn%proto = me%proto
+        conn%timeout = SF_BLOCKING
+        if (present(peer)) peer = addr
+    end subroutine socket_accept
+
+    subroutine socket_connect_addr(me, addr, err)
+        !! Connect to a remote address (Python `socket.connect(address)`).
+        !! Blocks until the connection is established or fails.
+        class(socket_type), intent(inout) :: me !! the socket
+        type(sockaddr_type), intent(in) :: addr !! the remote address
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "connect", ok, err)
+        if (.not. ok) return
+        call sf_os_connect(me%fd, addr%raw, addr%len, rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "connect to "//addr%to_string())
+    end subroutine socket_connect_addr
+
+    subroutine socket_connect_host(me, host, port, err)
+        !! Connect to a numeric host and a port (Python
+        !! `socket.connect((host, port))`). Host names are not resolved yet.
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: host !! numeric host address
+        integer, intent(in) :: port !! port number, 0-65535
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(sockaddr_type) :: addr
+        logical :: ok
+
+        call require_open(me, "connect", ok, err)
+        if (.not. ok) return
+        call host_address(me, host, port, addr, ok, err)
+        if (.not. ok) return
+        call socket_connect_addr(me, addr, err)
+    end subroutine socket_connect_host
+
+    function socket_connect_ex_addr(me, addr) result(code)
+        !! Connect like `connect`, but return the portable error code instead
+        !! of reporting an error (Python `socket.connect_ex(address)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        type(sockaddr_type), intent(in) :: addr !! the remote address
+        integer :: code !! `SF_OK` on success, otherwise an `SF_E*` code
+
+        type(socket_error_type) :: local
+
+        call socket_connect_addr(me, addr, local)
+        code = local%code
+    end function socket_connect_ex_addr
+
+    function socket_connect_ex_host(me, host, port) result(code)
+        !! Connect like `connect`, but return the portable error code instead
+        !! of reporting an error (Python `socket.connect_ex((host, port))`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in) :: host !! numeric host address
+        integer, intent(in) :: port !! port number, 0-65535
+        integer :: code !! `SF_OK` on success, otherwise an `SF_E*` code
+
+        type(socket_error_type) :: local
+
+        call socket_connect_host(me, host, port, local)
+        code = local%code
+    end function socket_connect_ex_host
+
+    subroutine socket_shutdown(me, how, err)
+        !! Shut down one or both directions of a connection (Python
+        !! `socket.shutdown(how)`). After `SHUT_WR` the peer reads end of
+        !! stream; the socket must still be closed with `close`.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer, intent(in) :: how !! `SHUT_RD`, `SHUT_WR` or `SHUT_RDWR`
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "shutdown", ok, err)
+        if (.not. ok) return
+        if (how /= SHUT_RD) then
+            if (how /= SHUT_WR) then
+                if (how /= SHUT_RDWR) then
+                    call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "shutdown: how must be SHUT_RD, SHUT_WR or SHUT_RDWR")
+                    return
+                end if
+            end if
+        end if
+        call sf_os_shutdown(me%fd, int(how, c_int), rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "shutdown")
+    end subroutine socket_shutdown
+
+    subroutine socket_getsockname(me, addr, err)
+        !! The socket's own address (Python `socket.getsockname()`), e.g. to
+        !! find the port the OS chose after binding to port 0.
+        class(socket_type), intent(in) :: me !! the socket
+        type(sockaddr_type), intent(out) :: addr !! the local address
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "getsockname", ok, err)
+        if (.not. ok) return
+        addr%len = SOCKADDR_STORAGE_SIZE
+        call sf_os_getsockname(me%fd, addr%raw, addr%len, rc)
+        if (rc /= 0) then
+            addr%len = 0
+            call sf_raise_os(err, rc, "getsockname")
+            return
+        end if
+        addr%len = min(addr%len, int(SOCKADDR_STORAGE_SIZE, c_int))
+    end subroutine socket_getsockname
+
+    subroutine socket_getpeername(me, addr, err)
+        !! The address of the connected peer (Python `socket.getpeername()`).
+        class(socket_type), intent(in) :: me !! the socket
+        type(sockaddr_type), intent(out) :: addr !! the remote address
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "getpeername", ok, err)
+        if (.not. ok) return
+        addr%len = SOCKADDR_STORAGE_SIZE
+        call sf_os_getpeername(me%fd, addr%raw, addr%len, rc)
+        if (rc /= 0) then
+            addr%len = 0
+            call sf_raise_os(err, rc, "getpeername")
+            return
+        end if
+        addr%len = min(addr%len, int(SOCKADDR_STORAGE_SIZE, c_int))
+    end subroutine socket_getpeername
+
+    function socket_get_inheritable(me, err) result(inheritable)
+        !! True if child processes would inherit the socket (Python
+        !! `socket.get_inheritable()`). Sockets are created non-inheritable.
+        class(socket_type), intent(in) :: me !! the socket
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+        logical :: inheritable !! true if the socket is inheritable
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        inheritable = .false.
+        call require_open(me, "get_inheritable", ok, err)
+        if (.not. ok) return
+        call sf_os_get_inheritable(me%fd, inheritable, rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "get_inheritable")
+    end function socket_get_inheritable
+
+    subroutine socket_set_inheritable(me, inheritable, err)
+        !! Let child processes inherit the socket or not (Python
+        !! `socket.set_inheritable()`).
+        class(socket_type), intent(inout) :: me !! the socket
+        logical, intent(in) :: inheritable !! true to make the socket inheritable
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "set_inheritable", ok, err)
+        if (.not. ok) return
+        call sf_os_set_inheritable(me%fd, inheritable, rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "set_inheritable")
+    end subroutine socket_set_inheritable
+
+    subroutine socket_getsockopt_int(me, level, optname, value, err)
+        !! Read an integer socket option (Python `socket.getsockopt(level,
+        !! optname)`), e.g. `SO_TYPE` or `SO_ERROR`.
+        class(socket_type), intent(in) :: me !! the socket
+        integer, intent(in) :: level !! option level, e.g. `SOL_SOCKET`
+        integer, intent(in) :: optname !! option name, e.g. `SO_REUSEADDR`
+        integer, intent(out) :: value !! the option value
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        integer(c_int) :: raw
+        logical :: ok
+
+        value = 0
+        call require_open(me, "getsockopt", ok, err)
+        if (.not. ok) return
+        call sf_os_getsockopt_int(me%fd, int(level, c_int), int(optname, c_int), raw, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "getsockopt")
+            return
+        end if
+        value = raw
+    end subroutine socket_getsockopt_int
+
+    subroutine socket_setsockopt_int(me, level, optname, value, err)
+        !! Set an integer socket option (Python `socket.setsockopt(level,
+        !! optname, value)`), e.g. `SO_REUSEADDR` to 1.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer, intent(in) :: level !! option level, e.g. `SOL_SOCKET`
+        integer, intent(in) :: optname !! option name, e.g. `SO_REUSEADDR`
+        integer, intent(in) :: value !! the new value
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        logical :: ok
+
+        call require_open(me, "setsockopt", ok, err)
+        if (.not. ok) return
+        call sf_os_setsockopt_int(me%fd, int(level, c_int), int(optname, c_int), int(value, c_int), rc)
+        if (rc /= 0) call sf_raise_os(err, rc, "setsockopt")
+    end subroutine socket_setsockopt_int
+
+    ! ------------------------------------------------------------------
+    ! data transfer: common pointer-based helpers
+    ! ------------------------------------------------------------------
+
+    subroutine send_ptr(me, buf, nbytes, flags, nsent, err)
+        !! Send once from a C pointer: the shared body of every `send`.
+        class(socket_type), intent(inout) :: me !! the socket
+        type(c_ptr), intent(in) :: buf !! the data
+        integer(int64), intent(in) :: nbytes !! number of bytes to send
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        integer(int64), intent(out) :: nsent !! bytes sent (0 on error)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        integer(c_int) :: msg_flags
+        integer(c_int64_t) :: count
+        logical :: ok
+
+        nsent = 0
+        call require_open(me, "send", ok, err)
+        if (.not. ok) return
+        msg_flags = 0
+        if (present(flags)) msg_flags = int(flags, c_int)
+        call sf_os_send(me%fd, buf, int(nbytes, c_int64_t), msg_flags, count, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "send")
+            return
+        end if
+        nsent = int(count, int64)
+    end subroutine send_ptr
+
+    subroutine recv_ptr(me, buf, nbytes, flags, nread, err)
+        !! Receive once into a C pointer: the shared body of every `recv`.
+        class(socket_type), intent(inout) :: me !! the socket
+        type(c_ptr), intent(in) :: buf !! buffer that receives the data
+        integer(int64), intent(in) :: nbytes !! size of the buffer in bytes
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        integer(int64), intent(out) :: nread !! bytes received (0 at end of stream or on error)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        integer(c_int) :: msg_flags
+        integer(c_int64_t) :: count
+        logical :: ok
+
+        nread = 0
+        call require_open(me, "recv", ok, err)
+        if (.not. ok) return
+        msg_flags = 0
+        if (present(flags)) msg_flags = int(flags, c_int)
+        call sf_os_recv(me%fd, buf, int(nbytes, c_int64_t), msg_flags, count, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "recv")
+            return
+        end if
+        nread = int(count, int64)
+    end subroutine recv_ptr
+
+    subroutine sendto_ptr(me, buf, nbytes, addr, flags, nsent, err)
+        !! Send a datagram from a C pointer: the shared body of every `sendto`.
+        class(socket_type), intent(inout) :: me !! the socket
+        type(c_ptr), intent(in) :: buf !! the data
+        integer(int64), intent(in) :: nbytes !! number of bytes to send
+        type(sockaddr_type), intent(in) :: addr !! the destination
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        integer(int64), intent(out) :: nsent !! bytes sent (0 on error)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        integer(c_int) :: msg_flags
+        integer(c_int64_t) :: count
+        logical :: ok
+
+        nsent = 0
+        call require_open(me, "sendto", ok, err)
+        if (.not. ok) return
+        msg_flags = 0
+        if (present(flags)) msg_flags = int(flags, c_int)
+        call sf_os_sendto(me%fd, buf, int(nbytes, c_int64_t), msg_flags, addr%raw, addr%len, count, rc)
+        if (rc /= 0) then
+            call sf_raise_os(err, rc, "sendto "//addr%to_string())
+            return
+        end if
+        nsent = int(count, int64)
+    end subroutine sendto_ptr
+
+    subroutine recvfrom_ptr(me, buf, nbytes, flags, nread, addr, err)
+        !! Receive a datagram into a C pointer: the shared body of every
+        !! `recvfrom`.
+        class(socket_type), intent(inout) :: me !! the socket
+        type(c_ptr), intent(in) :: buf !! buffer that receives the data
+        integer(int64), intent(in) :: nbytes !! size of the buffer in bytes
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        integer(int64), intent(out) :: nread !! bytes received (0 on error)
+        type(sockaddr_type), intent(out) :: addr !! the sender's address (unset for a connected stream)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(c_int) :: rc
+        integer(c_int) :: msg_flags
+        integer(c_int64_t) :: count
+        logical :: ok
+
+        nread = 0
+        call require_open(me, "recvfrom", ok, err)
+        if (.not. ok) return
+        msg_flags = 0
+        if (present(flags)) msg_flags = int(flags, c_int)
+        addr%len = SOCKADDR_STORAGE_SIZE
+        call sf_os_recvfrom(me%fd, buf, int(nbytes, c_int64_t), msg_flags, addr%raw, addr%len, count, rc)
+        if (rc /= 0) then
+            addr%len = 0
+            call sf_raise_os(err, rc, "recvfrom")
+            return
+        end if
+        addr%len = min(addr%len, int(SOCKADDR_STORAGE_SIZE, c_int))
+        nread = int(count, int64)
+    end subroutine recvfrom_ptr
+
+    ! ------------------------------------------------------------------
+    ! send / sendall
+    ! ------------------------------------------------------------------
+
+    subroutine socket_send_char(me, data, nsent, flags, err)
+        !! Send a string once (Python `socket.send(data)`). May send only
+        !! part of it: `nsent` says how much. Use `sendall` to send all.
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in), target :: data !! the data
+        integer, intent(out) :: nsent !! number of bytes sent
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        nsent = 0
+        if (len(data) == 0) then
+            call send_ptr(me, c_null_ptr, 0_int64, flags, count, err)
+            return
+        end if
+        call send_ptr(me, c_loc(data), int(len(data), int64), flags, count, err)
+        nsent = int(count)
+    end subroutine socket_send_char
+
+    subroutine socket_send_bytes(me, data, nsent, flags, err)
+        !! Send a byte array once (Python `socket.send(data)`). May send only
+        !! part of it: `nsent` says how much. Use `sendall` to send all.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), intent(in), target, contiguous :: data(:) !! the data
+        integer, intent(out) :: nsent !! number of bytes sent
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        nsent = 0
+        if (size(data) == 0) then
+            call send_ptr(me, c_null_ptr, 0_int64, flags, count, err)
+            return
+        end if
+        call send_ptr(me, c_loc(data), int(size(data), int64), flags, count, err)
+        nsent = int(count)
+    end subroutine socket_send_bytes
+
+    subroutine socket_sendall_char(me, data, flags, err)
+        !! Send all of a string, calling `send` as often as needed (Python
+        !! `socket.sendall(data)`). On error, an unknown amount was sent.
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in), target :: data !! the data
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(socket_error_type) :: local
+        integer(int64) :: total
+        integer(int64) :: count
+
+        total = 0
+        do while (total < len(data))
+            call send_ptr(me, c_loc(data(total + 1:)), len(data) - total, flags, count, local)
+            if (.not. local%ok()) then
+                call sf_forward(err, local)
+                return
+            end if
+            total = total + count
+        end do
+        if (len(data) == 0) call send_ptr(me, c_null_ptr, 0_int64, flags, count, err)
+    end subroutine socket_sendall_char
+
+    subroutine socket_sendall_bytes(me, data, flags, err)
+        !! Send all of a byte array, calling `send` as often as needed (Python
+        !! `socket.sendall(data)`). On error, an unknown amount was sent.
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), intent(in), target, contiguous :: data(:) !! the data
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(socket_error_type) :: local
+        integer(int64) :: total
+        integer(int64) :: count
+
+        total = 0
+        do while (total < size(data, kind=int64))
+            call send_ptr(me, c_loc(data(total + 1)), size(data, kind=int64) - total, flags, count, local)
+            if (.not. local%ok()) then
+                call sf_forward(err, local)
+                return
+            end if
+            total = total + count
+        end do
+        if (size(data) == 0) call send_ptr(me, c_null_ptr, 0_int64, flags, count, err)
+    end subroutine socket_sendall_bytes
+
+    ! ------------------------------------------------------------------
+    ! sendto
+    ! ------------------------------------------------------------------
+
+    subroutine socket_sendto_char_addr(me, data, addr, nsent, flags, err)
+        !! Send a string as one datagram to `addr` (Python
+        !! `socket.sendto(data, address)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in), target :: data !! the data
+        type(sockaddr_type), intent(in) :: addr !! the destination
+        integer, intent(out), optional :: nsent !! number of bytes sent
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        if (len(data) == 0) then
+            call sendto_ptr(me, c_null_ptr, 0_int64, addr, flags, count, err)
+        else
+            call sendto_ptr(me, c_loc(data), int(len(data), int64), addr, flags, count, err)
+        end if
+        if (present(nsent)) nsent = int(count)
+    end subroutine socket_sendto_char_addr
+
+    subroutine socket_sendto_bytes_addr(me, data, addr, nsent, flags, err)
+        !! Send a byte array as one datagram to `addr` (Python
+        !! `socket.sendto(data, address)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), intent(in), target, contiguous :: data(:) !! the data
+        type(sockaddr_type), intent(in) :: addr !! the destination
+        integer, intent(out), optional :: nsent !! number of bytes sent
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        if (size(data) == 0) then
+            call sendto_ptr(me, c_null_ptr, 0_int64, addr, flags, count, err)
+        else
+            call sendto_ptr(me, c_loc(data), int(size(data), int64), addr, flags, count, err)
+        end if
+        if (present(nsent)) nsent = int(count)
+    end subroutine socket_sendto_bytes_addr
+
+    subroutine socket_sendto_char_host(me, data, host, port, nsent, flags, err)
+        !! Send a string as one datagram to a numeric host and a port (Python
+        !! `socket.sendto(data, (host, port))`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(in), target :: data !! the data
+        character(len=*), intent(in) :: host !! numeric host address
+        integer, intent(in) :: port !! port number, 0-65535
+        integer, intent(out), optional :: nsent !! number of bytes sent
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(sockaddr_type) :: addr
+        logical :: ok
+
+        if (present(nsent)) nsent = 0
+        call require_open(me, "sendto", ok, err)
+        if (.not. ok) return
+        call host_address(me, host, port, addr, ok, err)
+        if (.not. ok) return
+        call socket_sendto_char_addr(me, data, addr, nsent, flags, err)
+    end subroutine socket_sendto_char_host
+
+    subroutine socket_sendto_bytes_host(me, data, host, port, nsent, flags, err)
+        !! Send a byte array as one datagram to a numeric host and a port
+        !! (Python `socket.sendto(data, (host, port))`).
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), intent(in), target, contiguous :: data(:) !! the data
+        character(len=*), intent(in) :: host !! numeric host address
+        integer, intent(in) :: port !! port number, 0-65535
+        integer, intent(out), optional :: nsent !! number of bytes sent
+        integer, intent(in), optional :: flags !! `MSG_*` flags (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        type(sockaddr_type) :: addr
+        logical :: ok
+
+        if (present(nsent)) nsent = 0
+        call require_open(me, "sendto", ok, err)
+        if (.not. ok) return
+        call host_address(me, host, port, addr, ok, err)
+        if (.not. ok) return
+        call socket_sendto_bytes_addr(me, data, addr, nsent, flags, err)
+    end subroutine socket_sendto_bytes_host
+
+    ! ------------------------------------------------------------------
+    ! recv / recv_into
+    ! ------------------------------------------------------------------
+
+    subroutine socket_recv_char(me, data, bufsize, flags, err)
+        !! Receive up to `bufsize` bytes into a new string (Python
+        !! `socket.recv(bufsize)`). An empty result means the peer closed the
+        !! connection (end of stream).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=:), allocatable, intent(out) :: data !! the received data (empty at end of stream or on error)
+        integer, intent(in) :: bufsize !! maximum number of bytes to receive
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        character(len=:), allocatable, target :: buffer
+        integer(int64) :: count
+
+        data = ""
+        if (bufsize < 0) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "recv: bufsize must not be negative")
+            return
+        end if
+        allocate (character(len=max(bufsize, 1)) :: buffer)
+        call recv_ptr(me, c_loc(buffer), int(bufsize, int64), flags, count, err)
+        data = buffer(1:count)
+    end subroutine socket_recv_char
+
+    subroutine socket_recv_bytes(me, data, bufsize, flags, err)
+        !! Receive up to `bufsize` bytes into a new byte array (Python
+        !! `socket.recv(bufsize)`). An empty result means the peer closed the
+        !! connection (end of stream).
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), allocatable, intent(out) :: data(:) !! the received data (empty at end of stream or on error)
+        integer, intent(in) :: bufsize !! maximum number of bytes to receive
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable, target :: buffer(:)
+        integer(int64) :: count
+
+        if (bufsize < 0) then
+            allocate (data(0))
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "recv: bufsize must not be negative")
+            return
+        end if
+        allocate (buffer(max(bufsize, 1)))
+        call recv_ptr(me, c_loc(buffer), int(bufsize, int64), flags, count, err)
+        data = buffer(1:count)
+    end subroutine socket_recv_bytes
+
+    subroutine socket_recv_into_char(me, buf, nbytes, flags, err)
+        !! Receive into an existing string buffer, without allocating
+        !! (Python `socket.recv_into(buffer)`). `nbytes = 0` means end of
+        !! stream (for a non-empty buffer).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(inout), target :: buf !! the buffer; `buf(1:nbytes)` receives the data
+        integer, intent(out) :: nbytes !! number of bytes received
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        nbytes = 0
+        if (len(buf) == 0) then
+            call recv_ptr(me, c_null_ptr, 0_int64, flags, count, err)
+            return
+        end if
+        call recv_ptr(me, c_loc(buf), int(len(buf), int64), flags, count, err)
+        nbytes = int(count)
+    end subroutine socket_recv_into_char
+
+    subroutine socket_recv_into_bytes(me, buf, nbytes, flags, err)
+        !! Receive into an existing byte buffer, without allocating (Python
+        !! `socket.recv_into(buffer)`). `nbytes = 0` means end of stream (for
+        !! a non-empty buffer).
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), intent(inout), target, contiguous :: buf(:) !! the buffer; `buf(1:nbytes)` receives the data
+        integer, intent(out) :: nbytes !! number of bytes received
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        nbytes = 0
+        if (size(buf) == 0) then
+            call recv_ptr(me, c_null_ptr, 0_int64, flags, count, err)
+            return
+        end if
+        call recv_ptr(me, c_loc(buf), int(size(buf), int64), flags, count, err)
+        nbytes = int(count)
+    end subroutine socket_recv_into_bytes
+
+    ! ------------------------------------------------------------------
+    ! recvfrom / recvfrom_into
+    ! ------------------------------------------------------------------
+
+    subroutine socket_recvfrom_char(me, data, bufsize, addr, flags, err)
+        !! Receive a datagram of up to `bufsize` bytes into a new string,
+        !! and the sender's address (Python `socket.recvfrom(bufsize)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=:), allocatable, intent(out) :: data !! the received data (empty on error)
+        integer, intent(in) :: bufsize !! maximum number of bytes to receive
+        type(sockaddr_type), intent(out) :: addr !! the sender's address
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        character(len=:), allocatable, target :: buffer
+        integer(int64) :: count
+
+        data = ""
+        if (bufsize < 0) then
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "recvfrom: bufsize must not be negative")
+            return
+        end if
+        allocate (character(len=max(bufsize, 1)) :: buffer)
+        call recvfrom_ptr(me, c_loc(buffer), int(bufsize, int64), flags, count, addr, err)
+        data = buffer(1:count)
+    end subroutine socket_recvfrom_char
+
+    subroutine socket_recvfrom_bytes(me, data, bufsize, addr, flags, err)
+        !! Receive a datagram of up to `bufsize` bytes into a new byte array,
+        !! and the sender's address (Python `socket.recvfrom(bufsize)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), allocatable, intent(out) :: data(:) !! the received data (empty on error)
+        integer, intent(in) :: bufsize !! maximum number of bytes to receive
+        type(sockaddr_type), intent(out) :: addr !! the sender's address
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int8), allocatable, target :: buffer(:)
+        integer(int64) :: count
+
+        if (bufsize < 0) then
+            allocate (data(0))
+            call sf_raise(err, SF_EINVAL, SF_KIND_INVALID_ARG, "recvfrom: bufsize must not be negative")
+            return
+        end if
+        allocate (buffer(max(bufsize, 1)))
+        call recvfrom_ptr(me, c_loc(buffer), int(bufsize, int64), flags, count, addr, err)
+        data = buffer(1:count)
+    end subroutine socket_recvfrom_bytes
+
+    subroutine socket_recvfrom_into_char(me, buf, nbytes, addr, flags, err)
+        !! Receive a datagram into an existing string buffer, and the
+        !! sender's address (Python `socket.recvfrom_into(buffer)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        character(len=*), intent(inout), target :: buf !! the buffer; `buf(1:nbytes)` receives the data
+        integer, intent(out) :: nbytes !! number of bytes received
+        type(sockaddr_type), intent(out) :: addr !! the sender's address
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        nbytes = 0
+        if (len(buf) == 0) then
+            call recvfrom_ptr(me, c_null_ptr, 0_int64, flags, count, addr, err)
+            return
+        end if
+        call recvfrom_ptr(me, c_loc(buf), int(len(buf), int64), flags, count, addr, err)
+        nbytes = int(count)
+    end subroutine socket_recvfrom_into_char
+
+    subroutine socket_recvfrom_into_bytes(me, buf, nbytes, addr, flags, err)
+        !! Receive a datagram into an existing byte buffer, and the sender's
+        !! address (Python `socket.recvfrom_into(buffer)`).
+        class(socket_type), intent(inout) :: me !! the socket
+        integer(int8), intent(inout), target, contiguous :: buf(:) !! the buffer; `buf(1:nbytes)` receives the data
+        integer, intent(out) :: nbytes !! number of bytes received
+        type(sockaddr_type), intent(out) :: addr !! the sender's address
+        integer, intent(in), optional :: flags !! `MSG_*` flags, e.g. `MSG_PEEK` (default 0)
+        type(socket_error_type), intent(out), optional :: err !! error status; if absent, an error calls `error stop`
+
+        integer(int64) :: count
+
+        nbytes = 0
+        if (size(buf) == 0) then
+            call recvfrom_ptr(me, c_null_ptr, 0_int64, flags, count, addr, err)
+            return
+        end if
+        call recvfrom_ptr(me, c_loc(buf), int(size(buf), int64), flags, count, addr, err)
+        nbytes = int(count)
+    end subroutine socket_recvfrom_into_bytes
 
 end module sf_socket
