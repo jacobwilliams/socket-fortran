@@ -45,7 +45,10 @@ FPM_CC = "cl"
 # ifx's intrinsic modules (iso_c_binding, ...) are not on its default search
 # path. The ifx activation script adds them to FFLAGS, but fpm only reads
 # FPM_FFLAGS. `%CONDA_PREFIX%` is expanded by the cmd activation shell.
-FPM_FFLAGS = '-I"%CONDA_PREFIX%\opt\compiler\include\intel64"'
+# No quotes: fpm 0.14 cannot parse FPM_FFLAGS containing `"` (it prints
+# "*get_anyarray_l* unknown keyword list", builds nothing and exits 0), so the
+# environment's path must not contain spaces (plan.md F19).
+FPM_FFLAGS = '-I%CONDA_PREFIX%\opt\compiler\include\intel64'
 
 # ---------------------------------------------------------------------------
 # Developer tools.

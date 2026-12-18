@@ -63,7 +63,7 @@ These came from short experiments run before writing this plan. They drive sever
 | F12 | LFortran 0.71 passes every Phase 0 test on macOS, given `--realloc-lhs-arrays` (standard reallocation on assignment) and `LFORTRAN_LINKER=gcc` (its bundled lld cannot read the macOS SDK). | Both are set (fpm `platform` feature, pixi `lfortran` env). LFortran is not tested in CI. |
 | F13 | A downstream fpm project that depends on socket-fortran by path gets `SF_<OS>` from socket-fortran's `default` profile. | Phase 0 prototype 2 passes: users need no flags. |
 | F14 | fpm 0.14 cannot combine a top-level `[build]` table with a feature variant that sets `build` (here `platform.windows.build.link`): it fails with "build configuration can only be specified in one feature variant". Found by the first Windows CI run; reproduced on macOS with a dummy `platform.macos.build.link`. | `fpm.toml` has no top-level `[build]` table. fpm's defaults (auto-discovered tests and examples) are what we want. Any future `build` setting must go in a feature, not at the top level. |
-| F15 | The first Windows ifx CI run found two problems. (a) fpm formats the package's macros for the Fortran compiler and also passes them to the C compiler, so with ifx on Windows conda's `clang` got `/DSF_WINDOWS` and read it as a file name. (b) ifx could not find its intrinsic modules (`iso_c_binding`): the conda ifx activation adds their folder to `FFLAGS`, but fpm reads only `FPM_FFLAGS`. | In the `ifx` win-64 environment: `FPM_CC = "cl"` (MSVC, decided 2026-12-17), which accepts `/D`, `-c` and `-I`. fpm names the object file with `-o`, which cl deprecates in favor of `/Fo`, but it works. Also `FPM_FFLAGS` adds `-I"%CONDA_PREFIX%\opt\compiler\include\intel64"`. Confirmed by the Windows ifx CI job (2026-12-17). |
+| F15 | The first Windows ifx CI run found two problems. (a) fpm formats the package's macros for the Fortran compiler and also passes them to the C compiler, so with ifx on Windows conda's `clang` got `/DSF_WINDOWS` and read it as a file name. (b) ifx could not find its intrinsic modules (`iso_c_binding`): the conda ifx activation adds their folder to `FFLAGS`, but fpm reads only `FPM_FFLAGS`. | In the `ifx` win-64 environment: `FPM_CC = "cl"` (MSVC, decided 2026-12-17), which accepts `/D`, `-c` and `-I`. fpm names the object file with `-o`, which cl deprecates in favor of `/Fo`, but it works. Also `FPM_FFLAGS` adds `-I%CONDA_PREFIX%\opt\compiler\include\intel64` (first written with quotes, which broke fpm: see F19). |
 
 ### Found during Phase 1 (2026-12-17)
 
@@ -72,6 +72,7 @@ These came from short experiments run before writing this plan. They drive sever
 | F16 | Fortran names are case-insensitive, so a dummy argument `os_codes` silently hides a module constant `OS_CODES`. `os_codes = OS_CODES` then copied an unallocated array onto itself and crashed (SIGBUS). gfortran gave no warning, even with `-Wall -Wextra`. | Dummy arguments and locals must not reuse the name of a module entity in any letter case (CONTRIBUTING.md). |
 | F17 | macOS headers do define `MSG_NOSIGNAL` (0x80000), but `SO_NOSIGPIPE` is the documented way to suppress `SIGPIPE` there. | macOS uses `SO_NOSIGPIPE` on every new socket; Linux and FreeBSD add `MSG_NOSIGNAL` to every send (`SF_SEND_FLAGS` in the platform tables). FreeBSD sets both. |
 | F18 | `SOMAXCONN` differs between glibc versions (128 in the conda sysroot's glibc 2.28, 4096 in newer ones), so a fixed table value would fail `abi-check` on some machines. | `SOMAXCONN` is not exported. `listen()` without a backlog uses 128, like Python's `min(SOMAXCONN, 128)`. |
+| F19 | fpm 0.14 cannot parse `FPM_FFLAGS` that contains a double quote: it prints `*get_anyarray_l* unknown keyword list`, builds and tests **nothing**, and exits 0. Our `FPM_FFLAGS` for Windows ifx had quotes, so every Windows ifx CI job from the F15 fix up to Phase 1 passed without compiling anything (F8 again). The Phase 1 interop step caught it, because it needs the example programs to exist. | The quotes are gone, so the pixi environment path must not contain spaces. Windows ifx was therefore first really built and tested in Phase 1. Any CI step that only checks fpm's exit status can pass vacuously; the interop and ABI steps are the ones that notice a missing build. |
 
 ---
 
@@ -569,7 +570,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 
 ### Phase 0: foundations and prototypes
 
-**Status (2026-12-17): done.** Every CI job passes (Linux and macOS with gfortran; Windows with gfortran and ifx). LFortran also passed locally on macOS.
+**Status (2026-12-17): done.** CI passes on Linux and macOS with gfortran and on Windows with gfortran. The Windows ifx job also passed, but it built nothing (F19), so ifx on Windows is first really tested in Phase 1. LFortran also passed locally on macOS.
 
 - [x] Repo housekeeping:
   - `LICENSE` heading fixed
@@ -593,7 +594,7 @@ Each phase ends with a green CI matrix, including `doc-lint`, and a tagged pre-r
 - **Prototypes:**
   1. [x] fpm `include-dir` with `.inc` files: works with gfortran (all three OSes), ifx (Windows) and LFortran (macOS).
   2. [x] A dependency's `default` profile applies downstream (F13).
-  3. [x] `FPM_CC` per compiler: gcc with gfortran; MSVC `cl` with ifx on Windows (F15).
+  3. [x] `FPM_CC` per compiler: gcc with gfortran; MSVC `cl` with ifx on Windows (F15; really built only from Phase 1 on, F19).
   4. [x] `ws2_32` linking with gfortran (MinGW) and ifx (MSVC).
 - **Done when:** `pixi run ci` passes on every CI cell with one test that opens and closes a TCP socket.
 
