@@ -35,13 +35,12 @@ FPM_FC = "ifx"
 FPM_CC = "gcc"
 [feature.ifx.target.win-64.dependencies]
 ifx_win-64 = "*"
-clang = "*"
 [feature.ifx.target.win-64.activation.env]
 FPM_FC = "ifx"
 # MSVC's cl (put on PATH by the vs2026_win-64 activation that ifx depends on).
 # fpm formats the package's macros for the Fortran compiler, so with ifx on
 # Windows the C compiler gets MSVC-style `/DSF_WINDOWS`, which cl accepts.
-# Caveat (plan.md F15): fpm names the object with `-o`, a deprecated cl option.
+# fpm names the object with `-o`, a deprecated cl option; it works (plan.md F15).
 FPM_CC = "cl"
 # ifx's intrinsic modules (iso_c_binding, ...) are not on its default search
 # path. The ifx activation script adds them to FFLAGS, but fpm only reads
